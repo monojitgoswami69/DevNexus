@@ -167,6 +167,12 @@ export function indexCallback(frontend: string, secret: string) {
       }),
       signal: AbortSignal.timeout(15_000),
     });
-    if (!res.ok) throw new Error(`Index callback returned ${res.status}.`);
+    if (!res.ok) {
+      if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429) {
+        console.error(`Index callback permanently rejected (${res.status}); dropping delivery.`);
+        return;
+      }
+      throw new Error(`Index callback returned ${res.status}.`);
+    }
   };
 }

@@ -373,3 +373,96 @@ test("startup adopts an undelivered terminal snapshot and isolates damaged state
   assert.deepEqual(replayed.filter((job) => job.job_id === interruptedId).map((job) => job.status), ["completed"]);
   assert.deepEqual(replayed.filter((job) => job.job_id === legacyId), [{ ...graphBuilt, job_id: legacyId }, legacyCompleted]);
 });
+
+test("resumes interrupted AI enrichment on worker restart without re-analyzing checkpointed nodes", async (t) => {
+  const stateDir = await mkdtemp(join(tmpdir(), "devatlas-worker-resume-"));
+  t.after(() => rm(stateDir, { recursive: true, force: true }));
+  const id = "66666666-6666-4666-8666-666666666666";
+  const now = new Date().toISOString();
+  const partialJob: Job = {
+    job_id: id,
+    repo_url: "https://github.com/octo/example",
+    status: "analyzing",
+    created_at: now,
+    updated_at: now,
+    progress: { fraction: 0.8 },
+    error: null,
+    nodesAnalyzed: 1,
+    nodes: [
+      {
+        id: "fn-done",
+        name: "doneHelper",
+        type: "Function",
+        file_path: "app.ts",
+        line_range: { start: 1, end: 1 },
+        signature: "function doneHelper()",
+        visibility: "public",
+        complexity: 1,
+        tested_by: [],
+        direct_dependencies: [],
+        direct_dependents: [],
+        commit_history: [],
+        ai_analysis: "Already enriched.",
+        metadata: { ai_analysis: { summary: "Already enriched.", findings: [], dependencies: [] } },
+      },
+      {
+        id: "fn-todo",
+        name: "todoCaller",
+        type: "Function",
+        file_path: "app.ts",
+        line_range: { start: 2, end: 2 },
+        signature: "function todoCaller()",
+        visibility: "public",
+        complexity: 1,
+        tested_by: [],
+        direct_dependencies: [],
+        direct_dependents: [],
+        commit_history: [],
+        ai_analysis: "",
+      },
+    ],
+    edges: [{ id: "e1", source: "fn-todo", target: "fn-done", label: "CALLS" }],
+  };
+  await Promise.all([
+    writeFile(join(stateDir, `${id}.json`), JSON.stringify(partialJob)),
+    writeFile(join(stateDir, `.sources-${id}.json`), JSON.stringify({ "app.ts": "const doneHelper = () => 1;\nconst todoCaller = () => doneHelper();" })),
+  ]);
+
+  const previousKey = process.env.SARVAM_API_KEY;
+  const previousFetch = globalThis.fetch;
+  process.env.SARVAM_API_KEY = "synthetic-test-key";
+  const seenPrompts: string[] = [];
+  globalThis.fetch = (async (_input, init) => {
+    const body = JSON.parse(String(init?.body)) as { messages: Array<{ content: string }> };
+    const input = JSON.parse(body.messages[1]!.content) as { node: { name: string } };
+    seenPrompts.push(input.node.name);
+    return Response.json({
+      choices: [{
+        finish_reason: "stop",
+        message: { content: JSON.stringify({ summary: "Resumed caller analysis.", findings: [], dependencies: [] }) },
+      }],
+    });
+  }) as typeof fetch;
+
+  try {
+    const replayed: Job[] = [];
+    const worker = new JobWorker({ stateDir, report: async (job) => { replayed.push(job); } });
+    await worker.initialize();
+
+    let finished = await worker.get(id);
+    for (let attempt = 0; finished?.status !== "completed" && attempt < 200; attempt++) {
+      await sleep(20);
+      finished = await worker.get(id);
+    }
+    assert.equal(finished?.status, "completed");
+    assert.deepEqual(seenPrompts, ["todoCaller"]);
+    assert.deepEqual(finished?.enrichment, { total: 2, analyzed: 2, failed: 0 });
+    assert.equal(finished?.nodes?.[1]?.ai_analysis, "Resumed caller analysis.");
+    await assert.rejects(readFile(join(stateDir, `.sources-${id}.json`), "utf8"), { code: "ENOENT" });
+    assert.equal(replayed.at(-1)?.status, "completed");
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousKey === undefined) delete process.env.SARVAM_API_KEY;
+    else process.env.SARVAM_API_KEY = previousKey;
+  }
+});

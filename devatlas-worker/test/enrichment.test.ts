@@ -202,3 +202,115 @@ test("concurrent enrichments share the Sarvam rate limit and a waiting job can c
   assert.ok(sent[1]! - sent[0]! >= 1900, "both jobs honor the retry delay");
   assert.ok(sent[2]! - sent[1]! >= 1450, "simultaneous jobs share one request slot");
 });
+
+test("caps formatted ai_analysis at 20,000 characters", async () => {
+  const longPath = `${"pkg/".repeat(220)}example.ts`;
+  const deps = Array.from({ length: 12 }, (_, i) => node(`dep-${i}-${"d".repeat(120)}`));
+  const denseTarget = { ...node("dense"), file_path: longPath };
+  const edges = deps.map((dep) => ({ source: denseTarget.id, target: dep.id, label: "CALLS" }));
+  const coverage = await enrichGraph({ nodes: [...deps, denseTarget], edges }, {
+    files: { [longPath]: "return 1;", "example.ts": "return 1;" },
+    provider: async (prompt) => {
+      const input = JSON.parse(prompt) as { dependencies?: unknown[] };
+      return {
+        summary: "A".repeat(1800),
+        findings: Array.from({ length: 5 }, () => ({ finding: "x".repeat(750), quote: "return 1;" })),
+        dependencies: Array.from({ length: input.dependencies?.length ?? 0 }, (_, reference) => ({
+          reference,
+          usage: "u".repeat(750),
+          quote: "return 1;",
+        })),
+      };
+    },
+  });
+  assert.equal(coverage.analyzed, 13);
+  assert.equal(denseTarget.ai_analysis.length, 20_000);
+});
+
+test("selects model-appropriate reasoning_effort for non-DeepSeek Sarvam models", async (context) => {
+  const bodies: Record<string, unknown>[] = [];
+  context.mock.method(globalThis, "fetch", async (_url: string, init?: RequestInit) => {
+    bodies.push(JSON.parse(String(init?.body)));
+    return Response.json({
+      choices: [{
+        finish_reason: "stop",
+        message: { content: JSON.stringify(answer("Validated.")) },
+      }],
+    });
+  });
+
+  const kimiCoverage = await enrichGraph({ nodes: [node("kimiTarget")], edges: [] }, {
+    files: { "example.ts": "return 1;" },
+    sarvamApiKey: "test-only-key",
+    sarvamModel: "kimi-k3.1-pro",
+    maxRequests: 2,
+  });
+  assert.equal(kimiCoverage.analyzed, 1);
+  assert.equal(bodies[0]?.reasoning_effort, "low");
+
+  const gemmaCoverage = await enrichGraph({ nodes: [node("gemmaTarget")], edges: [] }, {
+    files: { "example.ts": "return 1;" },
+    sarvamApiKey: "test-only-key",
+    sarvamModel: "gemma4",
+    maxRequests: 2,
+  });
+  assert.equal(gemmaCoverage.analyzed, 1);
+  assert.equal("reasoning_effort" in (bodies[1] ?? {}), false);
+});
+
+test("clamps past HTTP-date Retry-After headers instead of waiting negatively or indefinitely", async (context) => {
+  let calls = 0;
+  context.mock.method(globalThis, "fetch", async () => {
+    calls += 1;
+    if (calls === 1) {
+      return Response.json(
+        { error: { message: "Too many requests" } },
+        { status: 429, headers: { "Retry-After": "Wed, 21 Oct 2015 07:28:00 GMT" } },
+      );
+    }
+    return Response.json({
+      choices: [{ finish_reason: "stop", message: { content: JSON.stringify(answer("Recovered.")) } }],
+    });
+  });
+
+  const target = node("pastRetry");
+  const started = performance.now();
+  const coverage = await enrichGraph({ nodes: [target], edges: [] }, {
+    files: {},
+    sarvamApiKey: "test-only-key",
+    sarvamModel: "deepseekv4.1-flash-1017",
+    maxRequests: 2,
+  });
+  assert.equal(coverage.analyzed, 1);
+  assert.equal(target.ai_analysis, "Recovered.");
+  assert.ok(performance.now() - started < 5000);
+});
+
+test("skipEnriched reuses existing node summaries and triggers checkpoints for new nodes", async () => {
+  const callee = {
+    ...node("callee"),
+    ai_analysis: "Previously computed summary.",
+    metadata: { preserved: true, ai_analysis: { summary: "Previously computed summary.", findings: [], dependencies: [] } },
+  };
+  const caller = node("caller", 2);
+  const visited: string[] = [];
+  let checkpoints = 0;
+  const coverage = await enrichGraph(
+    { nodes: [caller, callee], edges: [{ source: "caller", target: "callee", label: "CALLS" }] },
+    {
+      files: { "example.ts": "const callee = () => 1;\nconst caller = () => callee();" },
+      skipEnriched: true,
+      onCheckpoint: () => { checkpoints += 1; },
+      provider: async (prompt) => {
+        const input = JSON.parse(prompt);
+        visited.push(input.node.name);
+        assert.equal(input.dependencies[0]?.summary, "Previously computed summary.");
+        return answer("Calls pre-enriched callee.");
+      },
+    },
+  );
+  assert.deepEqual(visited, ["caller"]);
+  assert.equal(checkpoints, 1);
+  assert.deepEqual(coverage, { total: 2, analyzed: 2, failed: 0 });
+  assert.equal(caller.ai_analysis, "Calls pre-enriched callee.");
+});

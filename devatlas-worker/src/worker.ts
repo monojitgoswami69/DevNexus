@@ -63,6 +63,35 @@ function reportFile(directory: string, id: string) {
   return join(directory, `.reports-${id}.json`);
 }
 
+function sourcesFile(directory: string, id: string) {
+  return join(directory, `.sources-${id}.json`);
+}
+
+function countEnrichedNodes(nodes: readonly { ai_analysis?: string; metadata?: Record<string, unknown> }[]): number {
+  let count = 0;
+  for (const node of nodes) {
+    if (typeof node.ai_analysis === "string" && node.ai_analysis.trim() &&
+        typeof node.metadata?.ai_analysis === "object" && node.metadata.ai_analysis !== null) {
+      count++;
+    }
+  }
+  return count;
+}
+
+function relevantSources(
+  nodes: readonly { file_path?: string | null }[],
+  files: Readonly<Record<string, string>>,
+): Record<string, string> {
+  const selected: Record<string, string> = {};
+  for (const node of nodes) {
+    const path = node.file_path;
+    if (!path || path in selected) continue;
+    const content = files[path];
+    if (content !== undefined) selected[path] = content;
+  }
+  return selected;
+}
+
 export class JobWorker {
   private readonly active = new Map<string, Running>();
   private directory: string;
@@ -84,8 +113,9 @@ export class JobWorker {
     const entries = await readdir(this.directory, { withFileTypes: true });
     const jobIds = new Set<string>();
     const reportIds = new Set<string>();
+    const sourceIds = new Set<string>();
     for (const entry of entries) {
-      if (/^(?:clone-|\.write-(?:reports-)?)[0-9a-f-]{36}(?:\.json)?$/.test(entry.name)) {
+      if (/^(?:clone-|\.write-(?:reports-|sources-)?)[0-9a-f-]{36}(?:\.json)?$/.test(entry.name)) {
         await rm(join(this.directory, entry.name), { recursive: true, force: true });
       } else if (entry.isFile() && entry.name.endsWith(".json")) {
         const stem = entry.name.slice(0, -".json".length);
@@ -94,9 +124,14 @@ export class JobWorker {
           const id = stem.slice(".reports-".length);
           if (jobIdPattern.test(id)) reportIds.add(id);
         }
+        if (stem.startsWith(".sources-")) {
+          const id = stem.slice(".sources-".length);
+          if (jobIdPattern.test(id)) sourceIds.add(id);
+        }
       }
     }
 
+    const toResume: Array<{ running: Running; sources: Record<string, string> }> = [];
     for (const id of new Set([...jobIds, ...reportIds])) {
       let job = jobIds.has(id) ? await this.get(id) : undefined;
       const reports = reportIds.has(id) ? await this.readReportsForRecovery(id) : [];
@@ -109,21 +144,51 @@ export class JobWorker {
       }
       if (job && !terminal(job.status)) {
         if (job.nodes && job.edges) {
-          const total = job.nodes.length;
-          job.enrichment = { total, analyzed: 0, failed: total, reason: interrupted };
-          job.nodesAnalyzed = 0;
-          this.transition(job, "completed", 1);
+          const sources = sourceIds.has(id) ? await this.readSources(id) : undefined;
+          if (sources && this.active.size < this.maxActive) {
+            const analyzed = countEnrichedNodes(job.nodes);
+            const total = job.nodes.length;
+            job.nodesAnalyzed = analyzed;
+            const fraction = total ? 0.65 + 0.34 * (analyzed / total) : 0.65;
+            this.transition(job, "analyzing", Math.max(0.65, fraction));
+            await this.persist(job);
+            const running: Running = {
+              job,
+              controller: new AbortController(),
+              staticReady: Promise.resolve(),
+            };
+            this.active.set(id, running);
+            toResume.push({ running, sources });
+          } else {
+            const total = job.nodes.length;
+            const analyzed = countEnrichedNodes(job.nodes);
+            job.enrichment = { total, analyzed, failed: total - analyzed, reason: interrupted };
+            job.nodesAnalyzed = analyzed;
+            this.transition(job, "completed", 1);
+            await this.persistReportedTransition(job);
+            if (sourceIds.has(id)) await rm(sourcesFile(this.directory, id), { force: true }).catch(() => {});
+          }
         } else {
           this.transition(job, "failed", 0, interrupted);
+          await this.persistReportedTransition(job);
+          if (sourceIds.has(id)) await rm(sourcesFile(this.directory, id), { force: true }).catch(() => {});
         }
-        await this.persistReportedTransition(job);
-      } else if (job && this.options.report && (reports === undefined || latest?.status === "graph_built")) {
-        // Older workers persisted terminal snapshots before appending reports.
-        // If the earlier report is still pending, the terminal one was never sent.
-        await this.persistReportedTransition(job);
-      } else if (reports?.length && this.options.report) {
-        this.scheduleDelivery(id);
+      } else {
+        if (sourceIds.has(id)) await rm(sourcesFile(this.directory, id), { force: true }).catch(() => {});
+        if (job && this.options.report && (reports === undefined || latest?.status === "graph_built")) {
+          // Older workers persisted terminal snapshots before appending reports.
+          // If the earlier report is still pending, the terminal one was never sent.
+          await this.persistReportedTransition(job);
+        } else if (reports?.length && this.options.report) {
+          this.scheduleDelivery(id);
+        }
       }
+    }
+    for (const id of sourceIds) {
+      if (!jobIds.has(id)) await rm(sourcesFile(this.directory, id), { force: true }).catch(() => {});
+    }
+    for (const { running, sources } of toResume) {
+      void this.resumeEnrichment(running, sources);
     }
   }
 
@@ -209,6 +274,31 @@ export class JobWorker {
     } catch (error) {
       await rm(temp, { force: true }).catch(() => {});
       throw error;
+    }
+  }
+
+  private async persistSources(id: string, files: Record<string, string>) {
+    const entry = sourcesFile(this.directory, id);
+    const temp = join(this.directory, `.write-sources-${id}.json`);
+    try {
+      await writeFile(temp, JSON.stringify(files), { mode: 0o600, flush: true });
+      await rename(temp, entry);
+    } catch (error) {
+      await rm(temp, { force: true }).catch(() => {});
+      throw error;
+    }
+  }
+
+  private async readSources(id: string): Promise<Record<string, string> | undefined> {
+    try {
+      const parsed: unknown = JSON.parse(await readFile(sourcesFile(this.directory, id), "utf8"));
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return undefined;
+      for (const value of Object.values(parsed)) {
+        if (typeof value !== "string") return undefined;
+      }
+      return parsed as Record<string, string>;
+    } catch {
+      return undefined;
     }
   }
 
@@ -306,7 +396,6 @@ export class JobWorker {
         await this.writeReportsLocked(id, reports);
       });
     }
-    return false;
   }
 
   private async readReportsLocked(id: string): Promise<Job[]> {
@@ -359,41 +448,22 @@ export class JobWorker {
       this.transition(job, "graph_built", 0.6);
       await this.persistReportedTransition(job);
       staticReady();
-
-      this.transition(job, "analyzing", 0.65);
-      const enriched = structuredClone({ nodes: graph.nodes, edges: graph.edges });
-      let coverage: Coverage;
-      try {
-        coverage = await enrichGraph(enriched, {
-          files: collected.files,
-          signal,
-          onProgress: (done, total, analyzed) => {
-            job.nodesAnalyzed = analyzed;
-            job.progress = { fraction: 0.65 + 0.34 * (total ? done / total : 0) };
-          },
-        });
-        signal.throwIfAborted();
-        Object.assign(job, enriched);
-      } catch {
-        signal.throwIfAborted();
-        coverage = { total: graph.nodes.length, analyzed: 0, failed: graph.nodes.length, reason: "Model enrichment was interrupted. The static graph is available." };
-      }
-      job.enrichment = coverage;
-      job.nodesAnalyzed = coverage.analyzed;
-      this.transition(job, "completed", 1);
-      await this.persistReportedTransition(job);
+      await this.persistSources(job.job_id, relevantSources(graph.nodes, collected.files)).catch(() => {});
+      await this.runEnrichment(running, collected.files, false);
     } catch (error) {
       const message = error instanceof RepositoryError ? error.message : "Unable to complete static repository indexing.";
       if (signal.aborted) {
         this.transition(job, "cancelled", 0, "Indexing cancelled by user.");
         if (job.nodes && job.edges) {
+          const total = job.nodes.length;
+          const analyzed = countEnrichedNodes(job.nodes);
           job.enrichment = {
-            total: job.nodes.length,
-            analyzed: 0,
-            failed: job.nodes.length,
+            total,
+            analyzed,
+            failed: total - analyzed,
             reason: "Indexing cancelled by user. The static graph is available.",
           };
-          job.nodesAnalyzed = 0;
+          job.nodesAnalyzed = analyzed;
         }
       } else this.transition(job, "failed", 0, message);
       try {
@@ -404,7 +474,94 @@ export class JobWorker {
     } finally {
       staticReady();
       if (clone) await rm(clone, { recursive: true, force: true }).catch(() => {});
+      await rm(sourcesFile(this.directory, job.job_id), { force: true }).catch(() => {});
       this.active.delete(job.job_id);
+    }
+  }
+
+  private async resumeEnrichment(running: Running, files: Record<string, string>) {
+    try {
+      await this.runEnrichment(running, files, true);
+    } catch {
+      console.error("Unable to resume indexing enrichment.", running.job.job_id);
+    } finally {
+      await rm(sourcesFile(this.directory, running.job.job_id), { force: true }).catch(() => {});
+      this.active.delete(running.job.job_id);
+    }
+  }
+
+  private async runEnrichment(
+    running: Running,
+    files: ReadonlyMap<string, string> | Readonly<Record<string, string>>,
+    skipEnriched: boolean,
+  ) {
+    const { job, controller } = running;
+    const { signal } = controller;
+    if (!job.nodes || !job.edges) return;
+    this.transition(job, "analyzing", Math.max(0.65, job.progress.fraction));
+    const enriched = structuredClone({ nodes: job.nodes, edges: job.edges });
+    let checkpointQueue = Promise.resolve();
+    let lastCheckpointAt = 0;
+    const scheduleCheckpoint = () => {
+      const now = Date.now();
+      if (now - lastCheckpointAt < 1000) return;
+      lastCheckpointAt = now;
+      const snapshot = structuredClone(enriched);
+      checkpointQueue = checkpointQueue.then(async () => {
+        if (signal.aborted || terminal(job.status)) return;
+        Object.assign(job, snapshot);
+        await this.persist(job);
+      }).catch(() => {});
+    };
+
+    try {
+      let coverage: Coverage;
+      try {
+        coverage = await enrichGraph(enriched, {
+          files,
+          signal,
+          skipEnriched,
+          onProgress: (done, total, analyzed) => {
+            job.nodesAnalyzed = analyzed;
+            job.progress = { fraction: 0.65 + 0.34 * (total ? done / total : 0) };
+          },
+          onCheckpoint: scheduleCheckpoint,
+        });
+        signal.throwIfAborted();
+        await checkpointQueue;
+        Object.assign(job, enriched);
+      } catch {
+        signal.throwIfAborted();
+        await checkpointQueue;
+        Object.assign(job, enriched);
+        const total = enriched.nodes.length;
+        const analyzed = countEnrichedNodes(enriched.nodes);
+        coverage = {
+          total,
+          analyzed,
+          failed: total - analyzed,
+          reason: "Model enrichment was interrupted. The static graph is available.",
+        };
+      }
+      job.enrichment = coverage;
+      job.nodesAnalyzed = coverage.analyzed;
+      this.transition(job, "completed", 1);
+      await this.persistReportedTransition(job);
+    } catch {
+      await checkpointQueue;
+      if (!signal.aborted) throw new Error("Unexpected enrichment termination");
+      Object.assign(job, enriched);
+      const total = enriched.nodes.length;
+      const analyzed = countEnrichedNodes(enriched.nodes);
+      this.transition(job, "cancelled", 0, "Indexing cancelled by user.");
+      job.enrichment = {
+        total,
+        analyzed,
+        failed: total - analyzed,
+        reason: "Indexing cancelled by user. The static graph is available.",
+      };
+      job.nodesAnalyzed = analyzed;
+      await this.persistReportedTransition(job);
     }
   }
 }

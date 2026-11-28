@@ -212,8 +212,11 @@ export async function runServe(args: string[], env: NodeJS.ProcessEnv, config: S
       abort.abort(error);
     };
     const closed = new Promise<void>(done => {
+      const stop = () => signalChild(child, "SIGTERM");
+      abort.signal.addEventListener("abort", stop, { once: true });
       child.once("error", error => fail(new Error(`Unable to start ${label}: ${error.message}`)));
       child.once("close", (code, signal) => {
+        abort.signal.removeEventListener("abort", stop);
         if (!oneShot || code !== 0) fail(new Error(`${label} exited (${signal ?? code}).`));
         if (oneShot && code === 0) children.delete(child);
         done();

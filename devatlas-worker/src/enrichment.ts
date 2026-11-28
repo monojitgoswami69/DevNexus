@@ -47,7 +47,9 @@ interface Options {
   sarvamModel?: string;
   maxRequests?: number;
   signal?: AbortSignal;
+  skipEnriched?: boolean;
   onProgress?: (done: number, total: number, analyzed: number) => void;
+  onCheckpoint?: () => void;
   provider?: (prompt: string, signal?: AbortSignal) => Promise<unknown>;
 }
 
@@ -60,8 +62,21 @@ interface Dependency {
 const MAX_SOURCE_CHARS = 12_000;
 const MAX_DEPENDENCIES = 12;
 const MAX_ATTEMPTS = 3;
+const MAX_AI_ANALYSIS_CHARS = 20_000;
 const MIN_REQUEST_INTERVAL_MS = 1500;
 const DEFAULT_RATE_LIMIT_BACKOFF_MS = 30_000;
+const MAX_RATE_LIMIT_BACKOFF_MS = 120_000;
+const NONE_REASONING_MODELS = new Set<string>([
+  SarvamAI.V2ModelIds.Deepseekv41Flash1017,
+  SarvamAI.V2ModelIds.Deepseekv41Flash1017Interactive,
+  SarvamAI.V2ModelIds.Deepseekv4Pro,
+  SarvamAI.V2ModelIds.Qwen3827B,
+]);
+const LOW_REASONING_MODELS = new Set<string>([
+  SarvamAI.V2ModelIds.Glm53,
+  SarvamAI.V2ModelIds.Glm53Flash,
+  SarvamAI.V2ModelIds.KimiK31Pro,
+]);
 let nextRequestAt = 0;
 const NODE_ATTRIBUTES = [
   "language", "signature", "visibility", "complexity", "method", "path", "engine", "extends",
@@ -240,9 +255,9 @@ async function waitForRequestSlot(signal?: AbortSignal) {
 function rateLimitBackoff(header: string | null | undefined): number {
   if (!header?.trim()) return DEFAULT_RATE_LIMIT_BACKOFF_MS;
   const milliseconds = Number(header) * 1000;
-  if (Number.isFinite(milliseconds) && milliseconds >= 0) return milliseconds;
+  if (Number.isFinite(milliseconds)) return Math.min(MAX_RATE_LIMIT_BACKOFF_MS, Math.max(0, milliseconds));
   const retryAt = Date.parse(header);
-  return Number.isNaN(retryAt) ? DEFAULT_RATE_LIMIT_BACKOFF_MS : retryAt - Date.now();
+  return Number.isNaN(retryAt) ? DEFAULT_RATE_LIMIT_BACKOFF_MS : Math.min(MAX_RATE_LIMIT_BACKOFF_MS, Math.max(0, retryAt - Date.now()));
 }
 
 function buildSarvamProvider(options: Options): Options["provider"] {
@@ -256,13 +271,16 @@ function buildSarvamProvider(options: Options): Options["provider"] {
     await waitForRequestSlot(signal);
     let response: Awaited<ReturnType<typeof sarvamCompletion>>;
     try {
+      const reasoningEffort = NONE_REASONING_MODELS.has(model) ? "none"
+        : LOW_REASONING_MODELS.has(model) ? "low"
+        : undefined;
       response = await sarvamCompletion(key, {
         model,
         messages: [
           { role: "system", content: systemInstruction },
           { role: "user", content: prompt },
         ],
-        reasoning_effort: "none",
+        ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
         max_tokens: 2500,
         response_format: {
           type: "json_schema",
@@ -293,12 +311,14 @@ function buildSarvamProvider(options: Options): Options["provider"] {
 
 function formatAnalysis(analysis: Analysis): string {
   const line = ({ path, line }: Evidence) => `${path}:${line}`;
-  return [
+  const formatted = [
     analysis.summary,
     ...analysis.findings.map(({ finding, evidence }) => `- ${finding}${evidence ? ` (${line(evidence)})` : ""}`),
     ...analysis.dependencies.map(({ id, relationship, usage, evidence }) =>
       `- ${relationship} ${id}: ${usage}${evidence ? ` (${line(evidence)})` : ""}`),
   ].join("\n");
+  if (formatted.length <= MAX_AI_ANALYSIS_CHARS) return formatted;
+  return `${formatted.slice(0, MAX_AI_ANALYSIS_CHARS - 1).replace(/[\ud800-\udbff]$/u, "")}…`;
 }
 
 export async function enrichGraph(graph: { nodes: readonly Node[]; edges: readonly Edge[] }, options: Options): Promise<Coverage> {
@@ -332,6 +352,15 @@ export async function enrichGraph(graph: { nodes: readonly Node[]; edges: readon
   let exhaustedBudget = false;
   for (const node of dependencyOrder(graph.nodes, dependencies)) {
     options.signal?.throwIfAborted();
+    if (options.skipEnriched && typeof node.ai_analysis === "string" && node.ai_analysis.trim()) {
+      const existing = node.metadata?.ai_analysis;
+      if (typeof existing === "object" && existing !== null && typeof (existing as { summary?: unknown }).summary === "string") {
+        summaries.set(node.id, (existing as { summary: string }).summary);
+        attempted++;
+        options.onProgress?.(attempted, total, summaries.size);
+        continue;
+      }
+    }
     if (requests === requestLimit) {
       exhaustedBudget = true;
       break;
@@ -378,6 +407,7 @@ export async function enrichGraph(graph: { nodes: readonly Node[]; edges: readon
         node.ai_analysis = formatAnalysis(analysis);
         summaries.set(node.id, analysis.summary);
         failure = undefined;
+        options.onCheckpoint?.();
         break;
       } catch (error) {
         options.signal?.throwIfAborted();
