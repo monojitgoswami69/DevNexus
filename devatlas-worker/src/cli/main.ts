@@ -89,7 +89,11 @@ async function main() {
     return;
   }
   if (command === "tui") {
-    console.error(`${workspace} · ${graph.nodes.length} nodes, ${graph.edges.length} edges · ${hasSarvamKey() ? "Sarvam available" : "local graph chat"}`);
+    const modeLabel = [
+      hasSarvamKey() ? "Sarvam agentic chat" : "local graph chat",
+      graph.embeddings ? `${graph.embeddings.dims}d RAG` : undefined,
+    ].filter(Boolean).join(" + ");
+    console.error(`${workspace} · ${graph.nodes.length} nodes, ${graph.edges.length} edges · ${modeLabel}`);
     const { runTui } = await import("./tui");
     await runTui(graph, workspace);
     return;

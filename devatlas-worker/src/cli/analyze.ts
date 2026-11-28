@@ -6,6 +6,7 @@ import { parseGraphData } from "../../../shared/graph-validation";
 import { collectRepository, cloneGithub, normalizeGithubUrl, normalizeLocalPath, RepositoryError } from "../repository";
 import { buildStaticGraph } from "../static-graph";
 import { enrichGraph } from "../enrichment";
+import { generateGraphEmbeddings, type BatchEmbedder } from "../embeddings";
 
 interface Options {
   target: string;
@@ -13,9 +14,10 @@ interface Options {
   enrich: boolean;
   signal: AbortSignal;
   onEnrichmentProgress?: (done: number, total: number, analyzed: number) => void;
+  embedder?: BatchEmbedder;
 }
 
-export async function analyzeRepository({ target, home, enrich, signal, onEnrichmentProgress }: Options) {
+export async function analyzeRepository({ target, home, enrich, signal, onEnrichmentProgress, embedder }: Options) {
   const github = normalizeGithubUrl(target);
   if (!github && (/^https?:/i.test(target) || /^git@/i.test(target))) {
     throw new RepositoryError("Enter a GitHub repository URL or a readable local directory.");
@@ -32,10 +34,15 @@ export async function analyzeRepository({ target, home, enrich, signal, onEnrich
     const enrichment = enrich ? await enrichGraph(report, {
       files: source.files, signal, ...(onEnrichmentProgress ? { onProgress: onEnrichmentProgress } : {}),
     }) : undefined;
+    const embeddings = await generateGraphEmbeddings(report, {
+      signal,
+      ...(embedder ? { embedder } : {}),
+    });
     const graph = parseGraphData({
       ...report,
       compatibility: source.compatibility,
       ...(enrichment ? { enrichment } : {}),
+      ...(embeddings ? { embeddings } : {}),
     });
     return { graph, summary: report.summary };
   } finally {

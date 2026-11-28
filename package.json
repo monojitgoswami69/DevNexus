@@ -20,6 +20,7 @@
     "test:logic": "tsx scripts/test-logic.mts && tsx scripts/test-embeddings.mts && tsx scripts/test-job-sync.mts"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "@neondatabase/serverless": "1.1.0",
     "clsx": "2.1.1",
     "drizzle-orm": "0.45.2",

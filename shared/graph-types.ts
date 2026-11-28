@@ -228,10 +228,17 @@ export interface CompatibilityCoverage {
   threshold: number;
 }
 
+export interface GraphEmbeddings {
+  model: string;
+  dims: number;
+  vectors: Record<string, number[]>;
+}
+
 export interface GraphData {
   truncations?: { detail: string }[];
   enrichment?: EnrichmentCoverage;
   compatibility?: CompatibilityCoverage;
+  embeddings?: GraphEmbeddings;
   nodes: GraphNode[];
   edges: GraphEdge[];
 }

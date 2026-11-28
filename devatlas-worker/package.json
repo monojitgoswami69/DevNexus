@@ -25,6 +25,7 @@
     "typescript": "5.7.3"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "@vscode/tree-sitter-wasm": "0.3.1",
     "sarvamai": "1.1.23",
     "tsx": "4.19.4",

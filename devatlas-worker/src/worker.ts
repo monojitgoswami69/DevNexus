@@ -2,9 +2,11 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, readdir, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { WORKER_JOB_STATUSES, type WorkerJobStatus } from "../../shared/job-wire";
+import type { GraphEmbeddings } from "../../shared/graph-types";
 import { cloneGithub, collectRepository, RepositoryError, type Compatibility } from "./repository";
 import { buildStaticGraph, type StaticGraph } from "./static-graph";
 import { enrichGraph } from "./enrichment";
+import { generateGraphEmbeddings, type BatchEmbedder } from "./embeddings";
 
 type Status = WorkerJobStatus;
 type Coverage = Awaited<ReturnType<typeof enrichGraph>>;
@@ -20,6 +22,7 @@ export type Job = {
   error: string | null;
   compatibility?: Compatibility;
   enrichment?: Coverage;
+  embeddings?: GraphEmbeddings;
   nodesAnalyzed?: number;
 } & Partial<StaticGraph>;
 
@@ -37,6 +40,7 @@ type WorkerOptions = {
   stateDir: string;
   maxActive?: number;
   report?: (job: Job) => Promise<void>;
+  embedder?: BatchEmbedder;
 };
 
 export const jobIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -545,6 +549,12 @@ export class JobWorker {
       }
       job.enrichment = coverage;
       job.nodesAnalyzed = coverage.analyzed;
+      const embeddings = await generateGraphEmbeddings(enriched, {
+        signal,
+        ...(this.options.embedder ? { embedder: this.options.embedder } : {}),
+      });
+      signal.throwIfAborted();
+      if (embeddings) job.embeddings = embeddings;
       await rm(sourcesFile(this.directory, job.job_id), { force: true }).catch(() => {});
       this.transition(job, "completed", 1);
       await this.persistReportedTransition(job);

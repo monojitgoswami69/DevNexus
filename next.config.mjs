@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  serverExternalPackages: ['@huggingface/transformers', 'onnxruntime-node'],
   images: {
     remotePatterns: [
       {

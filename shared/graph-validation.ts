@@ -6,6 +6,7 @@ import {
   type EnrichmentCoverage,
   type GraphData,
   type GraphEdge,
+  type GraphEmbeddings,
   type GraphNode,
   type NodeAnalysis,
 } from "./graph-types";
@@ -109,6 +110,28 @@ function parseNodeAnalysis(value: unknown): NodeAnalysis {
       };
     }),
   };
+}
+
+function parseGraphEmbeddings(value: unknown, ids: ReadonlySet<string>): GraphEmbeddings {
+  const raw = object(value);
+  const model = text(raw.model, 200);
+  if (!model) throw new GraphValidationError("Invalid embeddings model");
+  const dims = nonNegativeInt(raw.dims);
+  if (dims < 1 || dims > 2048) throw new GraphValidationError("Invalid embeddings dimension");
+  const rawVectors = object(raw.vectors);
+  const vectors: Record<string, number[]> = Object.create(null) as Record<string, number[]>;
+  let count = 0;
+  for (const [key, entry] of Object.entries(rawVectors)) {
+    const id = identifier(key);
+    if (!ids.has(id)) throw new GraphValidationError("Embedding references unknown node");
+    if (++count > MAX_GRAPH_NODES) throw new GraphValidationError("Too many embeddings");
+    const vec = array(entry, dims);
+    if (vec.length !== dims || !vec.every((n) => typeof n === "number" && Number.isFinite(n))) {
+      throw new GraphValidationError("Invalid embedding vector");
+    }
+    vectors[id] = vec as number[];
+  }
+  return { model, dims, vectors };
 }
 
 /** Validates the JSON boundary and rebuilds both directions from one edge set. */
@@ -265,5 +288,6 @@ export function parseGraphData(input: unknown): GraphData {
     }),
     ...(raw.enrichment === undefined ? {} : { enrichment: parseEnrichmentCoverage(raw.enrichment) }),
     ...(raw.compatibility === undefined ? {} : { compatibility: parseCompatibilityCoverage(raw.compatibility) }),
+    ...(raw.embeddings === undefined ? {} : { embeddings: parseGraphEmbeddings(raw.embeddings, ids) }),
   };
 }

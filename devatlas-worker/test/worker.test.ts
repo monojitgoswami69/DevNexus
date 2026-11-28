@@ -459,10 +459,38 @@ test("resumes interrupted AI enrichment on worker restart without re-analyzing c
     assert.deepEqual(finished?.enrichment, { total: 2, analyzed: 2, failed: 0 });
     assert.equal(finished?.nodes?.[1]?.ai_analysis, "Resumed caller analysis.");
     await assert.rejects(readFile(join(stateDir, `.sources-${id}.json`), "utf8"), { code: "ENOENT" });
+    for (let attempt = 0; replayed.length === 0 && attempt < 100; attempt++) await sleep(10);
     assert.equal(replayed.at(-1)?.status, "completed");
   } finally {
     globalThis.fetch = previousFetch;
     if (previousKey === undefined) delete process.env.SARVAM_API_KEY;
     else process.env.SARVAM_API_KEY = previousKey;
   }
+});
+
+test("post-enrichment stage attaches 384-dim embeddings for every node", async (t) => {
+  delete process.env.SARVAM_API_KEY;
+  const root = await mkdtemp(join(tmpdir(), "devatlas-worker-embed-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const source = join(root, "source");
+  await mkdir(source);
+  await writeFile(join(source, "auth.ts"), "export function verifySession() { return true; }\n");
+
+  const worker = new JobWorker({
+    stateDir: join(root, "state"),
+    embedder: async (texts) => texts.map((_, index) => Array.from({ length: 384 }, (__, dim) => (dim === index % 384 ? 1 : 0))),
+  });
+  await worker.initialize();
+  const started = await worker.start({ localPath: source }, "idx-embed");
+  assert(started);
+  await started.staticReady;
+  let job = await worker.get(started.job.job_id);
+  for (let attempt = 0; job?.status !== "completed" && attempt < 100; attempt++) {
+    await sleep(10);
+    job = await worker.get(started.job.job_id);
+  }
+  assert.equal(job?.status, "completed");
+  assert.equal(job?.embeddings?.dims, 384);
+  assert.equal(job?.embeddings?.model, "Xenova/bge-small-en-v1.5");
+  assert.equal(Object.keys(job?.embeddings?.vectors ?? {}).length, job?.nodes?.length);
 });

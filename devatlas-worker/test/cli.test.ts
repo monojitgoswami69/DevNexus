@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { analyzeRepository } from "../src/cli/analyze";
 import { GraphBrowser } from "../src/cli/tui";
 import type { GraphData } from "../../shared/graph-types";
 
@@ -102,6 +103,10 @@ globalThis.fetch = async (url, request) => {
   const responses = payload.messages.filter(message => message.role === "tool");
   if (!responses.length) {
     assert.ok(payload.tools.some(tool => tool.function.name === "getNode"));
+    assert.ok(payload.tools.some(tool => tool.function.name === "searchNodes"));
+    assert.ok(payload.tools.some(tool => tool.function.name === "getGraphSummary"));
+    assert.ok(payload.tools.some(tool => tool.function.name === "listNodesByType"));
+    assert.ok(payload.tools.some(tool => tool.function.name === "findPath"));
     nodeId = /fn-choosepath-[a-z0-9-]+/.exec(request.body)?.[0];
     assert.ok(nodeId);
     return output("getNode", "find-node");
@@ -187,6 +192,7 @@ test("devatlas tui command mode navigates, chats, highlights, and quits cleanly"
     "open 1",
     "upstream",
     "back",
+    "chat Give me an architectural overview",
     "chat What depends on listOrders?",
     "highlight",
     "quit",
@@ -200,6 +206,22 @@ test("devatlas tui command mode navigates, chats, highlights, and quits cleanly"
   assert.match(stdout, /Search: listorders/i);
   assert.match(stdout, /\[Function\] listOrders/);
   assert.match(stdout, /Upstream · listOrders/);
+  assert.match(stdout, /This repository graph has \*\*\d+ nodes\*\*/);
   assert.match(stdout, /Use highlight to open the referenced node\./);
   assert.match(stdout, /GET \/v1\/orders/);
+});
+
+test("analyzeRepository attaches 384-dim embeddings for TUI/CLI RAG", async t => {
+  const home = await mkdtemp(join(tmpdir(), "devatlas-cli-embed-"));
+  t.after(() => rm(home, { recursive: true, force: true }));
+  const { graph } = await analyzeRepository({
+    target: repository,
+    home,
+    enrich: false,
+    signal: new AbortController().signal,
+    embedder: async texts => texts.map((_, index) => Array.from({ length: 384 }, (__, dim) => (dim === index % 384 ? 1 : 0))),
+  });
+  assert.equal(graph.embeddings?.dims, 384);
+  assert.equal(graph.embeddings?.model, "Xenova/bge-small-en-v1.5");
+  assert.equal(Object.keys(graph.embeddings?.vectors ?? {}).length, graph.nodes.length);
 });
