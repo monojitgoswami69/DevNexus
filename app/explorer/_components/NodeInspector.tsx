@@ -352,13 +352,17 @@ export function NodeInspector({ setSelectedNodeId, selectedNode, directDependent
                   <span>Commit Evolution ({selectedNode.commit_history.length})</span>
                 </h4>
 
-                <div className="space-y-2 p-1 max-h-48 overflow-y-auto">
+                <div className="space-y-2 p-1 pr-2 max-h-48 overflow-y-auto">
                   {selectedNode.commit_history.length > 0 ? (
                     <GraphListPage key={selectedNode.id} items={selectedNode.commit_history}>{page => page.map(item => (
-                      <div key={item.sha} className="bg-[#E5E9F0] dark:bg-[#3B4252] border border-black p-2.5 space-y-1 drop-shadow-[2px_2px_0px_#000000] text-[11px] rounded-lg">
-                        <div className="flex justify-between items-center text-[9px] text-black dark:text-[#D8DEE9] font-bold border-b border-black pb-0.5">
-                          <span className="text-[#88C0D0] font-mono">{item.sha}</span>
-                          <span>{item.timestamp.split('T')[0]} by {item.author}</span>
+                      <div key={item.sha} className="bg-[#E5E9F0] dark:bg-[#3B4252] border border-black p-2.5 space-y-1 drop-shadow-[2px_2px_0px_#000000] text-[11px] rounded-lg overflow-hidden">
+                        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[9px] text-black dark:text-[#D8DEE9] font-bold border-b border-black pb-0.5 min-w-0">
+                          <span className="text-[#5E81AC] dark:text-[#88C0D0] font-mono shrink-0" title={item.sha}>
+                            {item.sha.slice(0, 7)}
+                          </span>
+                          <span className="truncate min-w-0" title={`${item.timestamp.split('T')[0]} by ${item.author}`}>
+                            {item.timestamp.split('T')[0]} by {item.author}
+                          </span>
                         </div>
                         <p className="font-extrabold text-xs text-black dark:text-[#ECEFF4] uppercase font-sans mt-0.5 break-words">
                           "{item.message}"
