@@ -20,7 +20,12 @@ export function useExplorerModel() {
   // State — deterministic defaults for SSR hydration match
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const movedNodePositions = useMemo(() => new Map<string, { x: number; y: number }>(), [graphVersion]);
-  const { activeChangelogDiff, setActiveChangelogDiff, diffPan, diffZoom, setDiffZoom, handleDiffMouseDown, handleDiffMouseMove, handleDiffMouseUp, handleDiffWheel, centerDiffView } = useDiffViewport();
+  const { activeChangelogDiff, setActiveChangelogDiff, diffPan, diffZoom, setDiffZoom, handleDiffMouseDown, handleDiffMouseMove, handleDiffMouseUp, handleDiffWheel, centerDiffView } = useDiffViewport(movedNodePositions);
+
+  React.useEffect(() => {
+    setSelectedNodeId(null);
+    setActiveChangelogDiff(null);
+  }, [graphVersion, setActiveChangelogDiff]);
   const {
     searchQuery, setSearchQuery, zoomScale, panPosition, viewportSize, setTransform,
     containerRef, calculateInitialCenter, centerOnRegion, handleZoomStep, panGraphBy,
@@ -82,7 +87,7 @@ export function useExplorerModel() {
   // Search Handler
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!searchQuery.trim()) return;
+    if (hideGraph || !searchQuery.trim()) return;
 
     const matched = localFuzzySearch(searchQuery);
     if (matched) {

@@ -4,7 +4,7 @@ import { CoolThemeToggle } from '@/components/ui/cool-theme-toggle';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { ExplorerModel } from '@/app/explorer/_hooks/useExplorerModel';
 
-export function ExplorerToolbar({ graphLoadError, isChatOpen, setIsChatOpen, chatWidth, searchQuery, setSearchQuery, handleSearchSubmit }: Pick<ExplorerModel, 'graphLoadError' | 'isChatOpen' | 'setIsChatOpen' | 'chatWidth' | 'searchQuery' | 'setSearchQuery' | 'handleSearchSubmit'>) {
+export function ExplorerToolbar({ graphLoadError, hideGraph, isChatOpen, setIsChatOpen, chatWidth, searchQuery, setSearchQuery, handleSearchSubmit }: Pick<ExplorerModel, 'graphLoadError' | 'hideGraph' | 'isChatOpen' | 'setIsChatOpen' | 'chatWidth' | 'searchQuery' | 'setSearchQuery' | 'handleSearchSubmit'>) {
   return (<>
       {/* TOP LEFT UNBOXED SEARCH OVERLAY WITH EXPANDED SOLID BACKDROP */}
       <motion.div
@@ -30,15 +30,16 @@ export function ExplorerToolbar({ graphLoadError, isChatOpen, setIsChatOpen, cha
             <input
               aria-label="Search graph nodes"
               type="text"
-              placeholder="SEARCH GRAPH..."
+              placeholder={hideGraph ? "GRAPH UNAVAILABLE" : "SEARCH GRAPH..."}
+              disabled={hideGraph}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="bg-transparent border-none text-xs text-black dark:text-[#ECEFF4] placeholder:text-black/50 dark:placeholder-[#ECEFF4]/50 focus:outline-none w-full font-mono uppercase font-extrabold tracking-wide py-0 pr-0 pl-0.5"
+              className="bg-transparent border-none text-xs text-black dark:text-[#ECEFF4] placeholder:text-black/50 dark:placeholder-[#ECEFF4]/50 focus:outline-none w-full font-mono uppercase font-extrabold tracking-wide py-0 pr-0 pl-0.5 disabled:opacity-40"
             />
           </div>
 
           <AnimatePresence>
-            {searchQuery.trim().length > 0 && (
+            {!hideGraph && searchQuery.trim().length > 0 && (
               <motion.button
                 type="submit"
                 initial={{ opacity: 0, scale: 0.85, x: -8 }}

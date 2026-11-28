@@ -6,7 +6,7 @@ type Point = { x: number; y: number };
 type Bounds = { left: number; top: number; right: number; bottom: number };
 type PlacedNode = {
   node: GraphNode; position: Point; color: string; landmark: boolean;
-  index: number; degree: number;
+  index: number; degree: number; edges: { edge: PlacedEdge; color: string }[];
 };
 type PlacedEdge = { from: PlacedNode; to: PlacedNode; lane: number; parallelCount?: number };
 type EdgeBatch = { color: string; structural: boolean; edges: PlacedEdge[] };
@@ -44,7 +44,7 @@ export function makeGraphScene(nodes: Record<string, GraphNode>, positions: Reco
     const position = positions[id];
     if (!position) continue;
     const landmark = node.type === 'Subsystem' || node.type === 'Service' || node.type === 'APIEndpoint';
-    const item = { node, position, color: getTypeStyle(node.type)?.color ?? '#8092a9', landmark, index: placed.size, degree: 0 };
+    const item: PlacedNode = { node, position, color: getTypeStyle(node.type)?.color ?? '#8092a9', landmark, index: placed.size, degree: 0, edges: [] };
     placed.set(id, item);
     addToTile(tiles, tileKey(position.x, position.y), item);
   }
@@ -72,8 +72,12 @@ export function makeGraphScene(nodes: Record<string, GraphNode>, positions: Reco
       pairs.set(pair, item);
     }
     batch.edges.push(item);
+    from.edges.push({ edge: item, color: batch.color });
     from.degree++;
-    if (from !== to) to.degree++;
+    if (from !== to) {
+      to.edges.push({ edge: item, color: batch.color });
+      to.degree++;
+    }
     edgeCount++;
   }
   return { tiles, placed, edgeBatches: [...batches.values()], edgeCount };
@@ -168,11 +172,9 @@ function appendEdge(ctx: CanvasRenderingContext2D, edge: PlacedEdge, zoom: numbe
 function drawEdges(ctx: CanvasRenderingContext2D, scene: GraphScene, width: number, height: number,
   zoom: number, pan: Point, focus: PlacedNode | undefined) {
   const neighbors = new Set<string>();
-  const highlighted = new Map<EdgeBatch, PlacedEdge[]>();
   const bounds = { left: -3, top: -3, right: width + 3, bottom: height + 3 };
   const dense = scene.edgeCount > 7_000;
   for (const batch of scene.edgeBatches) {
-    const selected: PlacedEdge[] = [];
     ctx.strokeStyle = batch.color;
     const detail = zoom / (zoom + 0.22);
     ctx.globalAlpha = focus
@@ -182,10 +184,8 @@ function drawEdges(ctx: CanvasRenderingContext2D, scene: GraphScene, width: numb
     ctx.beginPath();
     let segments = 0;
     for (const edge of batch.edges) {
-      if (focus && (edge.from === focus || edge.to === focus)) {
-        selected.push(edge);
-        neighbors.add((edge.from === focus ? edge.to : edge.from).node.id);
-      } else if (appendEdge(ctx, edge, zoom, pan, bounds, dense)) {
+      if (focus && (edge.from === focus || edge.to === focus)) continue;
+      if (appendEdge(ctx, edge, zoom, pan, bounds, dense)) {
         // Bound each native stroke path without reducing the number of edges.
         if (++segments === 4096) {
           ctx.stroke();
@@ -195,23 +195,31 @@ function drawEdges(ctx: CanvasRenderingContext2D, scene: GraphScene, width: numb
       }
     }
     if (segments) ctx.stroke();
-    if (selected.length) highlighted.set(batch, selected);
   }
 
-  ctx.globalAlpha = 0.94;
-  ctx.lineWidth = 1.7;
-  for (const [batch, edges] of highlighted) {
-    ctx.strokeStyle = batch.color;
-    ctx.beginPath();
-    let segments = 0;
-    for (const edge of edges) {
-      if (appendEdge(ctx, edge, zoom, pan, bounds, dense) && ++segments === 4096) {
-        ctx.stroke();
-        ctx.beginPath();
-        segments = 0;
-      }
+  if (focus) {
+    const highlighted = new Map<string, PlacedEdge[]>();
+    for (const { edge, color } of focus.edges) {
+      neighbors.add((edge.from === focus ? edge.to : edge.from).node.id);
+      let list = highlighted.get(color);
+      if (!list) highlighted.set(color, list = []);
+      list.push(edge);
     }
-    if (segments) ctx.stroke();
+    ctx.globalAlpha = 0.94;
+    ctx.lineWidth = 1.7;
+    for (const [color, edges] of highlighted) {
+      ctx.strokeStyle = color;
+      ctx.beginPath();
+      let segments = 0;
+      for (const edge of edges) {
+        if (appendEdge(ctx, edge, zoom, pan, bounds, dense) && ++segments === 4096) {
+          ctx.stroke();
+          ctx.beginPath();
+          segments = 0;
+        }
+      }
+      if (segments) ctx.stroke();
+    }
   }
   ctx.globalAlpha = 1;
   return neighbors;

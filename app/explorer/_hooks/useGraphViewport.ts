@@ -218,15 +218,17 @@ export function useGraphViewport({
 
   useLayoutEffect(() => {
     if (!isMounted) return;
-    const fit = () => {
-      const size = measureRef.current();
-      updateViewportSize(size);
-      fitViewport(size);
-    };
-    fit();
-    window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
+    const size = measureRef.current();
+    updateViewportSize(size);
+    fitViewport(size);
   }, [isMounted, fitViewport, updateViewportSize]);
+
+  useEffect(() => {
+    if (!isMounted) return;
+    const onResize = () => updateViewportSize(measureRef.current());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [isMounted, updateViewportSize]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

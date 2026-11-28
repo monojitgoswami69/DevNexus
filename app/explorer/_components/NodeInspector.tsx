@@ -22,7 +22,7 @@ export function NodeInspector({ setSelectedNodeId, selectedNode, directDependent
         const popupBorderY = popupScreenPosition.top + popupScreenPosition.pointerY;
 
         return (
-          <svg className="fixed inset-0 z-10 pointer-events-none w-full h-full">
+          <svg className="fixed inset-0 z-20 pointer-events-none w-full h-full">
             {/* Dotted Connecting Line starting from Center of Node behind node shape */}
             <line
               x1={popupScreenPosition.nodeScreenX}
@@ -48,18 +48,20 @@ export function NodeInspector({ setSelectedNodeId, selectedNode, directDependent
             exit={{ opacity: 0, scale: 0.92, x: -15 }}
             transition={{ type: 'spring', stiffness: 300, damping: 25 }}
             style={{ left: `${popupScreenPosition.left}px`, top: `${popupScreenPosition.top}px` }}
-            className="fixed z-50 w-[calc(100vw-2rem)] sm:w-[420px] max-h-[75vh] sm:max-h-[540px] bg-[#E5E9F0] dark:bg-[#3B4252] border-3 border-black p-4 sm:p-6 shadow-neo-lg rounded-2xl font-mono flex flex-col overflow-y-auto text-[#2E3440] dark:text-[#ECEFF4] clip-scrollbar-corners"
+            className="fixed z-50 w-[calc(100vw-2rem)] sm:w-[420px] bg-[#E5E9F0] dark:bg-[#3B4252] border-3 border-black shadow-neo-lg rounded-2xl font-mono text-[#2E3440] dark:text-[#ECEFF4]"
             onClick={(e) => e.stopPropagation()}
             onWheel={(e) => e.stopPropagation()}
           >
             {/* Speech-Bubble Pointer Arrow */}
             <div
               style={{ top: `${popupScreenPosition.pointerY}px` }}
-              className="absolute -left-3.5 w-0 h-0 border-t-8 border-t-transparent border-b-8 border-b-transparent border-r-8 border-r-black"
+              className="absolute -left-3.5 w-0 h-0 border-t-8 border-t-transparent border-b-8 border-b-transparent border-r-8 border-r-black pointer-events-none"
             />
 
             {/* Popup Close Button */}
             <button
+              type="button"
+              aria-label="Close inspector"
               onClick={() => setSelectedNodeId(null)}
               className="absolute top-4 right-4 p-1.5 bg-[#EBCB8B] text-black border-2 border-black shadow-neo-sm hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_0px_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none hover:bg-[#9B308F] hover:text-white transition-all z-10 cursor-pointer rounded-xl"
               title="Close Popup (Esc)"
@@ -67,6 +69,7 @@ export function NodeInspector({ setSelectedNodeId, selectedNode, directDependent
               <X className="w-4 h-4 stroke-[2.5]" />
             </button>
 
+            <div className="max-h-[75vh] sm:max-h-[540px] p-4 sm:p-6 flex flex-col overflow-y-auto clip-scrollbar-corners">
             {/* POPUP CONTENTS (STRICT SCHEMA SPECIFICATION SECTIONS) */}
             <div className="space-y-5">
 
@@ -373,6 +376,7 @@ export function NodeInspector({ setSelectedNodeId, selectedNode, directDependent
                 </div>
               </div>
 
+            </div>
             </div>
 
           </motion.div>

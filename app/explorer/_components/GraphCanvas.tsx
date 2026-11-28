@@ -118,9 +118,9 @@ export const GraphCanvas = memo(function GraphCanvas({
   const onPointerDown = (e: PointerEvent<HTMLCanvasElement>) => {
     if (e.button !== 0 || pointer.current || !scene) return;
     const { x, y } = pointOnCanvas(e);
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* synthetic or inactive pointer */ }
     pointer.current = { id: e.pointerId, startX: x, startY: y, lastX: x, lastY: y,
       node: hitNode(points.current, x, y), moved: false };
-    e.currentTarget.setPointerCapture(e.pointerId);
   };
 
   const onPointerMove = (e: PointerEvent<HTMLCanvasElement>) => {
@@ -173,7 +173,7 @@ export const GraphCanvas = memo(function GraphCanvas({
       ref={canvasRef}
       id="graph-canvas"
       aria-label="Repository graph. Drag a node to move it, or drag the background to pan. Use graph search or repository outline to find a node by name."
-      className="relative z-20 block h-full touch-none cursor-grab bg-[#f2f5f9] active:cursor-grabbing dark:bg-[#232a37]"
+      className="relative z-10 block h-full touch-none cursor-grab bg-[#f2f5f9] active:cursor-grabbing dark:bg-[#232a37]"
       style={{ width: availableCanvasWidth === null ? '100%' : `${Math.max(1, availableCanvasWidth)}px` }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

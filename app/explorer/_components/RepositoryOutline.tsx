@@ -21,8 +21,12 @@ function buildOutline(nodes: GraphNode[]) {
       repositoryNodes.push(node);
       continue;
     }
-    const parts = node.file_path.split('/');
-    const filename = parts.pop()!;
+    const parts = node.file_path.split(/[\\/]/).filter(Boolean);
+    const filename = parts.pop();
+    if (!filename) {
+      repositoryNodes.push(node);
+      continue;
+    }
     let parent = root;
     for (const part of parts) {
       if (!parent.folders.has(part)) parent.folders.set(part, directory());
@@ -36,7 +40,7 @@ function buildOutline(nodes: GraphNode[]) {
 
 function NodeList({ nodes, select }: { nodes: GraphNode[]; select: (n: GraphNode) => void }) {
   return <GraphListPage items={nodes}>{page => <ul>{page.map(node => <li key={node.id}>
-    <button className="w-full px-2 py-1 text-left hover:underline break-words" onClick={() => select(node)}>
+    <button type="button" className="w-full px-2 py-1 text-left hover:underline break-words" onClick={() => select(node)}>
       {node.name} <span className="opacity-65 text-[10px]">{node.type}</span>
     </button>
   </li>)}</ul>}</GraphListPage>;

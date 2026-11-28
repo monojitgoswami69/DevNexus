@@ -11,27 +11,45 @@ const MAX_PREVIEW_NODES = 160;
 const MAX_PREVIEW_EDGES = 320;
 const MAX_BYPASS_EDGES = 96;
 
-function collectBypassEdges(edges: GraphEdge[], removed: Set<string>) {
-  const neighbors = new Map<string, { incoming: Set<string>; outgoing: Set<string> }>();
-  function neighborsFor(id: string) {
-    let entry = neighbors.get(id);
-    if (!entry) {
-      entry = { incoming: new Set(), outgoing: new Set() };
-      neighbors.set(id, entry);
-    }
-    return entry;
-  }
+function collectBypassEdges(edges: GraphEdge[], removed: Set<string>, visible?: Set<string>) {
+  const incoming = new Map<string, Set<string>>();
+  const outgoing = new Map<string, Set<string>>();
+  const add = (map: Map<string, Set<string>>, key: string, value: string) => {
+    let set = map.get(key);
+    if (!set) map.set(key, set = new Set());
+    set.add(value);
+  };
 
   for (const { source, target } of edges) {
-    if (removed.has(target)) neighborsFor(target).incoming.add(source);
-    if (removed.has(source) && !removed.has(target)) neighborsFor(source).outgoing.add(target);
+    if (!removed.has(source) && removed.has(target)) add(incoming, target, source);
+    if (removed.has(source)) add(outgoing, source, target);
   }
 
   const bypassEdges = new Map<string, { id: string; source: string; target: string }>();
-  for (const { incoming, outgoing } of neighbors.values()) {
-    for (const source of incoming) {
-      for (const target of outgoing) {
+  let bypassLimited = false;
+  for (const [startRemoved, sources] of incoming) {
+    const seenRemoved = new Set([startRemoved]);
+    const queue = [startRemoved];
+    const survivingTargets = new Set<string>();
+    for (const current of queue) {
+      for (const next of outgoing.get(current) ?? []) {
+        if (removed.has(next)) {
+          if (!seenRemoved.has(next)) {
+            seenRemoved.add(next);
+            queue.push(next);
+          }
+        } else {
+          survivingTargets.add(next);
+        }
+      }
+    }
+    for (const source of sources) {
+      for (const target of survivingTargets) {
         if (source === target) continue;
+        if (visible && (!visible.has(source) || !visible.has(target))) {
+          bypassLimited = true;
+          continue;
+        }
         const id = JSON.stringify([source, target]);
         if (bypassEdges.has(id)) continue;
         if (bypassEdges.size === MAX_BYPASS_EDGES) return { bypassEdges: [...bypassEdges.values()], bypassLimited: true };
@@ -39,24 +57,31 @@ function collectBypassEdges(edges: GraphEdge[], removed: Set<string>) {
       }
     }
   }
-  return { bypassEdges: [...bypassEdges.values()], bypassLimited: false };
+  return { bypassEdges: [...bypassEdges.values()], bypassLimited };
 }
 
-function createComparisonPreview(diff: ChangelogDiffData, store: NodeStore, graphEdges: GraphEdge[], positions: ReturnType<typeof activePositions>) {
+function createComparisonPreview(
+  diff: ChangelogDiffData,
+  store: NodeStore,
+  graphEdges: GraphEdge[],
+  positions: ReturnType<typeof activePositions>,
+  movedNodePositions: ReadonlyMap<string, { x: number; y: number }>,
+) {
+  const posOf = (id: string) => movedNodePositions.get(id) ?? positions[id];
   const removed = new Set(diff.removed_node_ids);
   const impacted = new Set(diff.impacted_node_ids);
   const modifiedIds = new Set(diff.added_or_modified_nodes.map(node => node.id));
-  const modifiedNames = new Set(diff.added_or_modified_nodes.map(node => node.name));
-  const isModified = (node: GraphNode) => modifiedIds.has(node.id) || modifiedNames.has(node.name);
+  const isModified = (node: GraphNode) => modifiedIds.has(node.id);
   let nodes = Object.values(store);
   let edges = graphEdges;
   const isScoped = nodes.length > MAX_PREVIEW_NODES || edges.length > MAX_PREVIEW_EDGES;
+  let visibleSet: Set<string> | undefined;
 
   if (isScoped) {
     const changed: string[] = [];
     const impactedNodes: string[] = [];
     for (const node of nodes) {
-      if (!positions[node.id]) continue;
+      if (!posOf(node.id)) continue;
       if (removed.has(node.id) || isModified(node)) {
         if (changed.length < MAX_PREVIEW_NODES) changed.push(node.id);
       } else if (impacted.has(node.id) && impactedNodes.length < MAX_PREVIEW_NODES) {
@@ -69,9 +94,10 @@ function createComparisonPreview(diff: ChangelogDiffData, store: NodeStore, grap
     const visible = new Set(affected);
     for (const { source, target } of graphEdges) {
       if (visible.size === MAX_PREVIEW_NODES) break;
-      if (affected.has(source) && positions[target]) visible.add(target);
-      else if (affected.has(target) && positions[source]) visible.add(source);
+      if (affected.has(source) && posOf(target)) visible.add(target);
+      else if (affected.has(target) && posOf(source)) visible.add(source);
     }
+    visibleSet = visible;
     nodes = [...visible].map(id => store[id]).filter(node => node !== undefined);
 
     const affectedEdges: GraphEdge[] = [];
@@ -87,18 +113,20 @@ function createComparisonPreview(diff: ChangelogDiffData, store: NodeStore, grap
     }
     edges = [...affectedEdges, ...contextEdges.slice(0, MAX_PREVIEW_EDGES - affectedEdges.length)];
   } else {
-    nodes = nodes.filter(node => positions[node.id]);
-    edges = graphEdges.filter(edge => positions[edge.source] && positions[edge.target]);
+    nodes = nodes.filter(node => posOf(node.id));
+    edges = graphEdges.filter(edge => posOf(edge.source) && posOf(edge.target));
+    visibleSet = new Set(nodes.map(node => node.id));
   }
 
-  return { nodes, edges, removed, impacted, isModified, isScoped, ...collectBypassEdges(edges, removed) };
+  return { nodes, edges, removed, impacted, isModified, isScoped, ...collectBypassEdges(graphEdges, removed, visibleSet) };
 }
 
-export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChangelogDiff, diffPan, diffZoom, setDiffZoom, handleDiffMouseDown, handleDiffMouseMove, handleDiffMouseUp, handleDiffWheel, centerDiffView }: Pick<ExplorerModel, 'theme' | 'activeChangelogDiff' | 'setActiveChangelogDiff' | 'diffPan' | 'diffZoom' | 'setDiffZoom' | 'handleDiffMouseDown' | 'handleDiffMouseMove' | 'handleDiffMouseUp' | 'handleDiffWheel' | 'centerDiffView'>) {
+export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChangelogDiff, diffPan, diffZoom, setDiffZoom, handleDiffMouseDown, handleDiffMouseMove, handleDiffMouseUp, handleDiffWheel, centerDiffView, movedNodePositions }: Pick<ExplorerModel, 'theme' | 'activeChangelogDiff' | 'setActiveChangelogDiff' | 'diffPan' | 'diffZoom' | 'setDiffZoom' | 'handleDiffMouseDown' | 'handleDiffMouseMove' | 'handleDiffMouseUp' | 'handleDiffWheel' | 'centerDiffView' | 'movedNodePositions'>) {
   const store = activeStore();
   const graphEdges = getGraphEdges();
   const positions = activePositions();
-  const preview = useMemo(() => activeChangelogDiff && createComparisonPreview(activeChangelogDiff, store, graphEdges, positions), [activeChangelogDiff, store, graphEdges, positions]);
+  const posOf = (id: string) => movedNodePositions.get(id) ?? positions[id];
+  const preview = useMemo(() => activeChangelogDiff && createComparisonPreview(activeChangelogDiff, store, graphEdges, positions, movedNodePositions), [activeChangelogDiff, store, graphEdges, positions, movedNodePositions]);
 
   return (<>
       {/* SIDE-BY-SIDE GRAPH CHANGELOG PREDICTOR DIFF MODAL */}
@@ -146,7 +174,7 @@ export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChang
                   {/* Sync Viewport Zoom Controls */}
                   <div className="flex items-center gap-1 bg-[#E5E9F0] dark:bg-[#3B4252] border-2 border-black p-1 rounded-xl shadow-neo-sm">
                     <button
-                      onClick={() => setDiffZoom(z => Math.max(z - 0.15, 0.3))}
+                      onClick={() => setDiffZoom(z => Math.max(z - 0.15, 0.05))}
                       title="Zoom Out"
                       className="p-1 hover:bg-[#D8DEE9] dark:hover:bg-[#4C566A] rounded-lg transition-colors cursor-pointer text-black dark:text-[#ECEFF4]"
                     >
@@ -212,8 +240,8 @@ export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChang
                       <g transform={`translate(${diffPan.x}, ${diffPan.y}) scale(${diffZoom})`}>
                         {/* Connection Lines in Solid Black */}
                         {preview.edges.map(edge => {
-                          const s = positions[edge.source];
-                          const t = positions[edge.target];
+                          const s = posOf(edge.source);
+                          const t = posOf(edge.target);
                           if (!s || !t) return null;
                           return (
                             <line
@@ -227,7 +255,7 @@ export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChang
                         })}
 
                         {preview.nodes.map(node => {
-                          const pos = positions[node.id];
+                          const pos = posOf(node.id);
                           if (!pos) return null;
                           return (
                             <g
@@ -274,8 +302,8 @@ export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChang
                         {preview.edges.map(edge => {
                           const isRemoved = preview.removed.has(edge.source) || preview.removed.has(edge.target);
                           const isImpacted = preview.impacted.has(edge.source) || preview.impacted.has(edge.target);
-                          const s = positions[edge.source];
-                          const t = positions[edge.target];
+                          const s = posOf(edge.source);
+                          const t = posOf(edge.target);
                           if (!s || !t) return null;
 
                           let strokeColor = "#000000";
@@ -305,8 +333,8 @@ export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChang
 
                         {/* 2. Resultant Re-routed Bypass Edges in Dark Green */}
                         {preview.bypassEdges.map(edge => {
-                          const s = positions[edge.source];
-                          const t = positions[edge.target];
+                          const s = posOf(edge.source);
+                          const t = posOf(edge.target);
                           if (!s || !t) return null;
                           return (
                             <line
@@ -326,7 +354,7 @@ export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChang
                           const isModified = preview.isModified(node);
                           const isImpacted = preview.impacted.has(node.id);
 
-                          const pos = positions[node.id];
+                          const pos = posOf(node.id);
                           if (!pos) return null;
 
                           return (
