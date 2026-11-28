@@ -1,0 +1,66 @@
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  darkMode: 'class',
+  content: [
+    './pages/**/*.{js,ts,jsx,tsx,mdx}',
+    './components/**/*.{js,ts,jsx,tsx,mdx}',
+    './app/**/*.{js,ts,jsx,tsx,mdx}',
+  ],
+  theme: {
+    extend: {
+      colors: {
+        nord: {
+          bg: '#2E3440',
+          'bg-light': '#ECEFF4',
+          panel: '#3B4252',
+          'panel-light': '#E5E9F0',
+          surface: '#434C5E',
+          'surface-light': '#D8DEE9',
+          border: '#1E222A',
+          'border-light': '#4C566A',
+          text: '#ECEFF4',
+          'text-light': '#2E3440',
+          muted: '#D8DEE9',
+          purple: '#B48EAD',
+          cyan: '#88C0D0',
+          yellow: '#EBCB8B',
+          green: '#A3BE8C',
+          orange: '#D08770',
+          red: '#BF616A',
+        },
+        neo: {
+          yellow: '#EBCB8B',
+          cyan: '#88C0D0',
+          pink: '#B48EAD',
+          purple: '#B48EAD',
+          red: '#BF616A',
+          orange: '#D08770',
+          green: '#A3BE8C',
+          blue: '#81A1C1',
+          bg: '#ECEFF4',
+          'bg-dark': '#2E3440',
+          'card-dark': '#3B4252',
+          'muted-dark': '#4C566A',
+        },
+      },
+      boxShadow: {
+        neo: '4px 4px 0px 0px #000000',
+        'neo-lg': '6px 6px 0px 0px #000000',
+        'neo-sm': '2px 2px 0px 0px #000000',
+        brutal: '4px 4px 0px 0px #000000',
+        'brutal-dark': '4px 4px 0px 0px #000000',
+        'brutal-lg': '6px 6px 0px 0px #000000',
+        'brutal-sm': '2px 2px 0px 0px #000000',
+      },
+      borderWidth: {
+        3: '3px',
+      },
+      fontFamily: {
+        sans: ['var(--font-mono)', 'JetBrains Mono', 'monospace'],
+        mono: ['var(--font-mono)', 'JetBrains Mono', 'monospace'],
+        stylized: ['var(--font-stylized-mono)', 'Nova Mono', 'monospace'],
+      },
+    },
+  },
+  plugins: [],
+};

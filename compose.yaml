@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: devgraph
+      POSTGRES_PASSWORD: devgraph
+      POSTGRES_DB: devgraph
+    ports:
+      - "127.0.0.1:${DEVGRAPH_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - devgraph-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devgraph -d devgraph"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  devgraph-db:

@@ -1,0 +1,221 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Universal Zero Focus Ring Rule across Entire Application */
+input,
+textarea,
+select,
+button {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+button:focus {
+  outline: none !important;
+  box-shadow: none !important;
+  --tw-ring-shadow: none !important;
+  --tw-ring-color: transparent !important;
+  ring: 0 !important;
+}
+
+@layer base {
+  :root {
+    --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    --font-stylized-mono: "Nova Mono", ui-monospace, monospace;
+    --bg-main: #ECEFF4;
+    --bg-card: #E5E9F0;
+    --bg-surface: #D8DEE9;
+    --text-main: #2E3440;
+    --text-muted: #4C566A;
+    --border-color: #000000;
+  }
+
+  .dark {
+    --bg-main: #2E3440;
+    --bg-card: #3B4252;
+    --bg-surface: #434C5E;
+    --text-main: #ECEFF4;
+    --text-muted: #D8DEE9;
+    --border-color: #000000;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: var(--font-mono), 'JetBrains Mono', monospace;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: #9B308F;
+    color: #FFFFFF;
+  }
+}
+
+/* Global webkit scrollbar button hiding — eliminates default dark arrow box artifacts */
+::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent !important;
+}
+
+/* Custom Rounded Scrollbar strictly for GitHub Picker Popup */
+.github-picker-scrollbar::-webkit-scrollbar {
+  width: 10px;
+}
+
+.github-picker-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+  border: 2px solid #000000;
+  border-radius: 9999px;
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+
+.github-picker-scrollbar::-webkit-scrollbar-thumb {
+  background: #FFE600;
+  border: 2px solid #000000;
+  border-radius: 9999px;
+}
+
+/* Custom Chatbar Panel Scrollbar - Full height flush along right edge */
+.custom-chatbar-scrollbar::-webkit-scrollbar {
+  width: 10px;
+}
+
+.custom-chatbar-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+  border-left: 2px solid #000000;
+  border-right: none;
+  border-top: none;
+  border-bottom: none;
+}
+
+.custom-chatbar-scrollbar::-webkit-scrollbar-thumb {
+  background: #EBCB8B;
+  border-left: 2px solid #000000;
+  border-right: none;
+  border-top: none;
+  border-bottom: none;
+}
+
+.custom-chatbar-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #88C0D0;
+}
+
+/* Full-height scrollbar matching popup card rounded corners */
+.clip-scrollbar-corners::-webkit-scrollbar {
+  width: 10px;
+}
+
+.clip-scrollbar-corners::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.clip-scrollbar-corners::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.clip-scrollbar-corners::-webkit-scrollbar-track {
+  background: transparent;
+  border-left: 2px solid #000000;
+  border-top-right-radius: 14px;
+  border-bottom-right-radius: 14px;
+}
+
+.clip-scrollbar-corners::-webkit-scrollbar-thumb {
+  background: #EBCB8B;
+  border-left: 2px solid #000000;
+  border-top-right-radius: 14px;
+  border-bottom-right-radius: 14px;
+}
+
+.dark .clip-scrollbar-corners::-webkit-scrollbar-thumb {
+  background: #EBCB8B;
+  border-left: 2px solid #000000;
+  border-top-right-radius: 14px;
+  border-bottom-right-radius: 14px;
+}
+
+/* Flash-Free Smooth View Transition Animation */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  animation: 200ms ease-out both fade-out;
+}
+
+::view-transition-new(root) {
+  animation: 200ms ease-in both fade-in;
+}
+
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Dense & Subtle background grid texture */
+.bg-grid-pattern {
+  background-size: 24px 24px;
+  background-image: 
+    linear-gradient(to right, rgba(0, 0, 0, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.035) 1px, transparent 1px);
+}
+
+.dark .bg-grid-pattern {
+  background-image: 
+    linear-gradient(to right, rgba(236, 239, 244, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(236, 239, 244, 0.04) 1px, transparent 1px);
+}
+
+/* Neobrutalist Custom scrollbars — Left Border Flush */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+  border-left: 2px solid #000000;
+  border-right: none;
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #EBCB8B;
+  border-left: 2px solid #000000;
+  border-right: none;
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #88C0D0;
+}
+
+/* View Transition API Fade-In-Out Theme Animation */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
