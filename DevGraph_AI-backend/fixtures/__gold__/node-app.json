@@ -1,0 +1,2046 @@
+{
+  "orchestrator": {
+    "cancelRequested": false,
+    "commitsProcessed": 1,
+    "createdAt": "<ISO timestamp>",
+    "error": null,
+    "id": "<job UUID>",
+    "indexId": "fixture-index",
+    "localPath": "node-app",
+    "nodesAnalyzed": 10,
+    "repoUrl": "https://github.com/gold-fixtures/node-app",
+    "result": {
+      "degraded": false,
+      "degraded_reasons": [],
+      "detected_framework": {
+        "confidence": 0.6,
+        "framework": "nodejs"
+      },
+      "edges": [
+        {
+          "id": "e13",
+          "label": "AUTHORED",
+          "provenance": "extracted",
+          "source": "auth-fixture-author",
+          "target": "mod-queue-237tal"
+        },
+        {
+          "id": "e9",
+          "label": "HAS_METHOD",
+          "provenance": "extracted",
+          "source": "cls-worker-237tal",
+          "target": "fn-worker-constructor-237tal"
+        },
+        {
+          "id": "e10",
+          "label": "HAS_METHOD",
+          "provenance": "extracted",
+          "source": "cls-worker-237tal",
+          "target": "fn-worker-start-237tal"
+        },
+        {
+          "id": "e11",
+          "label": "CALLS",
+          "provenance": "resolved",
+          "source": "fn-drain-237tal",
+          "target": "fn-handle-237tal"
+        },
+        {
+          "id": "e12",
+          "label": "CALLS",
+          "provenance": "resolved",
+          "source": "fn-worker-start-237tal",
+          "target": "fn-drain-237tal"
+        },
+        {
+          "id": "e1",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-node-app",
+          "target": "cls-worker-237tal"
+        },
+        {
+          "id": "e3",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-node-app",
+          "target": "fn-drain-237tal"
+        },
+        {
+          "id": "e2",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-node-app",
+          "target": "fn-enqueue-237tal"
+        },
+        {
+          "id": "e4",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-node-app",
+          "target": "fn-handle-237tal"
+        },
+        {
+          "id": "e5",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-node-app",
+          "target": "fn-worker-constructor-237tal"
+        },
+        {
+          "id": "e6",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-node-app",
+          "target": "fn-worker-start-237tal"
+        },
+        {
+          "id": "e8",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-node-app",
+          "target": "mod-queue-237tal"
+        },
+        {
+          "id": "e7",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "srv-node-app",
+          "target": "pkg-uuid"
+        }
+      ],
+      "framework_by_file": {
+        "lib/queue.js": {
+          "confidence": 0.6,
+          "framework": "nodejs",
+          "signals": [
+            "3 module export(s)",
+            "defines functions without route registration"
+          ]
+        }
+      },
+      "nodes": [
+        {
+          "ai_analysis": "Fixture analysis c2183fc59d79ced260ebe85a7ab8d29d823a51de4e4b48df5fdca3fcec4a5b4f",
+          "commitCount": 1,
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "mod-queue-237tal",
+              "name": "queue.js",
+              "relationship": "AUTHORED",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [],
+          "displayName": "Fixture Author",
+          "file_path": null,
+          "id": "auth-fixture-author",
+          "line_range": null,
+          "name": "Fixture Author",
+          "type": "Author"
+        },
+        {
+          "ai_analysis": "Fixture analysis ba46878c592d00ba4ca3b2d4b4e93c06babd9adc4e3f5f0fe2ef20624a2789b1",
+          "commit_history": [
+            {
+              "ai_commit_analysis": "",
+              "author": "Fixture Author",
+              "message": "Fixture commit",
+              "sha": "aaaaaaaaaa",
+              "timestamp": "2026-01-01T00:00:00Z"
+            }
+          ],
+          "direct_dependencies": [
+            {
+              "id": "fn-worker-constructor-237tal",
+              "name": "constructor",
+              "relationship": "HAS_METHOD",
+              "type": "Function"
+            },
+            {
+              "id": "fn-worker-start-237tal",
+              "name": "start",
+              "relationship": "HAS_METHOD",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": null,
+          "file_path": "lib/queue.js",
+          "id": "cls-worker-237tal",
+          "line_range": {
+            "end": 23,
+            "start": 20
+          },
+          "name": "Worker",
+          "type": "Class",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis 094883c3ff2cc69b0c27a96d9e1e611733c1a2978380a7d63e5111d295e965f6",
+          "commit_history": [
+            {
+              "ai_commit_analysis": "",
+              "author": "Fixture Author",
+              "message": "Fixture commit",
+              "sha": "aaaaaaaaaa",
+              "timestamp": "2026-01-01T00:00:00Z"
+            }
+          ],
+          "complexity": 2,
+          "direct_dependencies": [
+            {
+              "id": "fn-handle-237tal",
+              "name": "handle",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-worker-start-237tal",
+              "name": "start",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "lib/queue.js",
+          "id": "fn-drain-237tal",
+          "line_range": {
+            "end": 13,
+            "start": 9
+          },
+          "name": "drain",
+          "signature": "drain = async (queue) =>",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        {
+          "ai_analysis": "Fixture analysis 4ca33073c73dbd035f6d32906806b4eb5b9e41a8d15ffd2cb8c2d122a622bf80",
+          "commit_history": [
+            {
+              "ai_commit_analysis": "",
+              "author": "Fixture Author",
+              "message": "Fixture commit",
+              "sha": "aaaaaaaaaa",
+              "timestamp": "2026-01-01T00:00:00Z"
+            }
+          ],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "lib/queue.js",
+          "id": "fn-enqueue-237tal",
+          "line_range": {
+            "end": 7,
+            "start": 4
+          },
+          "name": "enqueue",
+          "signature": "function enqueue(job)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        {
+          "ai_analysis": "Fixture analysis 05c621e8c75b8d427c4895c2d5df7d690321a36507a4ebeb5ac521e064cebc80",
+          "commit_history": [
+            {
+              "ai_commit_analysis": "",
+              "author": "Fixture Author",
+              "message": "Fixture commit",
+              "sha": "aaaaaaaaaa",
+              "timestamp": "2026-01-01T00:00:00Z"
+            }
+          ],
+          "complexity": 2,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-drain-237tal",
+              "name": "drain",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "lib/queue.js",
+          "id": "fn-handle-237tal",
+          "line_range": {
+            "end": 18,
+            "start": 15
+          },
+          "name": "handle",
+          "signature": "function handle(item)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        {
+          "ai_analysis": "Fixture analysis a32c02457351bcf70ad01806e81b4600854e2fd9f557ca0a0d27eff97caf187c",
+          "commit_history": [
+            {
+              "ai_commit_analysis": "",
+              "author": "Fixture Author",
+              "message": "Fixture commit",
+              "sha": "aaaaaaaaaa",
+              "timestamp": "2026-01-01T00:00:00Z"
+            }
+          ],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "cls-worker-237tal",
+              "name": "Worker",
+              "relationship": "HAS_METHOD",
+              "type": "Class"
+            }
+          ],
+          "file_path": "lib/queue.js",
+          "id": "fn-worker-constructor-237tal",
+          "line_range": {
+            "end": 21,
+            "start": 21
+          },
+          "name": "constructor",
+          "signature": "constructor(name)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        {
+          "ai_analysis": "Fixture analysis 3678fcf46c2af8db7d89f915b1093978cb25e2fbeb5f83a872e1efc91856a6ce",
+          "commit_history": [
+            {
+              "ai_commit_analysis": "",
+              "author": "Fixture Author",
+              "message": "Fixture commit",
+              "sha": "aaaaaaaaaa",
+              "timestamp": "2026-01-01T00:00:00Z"
+            }
+          ],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-drain-237tal",
+              "name": "drain",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "cls-worker-237tal",
+              "name": "Worker",
+              "relationship": "HAS_METHOD",
+              "type": "Class"
+            }
+          ],
+          "file_path": "lib/queue.js",
+          "id": "fn-worker-start-237tal",
+          "line_range": {
+            "end": 22,
+            "start": 22
+          },
+          "name": "start",
+          "signature": "start()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        {
+          "ai_analysis": "Fixture analysis 3b50021f560109ecde4dcd74d0380f7307c32695755528536854f2c954caf94a",
+          "commit_history": [
+            {
+              "ai_commit_analysis": "",
+              "author": "Fixture Author",
+              "message": "Fixture commit",
+              "sha": "aaaaaaaaaa",
+              "timestamp": "2026-01-01T00:00:00Z"
+            }
+          ],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "auth-fixture-author",
+              "name": "Fixture Author",
+              "relationship": "AUTHORED",
+              "type": "Author"
+            }
+          ],
+          "exportCount": 3,
+          "file_path": "lib/queue.js",
+          "id": "mod-queue-237tal",
+          "importCount": 1,
+          "language": "JavaScript",
+          "line_range": {
+            "end": 26,
+            "start": 1
+          },
+          "name": "queue.js",
+          "type": "Module"
+        },
+        {
+          "ai_analysis": "Fixture analysis ea540fdd4896756032283db7434ed831069155cd0a1a591bde43818f1c4b104c",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-uuid",
+          "line_range": null,
+          "name": "uuid",
+          "package_name": "uuid",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^9.0.0"
+        },
+        {
+          "ai_analysis": "Fixture analysis 39b36f99488900119e078871060213f221fefe077b5e5b57c6917dc8e013a358",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "cls-worker-237tal",
+              "name": "Worker",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "fn-enqueue-237tal",
+              "name": "enqueue",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-drain-237tal",
+              "name": "drain",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-handle-237tal",
+              "name": "handle",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-worker-constructor-237tal",
+              "name": "constructor",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-worker-start-237tal",
+              "name": "start",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-uuid",
+              "name": "uuid",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-queue-237tal",
+              "name": "queue.js",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/node-app",
+          "id": "srv-node-app",
+          "language": "JavaScript",
+          "line_range": null,
+          "name": "node-app",
+          "port": null,
+          "type": "Service"
+        }
+      ],
+      "repo_url": "https://github.com/gold-fixtures/node-app",
+      "reports": {
+        "verification": {
+          "checked": 9,
+          "counts": {},
+          "issues": [],
+          "passed": true,
+          "quarantinedIds": []
+        }
+      },
+      "status": "success",
+      "summary": {
+        "classes": 1,
+        "db_tables": 0,
+        "dependencies": 1,
+        "endpoints": 0,
+        "functions": 5,
+        "modules": 1,
+        "services": 1,
+        "total_components": 10
+      },
+      "total_files_inspected": 2,
+      "truncations": []
+    },
+    "stages": [
+      {
+        "detail": "Read 2 file(s) from node-app",
+        "finishedAt": "<ISO timestamp>",
+        "progress": 1,
+        "stage": "fetch",
+        "startedAt": "<ISO timestamp>",
+        "status": "done"
+      },
+      {
+        "detail": "Parsed 1 file(s); 0 failure(s), 1 skipped",
+        "finishedAt": "<ISO timestamp>",
+        "progress": 1,
+        "stage": "stage1_ast",
+        "startedAt": "<ISO timestamp>",
+        "status": "done"
+      },
+      {
+        "detail": "Classified 9 node(s); framework: nodejs",
+        "finishedAt": "<ISO timestamp>",
+        "progress": 1,
+        "stage": "stage2_classify",
+        "startedAt": "<ISO timestamp>",
+        "status": "done"
+      },
+      {
+        "detail": "Passed: 0 issue(s), 0 quarantined",
+        "finishedAt": "<ISO timestamp>",
+        "progress": 1,
+        "stage": "stage3_verify",
+        "startedAt": "<ISO timestamp>",
+        "status": "done"
+      },
+      {
+        "detail": "Graph ready: 9 nodes",
+        "finishedAt": "<ISO timestamp>",
+        "progress": 1,
+        "stage": "persist",
+        "startedAt": "<ISO timestamp>",
+        "status": "done"
+      },
+      {
+        "detail": "Fetched 1 total commits; enriched 1 files",
+        "finishedAt": "<ISO timestamp>",
+        "progress": 1,
+        "stage": "commit_history",
+        "startedAt": "<ISO timestamp>",
+        "status": "done"
+      },
+      {
+        "detail": "Analyzed 10 node(s)",
+        "finishedAt": "<ISO timestamp>",
+        "progress": 1,
+        "stage": "ai_analysis",
+        "startedAt": "<ISO timestamp>",
+        "status": "done"
+      }
+    ],
+    "status": "completed",
+    "totalCommits": 50,
+    "updatedAt": "<ISO timestamp>"
+  },
+  "stage1": {
+    "failures": [],
+    "parsed": [
+      {
+        "classes": [
+          {
+            "bases": [],
+            "decorators": [],
+            "docstring": null,
+            "extends": null,
+            "fields": [],
+            "filePath": "lib/queue.js",
+            "isExported": false,
+            "methodNames": [
+              "constructor",
+              "start"
+            ],
+            "name": "Worker",
+            "span": {
+              "end": 23,
+              "start": 20
+            },
+            "tableKeyword": false
+          }
+        ],
+        "components": [],
+        "exports": [
+          {
+            "filePath": "lib/queue.js",
+            "kind": "commonjs",
+            "line": 25,
+            "name": "enqueue"
+          },
+          {
+            "filePath": "lib/queue.js",
+            "kind": "commonjs",
+            "line": 25,
+            "name": "drain"
+          },
+          {
+            "filePath": "lib/queue.js",
+            "kind": "commonjs",
+            "line": 25,
+            "name": "Worker"
+          }
+        ],
+        "file": {
+          "content": "const { v4: uuidv4 } = require('uuid');\n\n/** Places a job onto the in-memory queue. */\nfunction enqueue(job) {\n  const id = uuidv4();\n  return { id, job };\n}\n\nconst drain = async (queue) => {\n  for (const item of queue) {\n    await handle(item);\n  }\n};\n\nfunction handle(item) {\n  if (!item) return null;\n  return item;\n}\n\nclass Worker {\n  constructor(name) { this.name = name; }\n  start() { return drain([]); }\n}\n\nmodule.exports = { enqueue, drain, Worker };\n",
+          "language": "javascript",
+          "lineCount": 26,
+          "path": "lib/queue.js"
+        },
+        "framework": "unknown",
+        "functions": [
+          {
+            "callees": [
+              "uuidv4"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": "Places a job onto the in-memory queue.",
+            "filePath": "lib/queue.js",
+            "isAsync": false,
+            "isExported": false,
+            "js": {
+              "calls": [
+                {
+                  "kind": "import",
+                  "member": "v4",
+                  "source": "uuid"
+                }
+              ],
+              "declaration": 87,
+              "exportedNames": [
+                "enqueue"
+              ]
+            },
+            "jsScope": {
+              "isMethod": false,
+              "parentPath": [],
+              "path": [
+                "enqueue@3:0"
+              ]
+            },
+            "name": "enqueue",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "job",
+                "typeAnnotation": null
+              }
+            ],
+            "signature": "function enqueue(job)",
+            "span": {
+              "end": 7,
+              "start": 4
+            }
+          },
+          {
+            "callees": [
+              "handle"
+            ],
+            "className": null,
+            "cyclomatic": 2,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "lib/queue.js",
+            "isAsync": true,
+            "isExported": false,
+            "js": {
+              "calls": [
+                {
+                  "declaration": 254,
+                  "kind": "local"
+                }
+              ],
+              "declaration": 173,
+              "exportedNames": [
+                "drain"
+              ]
+            },
+            "jsScope": {
+              "isMethod": false,
+              "parentPath": [],
+              "path": [
+                "drain@8:14"
+              ]
+            },
+            "name": "drain",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "queue",
+                "typeAnnotation": null
+              }
+            ],
+            "signature": "drain = async (queue) =>",
+            "span": {
+              "end": 13,
+              "start": 9
+            }
+          },
+          {
+            "callees": [],
+            "className": null,
+            "cyclomatic": 2,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "lib/queue.js",
+            "isAsync": false,
+            "isExported": false,
+            "js": {
+              "calls": [],
+              "declaration": 254,
+              "exportedNames": []
+            },
+            "jsScope": {
+              "isMethod": false,
+              "parentPath": [],
+              "path": [
+                "handle@14:0"
+              ]
+            },
+            "name": "handle",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "item",
+                "typeAnnotation": null
+              }
+            ],
+            "signature": "function handle(item)",
+            "span": {
+              "end": 18,
+              "start": 15
+            }
+          },
+          {
+            "callees": [],
+            "className": "Worker",
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "lib/queue.js",
+            "isAsync": false,
+            "isExported": false,
+            "js": {
+              "calls": [],
+              "declaration": 339,
+              "exportedNames": []
+            },
+            "jsScope": {
+              "isMethod": true,
+              "parentPath": [],
+              "path": [
+                "constructor@20:2"
+              ]
+            },
+            "name": "constructor",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "name",
+                "typeAnnotation": null
+              }
+            ],
+            "signature": "constructor(name)",
+            "span": {
+              "end": 21,
+              "start": 21
+            }
+          },
+          {
+            "callees": [
+              "drain"
+            ],
+            "className": "Worker",
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "lib/queue.js",
+            "isAsync": false,
+            "isExported": false,
+            "js": {
+              "calls": [
+                {
+                  "declaration": 173,
+                  "kind": "local"
+                }
+              ],
+              "declaration": 381,
+              "exportedNames": []
+            },
+            "jsScope": {
+              "isMethod": true,
+              "parentPath": [],
+              "path": [
+                "start@21:2"
+              ]
+            },
+            "name": "start",
+            "params": [],
+            "signature": "start()",
+            "span": {
+              "end": 22,
+              "start": 22
+            }
+          }
+        ],
+        "imports": [
+          {
+            "filePath": "lib/queue.js",
+            "isExternal": true,
+            "isRequire": true,
+            "names": [
+              "v4"
+            ],
+            "source": "uuid",
+            "span": {
+              "end": 1,
+              "start": 1
+            }
+          }
+        ],
+        "jobs": [],
+        "parseErrors": [],
+        "routes": [],
+        "tableAccesses": [],
+        "tableDefinitions": [],
+        "types": []
+      }
+    ],
+    "skipped": [
+      "package.json"
+    ]
+  },
+  "stage2": {
+    "frameworkByFile": {
+      "lib/queue.js": {
+        "confidence": 0.6,
+        "framework": "nodejs",
+        "signals": [
+          "3 module export(s)",
+          "defines functions without route registration"
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-worker-constructor-237tal",
+              "name": "constructor",
+              "relationship": "HAS_METHOD",
+              "type": "Function"
+            },
+            {
+              "id": "fn-worker-start-237tal",
+              "name": "start",
+              "relationship": "HAS_METHOD",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": null,
+          "file_path": "lib/queue.js",
+          "id": "cls-worker-237tal",
+          "line_range": {
+            "end": 23,
+            "start": 20
+          },
+          "name": "Worker",
+          "type": "Class",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "class Worker {\n  constructor(name) { this.name = name; }\n  start() { return drain([]); }\n}",
+        "sourceFile": "lib/queue.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 2,
+          "direct_dependencies": [
+            {
+              "id": "fn-handle-237tal",
+              "name": "handle",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-worker-start-237tal",
+              "name": "start",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "lib/queue.js",
+          "id": "fn-drain-237tal",
+          "line_range": {
+            "end": 13,
+            "start": 9
+          },
+          "name": "drain",
+          "signature": "drain = async (queue) =>",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "const drain = async (queue) => {\n  for (const item of queue) {\n    await handle(item);\n  }\n};",
+        "sourceFile": "lib/queue.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "lib/queue.js",
+          "id": "fn-enqueue-237tal",
+          "line_range": {
+            "end": 7,
+            "start": 4
+          },
+          "name": "enqueue",
+          "signature": "function enqueue(job)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "function enqueue(job) {\n  const id = uuidv4();\n  return { id, job };\n}",
+        "sourceFile": "lib/queue.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 2,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-drain-237tal",
+              "name": "drain",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "lib/queue.js",
+          "id": "fn-handle-237tal",
+          "line_range": {
+            "end": 18,
+            "start": 15
+          },
+          "name": "handle",
+          "signature": "function handle(item)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "function handle(item) {\n  if (!item) return null;\n  return item;\n}",
+        "sourceFile": "lib/queue.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "cls-worker-237tal",
+              "name": "Worker",
+              "relationship": "HAS_METHOD",
+              "type": "Class"
+            }
+          ],
+          "file_path": "lib/queue.js",
+          "id": "fn-worker-constructor-237tal",
+          "line_range": {
+            "end": 21,
+            "start": 21
+          },
+          "name": "constructor",
+          "signature": "constructor(name)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "  constructor(name) { this.name = name; }",
+        "sourceFile": "lib/queue.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-drain-237tal",
+              "name": "drain",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "cls-worker-237tal",
+              "name": "Worker",
+              "relationship": "HAS_METHOD",
+              "type": "Class"
+            }
+          ],
+          "file_path": "lib/queue.js",
+          "id": "fn-worker-start-237tal",
+          "line_range": {
+            "end": 22,
+            "start": 22
+          },
+          "name": "start",
+          "signature": "start()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "  start() { return drain([]); }",
+        "sourceFile": "lib/queue.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 3,
+          "file_path": "lib/queue.js",
+          "id": "mod-queue-237tal",
+          "importCount": 1,
+          "language": "JavaScript",
+          "line_range": {
+            "end": 26,
+            "start": 1
+          },
+          "name": "queue.js",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "lib/queue.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-uuid",
+          "line_range": null,
+          "name": "uuid",
+          "package_name": "uuid",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^9.0.0"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "cls-worker-237tal",
+              "name": "Worker",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "fn-enqueue-237tal",
+              "name": "enqueue",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-drain-237tal",
+              "name": "drain",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-handle-237tal",
+              "name": "handle",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-worker-constructor-237tal",
+              "name": "constructor",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-worker-start-237tal",
+              "name": "start",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-uuid",
+              "name": "uuid",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-queue-237tal",
+              "name": "queue.js",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/node-app",
+          "id": "srv-node-app",
+          "language": "JavaScript",
+          "line_range": null,
+          "name": "node-app",
+          "port": null,
+          "type": "Service"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      }
+    ],
+    "repoFramework": {
+      "confidence": 0.6,
+      "framework": "nodejs"
+    },
+    "truncations": []
+  },
+  "stage3": {
+    "nodes": [
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-worker-constructor-237tal",
+              "name": "constructor",
+              "relationship": "HAS_METHOD",
+              "type": "Function"
+            },
+            {
+              "id": "fn-worker-start-237tal",
+              "name": "start",
+              "relationship": "HAS_METHOD",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": null,
+          "file_path": "lib/queue.js",
+          "id": "cls-worker-237tal",
+          "line_range": {
+            "end": 23,
+            "start": 20
+          },
+          "name": "Worker",
+          "type": "Class",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "class Worker {\n  constructor(name) { this.name = name; }\n  start() { return drain([]); }\n}",
+        "sourceFile": "lib/queue.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 2,
+          "direct_dependencies": [
+            {
+              "id": "fn-handle-237tal",
+              "name": "handle",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-worker-start-237tal",
+              "name": "start",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "lib/queue.js",
+          "id": "fn-drain-237tal",
+          "line_range": {
+            "end": 13,
+            "start": 9
+          },
+          "name": "drain",
+          "signature": "drain = async (queue) =>",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "const drain = async (queue) => {\n  for (const item of queue) {\n    await handle(item);\n  }\n};",
+        "sourceFile": "lib/queue.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "lib/queue.js",
+          "id": "fn-enqueue-237tal",
+          "line_range": {
+            "end": 7,
+            "start": 4
+          },
+          "name": "enqueue",
+          "signature": "function enqueue(job)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "function enqueue(job) {\n  const id = uuidv4();\n  return { id, job };\n}",
+        "sourceFile": "lib/queue.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 2,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-drain-237tal",
+              "name": "drain",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "lib/queue.js",
+          "id": "fn-handle-237tal",
+          "line_range": {
+            "end": 18,
+            "start": 15
+          },
+          "name": "handle",
+          "signature": "function handle(item)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "function handle(item) {\n  if (!item) return null;\n  return item;\n}",
+        "sourceFile": "lib/queue.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "cls-worker-237tal",
+              "name": "Worker",
+              "relationship": "HAS_METHOD",
+              "type": "Class"
+            }
+          ],
+          "file_path": "lib/queue.js",
+          "id": "fn-worker-constructor-237tal",
+          "line_range": {
+            "end": 21,
+            "start": 21
+          },
+          "name": "constructor",
+          "signature": "constructor(name)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "  constructor(name) { this.name = name; }",
+        "sourceFile": "lib/queue.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-drain-237tal",
+              "name": "drain",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "cls-worker-237tal",
+              "name": "Worker",
+              "relationship": "HAS_METHOD",
+              "type": "Class"
+            }
+          ],
+          "file_path": "lib/queue.js",
+          "id": "fn-worker-start-237tal",
+          "line_range": {
+            "end": 22,
+            "start": 22
+          },
+          "name": "start",
+          "signature": "start()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "  start() { return drain([]); }",
+        "sourceFile": "lib/queue.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 3,
+          "file_path": "lib/queue.js",
+          "id": "mod-queue-237tal",
+          "importCount": 1,
+          "language": "JavaScript",
+          "line_range": {
+            "end": 26,
+            "start": 1
+          },
+          "name": "queue.js",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "lib/queue.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-node-app",
+              "name": "node-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-uuid",
+          "line_range": null,
+          "name": "uuid",
+          "package_name": "uuid",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^9.0.0"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "cls-worker-237tal",
+              "name": "Worker",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "fn-enqueue-237tal",
+              "name": "enqueue",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-drain-237tal",
+              "name": "drain",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-handle-237tal",
+              "name": "handle",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-worker-constructor-237tal",
+              "name": "constructor",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-worker-start-237tal",
+              "name": "start",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-uuid",
+              "name": "uuid",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-queue-237tal",
+              "name": "queue.js",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/node-app",
+          "id": "srv-node-app",
+          "language": "JavaScript",
+          "line_range": null,
+          "name": "node-app",
+          "port": null,
+          "type": "Service"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      }
+    ],
+    "report": {
+      "checked": 9,
+      "counts": {},
+      "issues": [],
+      "passed": true,
+      "quarantinedIds": []
+    }
+  },
+  "staticResult": {
+    "degraded": false,
+    "degraded_reasons": [],
+    "detected_framework": {
+      "confidence": 0.6,
+      "framework": "nodejs"
+    },
+    "edges": [
+      {
+        "id": "e9",
+        "label": "HAS_METHOD",
+        "provenance": "extracted",
+        "source": "cls-worker-237tal",
+        "target": "fn-worker-constructor-237tal"
+      },
+      {
+        "id": "e10",
+        "label": "HAS_METHOD",
+        "provenance": "extracted",
+        "source": "cls-worker-237tal",
+        "target": "fn-worker-start-237tal"
+      },
+      {
+        "id": "e11",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-drain-237tal",
+        "target": "fn-handle-237tal"
+      },
+      {
+        "id": "e12",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-worker-start-237tal",
+        "target": "fn-drain-237tal"
+      },
+      {
+        "id": "e1",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-node-app",
+        "target": "cls-worker-237tal"
+      },
+      {
+        "id": "e3",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-node-app",
+        "target": "fn-drain-237tal"
+      },
+      {
+        "id": "e2",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-node-app",
+        "target": "fn-enqueue-237tal"
+      },
+      {
+        "id": "e4",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-node-app",
+        "target": "fn-handle-237tal"
+      },
+      {
+        "id": "e5",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-node-app",
+        "target": "fn-worker-constructor-237tal"
+      },
+      {
+        "id": "e6",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-node-app",
+        "target": "fn-worker-start-237tal"
+      },
+      {
+        "id": "e8",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-node-app",
+        "target": "mod-queue-237tal"
+      },
+      {
+        "id": "e7",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-node-app",
+        "target": "pkg-uuid"
+      }
+    ],
+    "framework_by_file": {
+      "lib/queue.js": {
+        "confidence": 0.6,
+        "framework": "nodejs",
+        "signals": [
+          "3 module export(s)",
+          "defines functions without route registration"
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-worker-constructor-237tal",
+            "name": "constructor",
+            "relationship": "HAS_METHOD",
+            "type": "Function"
+          },
+          {
+            "id": "fn-worker-start-237tal",
+            "name": "start",
+            "relationship": "HAS_METHOD",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-node-app",
+            "name": "node-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "extends": null,
+        "file_path": "lib/queue.js",
+        "id": "cls-worker-237tal",
+        "line_range": {
+          "end": 23,
+          "start": 20
+        },
+        "name": "Worker",
+        "type": "Class",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 2,
+        "direct_dependencies": [
+          {
+            "id": "fn-handle-237tal",
+            "name": "handle",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-node-app",
+            "name": "node-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-worker-start-237tal",
+            "name": "start",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "file_path": "lib/queue.js",
+        "id": "fn-drain-237tal",
+        "line_range": {
+          "end": 13,
+          "start": 9
+        },
+        "name": "drain",
+        "signature": "drain = async (queue) =>",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-node-app",
+            "name": "node-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "lib/queue.js",
+        "id": "fn-enqueue-237tal",
+        "line_range": {
+          "end": 7,
+          "start": 4
+        },
+        "name": "enqueue",
+        "signature": "function enqueue(job)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 2,
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-node-app",
+            "name": "node-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-drain-237tal",
+            "name": "drain",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "file_path": "lib/queue.js",
+        "id": "fn-handle-237tal",
+        "line_range": {
+          "end": 18,
+          "start": 15
+        },
+        "name": "handle",
+        "signature": "function handle(item)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-node-app",
+            "name": "node-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "cls-worker-237tal",
+            "name": "Worker",
+            "relationship": "HAS_METHOD",
+            "type": "Class"
+          }
+        ],
+        "file_path": "lib/queue.js",
+        "id": "fn-worker-constructor-237tal",
+        "line_range": {
+          "end": 21,
+          "start": 21
+        },
+        "name": "constructor",
+        "signature": "constructor(name)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "fn-drain-237tal",
+            "name": "drain",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-node-app",
+            "name": "node-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "cls-worker-237tal",
+            "name": "Worker",
+            "relationship": "HAS_METHOD",
+            "type": "Class"
+          }
+        ],
+        "file_path": "lib/queue.js",
+        "id": "fn-worker-start-237tal",
+        "line_range": {
+          "end": 22,
+          "start": 22
+        },
+        "name": "start",
+        "signature": "start()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-node-app",
+            "name": "node-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "exportCount": 3,
+        "file_path": "lib/queue.js",
+        "id": "mod-queue-237tal",
+        "importCount": 1,
+        "language": "JavaScript",
+        "line_range": {
+          "end": 26,
+          "start": 1
+        },
+        "name": "queue.js",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-node-app",
+            "name": "node-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-uuid",
+        "line_range": null,
+        "name": "uuid",
+        "package_name": "uuid",
+        "registry": "npm",
+        "type": "ExternalPackage",
+        "version": "^9.0.0"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "cls-worker-237tal",
+            "name": "Worker",
+            "relationship": "CONTAINS",
+            "type": "Class"
+          },
+          {
+            "id": "fn-enqueue-237tal",
+            "name": "enqueue",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-drain-237tal",
+            "name": "drain",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-handle-237tal",
+            "name": "handle",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-worker-constructor-237tal",
+            "name": "constructor",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-worker-start-237tal",
+            "name": "start",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "pkg-uuid",
+            "name": "uuid",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "mod-queue-237tal",
+            "name": "queue.js",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          }
+        ],
+        "direct_dependents": [],
+        "file_path": null,
+        "git_repo": "https://github.com/gold-fixtures/node-app",
+        "id": "srv-node-app",
+        "language": "JavaScript",
+        "line_range": null,
+        "name": "node-app",
+        "port": null,
+        "type": "Service"
+      }
+    ],
+    "repo_url": "https://github.com/gold-fixtures/node-app",
+    "reports": {
+      "verification": {
+        "checked": 9,
+        "counts": {},
+        "issues": [],
+        "passed": true,
+        "quarantinedIds": []
+      }
+    },
+    "status": "success",
+    "summary": {
+      "classes": 1,
+      "db_tables": 0,
+      "dependencies": 1,
+      "endpoints": 0,
+      "functions": 5,
+      "modules": 1,
+      "services": 1,
+      "total_components": 9
+    },
+    "total_files_inspected": 2,
+    "truncations": []
+  }
+}

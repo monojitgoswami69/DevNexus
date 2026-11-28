@@ -1,0 +1,49 @@
+{
+  "name": "devgraph-ai-backend",
+  "version": "1.0.0",
+  "private": true,
+  "overrides": {
+    "body-parser": "2.4.0",
+    "proxy-addr": "2.0.8",
+    "qs": "6.16.1"
+  },
+  "description": "DevGraph AI — standalone codebase analysis and parsing service",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc --noEmit",
+    "lint": "oxlint src scripts",
+    "start": "tsx src/server.ts",
+    "benchmark:static": "tsx scripts/benchmark-static.mts",
+    "test": "npm run test:fixtures && npm run test:complex && npm run test:route-extraction && npm run test:express-routes && npm run test:js-call-soundness && npm run test:python-call-resolution && npm run test:security && npm run test:gemini-cooldown && npm run test:history",
+    "test:route-extraction": "node --import tsx scripts/test-route-extraction.mts",
+    "test:express-routes": "node --import tsx scripts/test-express-routes.mts",
+    "test:js-call-soundness": "node --import tsx scripts/test-js-call-soundness.mts",
+    "test:python-call-resolution": "node --import tsx scripts/test-python-call-resolution.mts",
+    "test:history": "tsx scripts/test-history.mts",
+    "test:fixtures": "tsx scripts/test-fixtures.mts",
+    "test:local": "tsx scripts/run-local.mts",
+    "test:complex": "tsx scripts/test-complex.mts",
+    "test:security": "tsx scripts/test-security.mts",
+    "test:gemini-cooldown": "tsx scripts/test-gemini-cooldown.mts"
+  },
+  "dependencies": {
+    "@google/genai": "2.28.0",
+    "@vscode/tree-sitter-wasm": "0.3.1",
+    "cors": "2.8.6",
+    "dotenv": "17.4.2",
+    "express": "5.2.1",
+    "tsx": "4.19.4",
+    "web-tree-sitter": "0.26.13"
+  },
+  "devDependencies": {
+    "@types/cors": "2.8.19",
+    "@types/express": "5.0.6",
+    "@types/node": "22.20.1",
+    "oxlint": "1.88.0",
+    "typescript": "5.7.3"
+  },
+  "bin": {
+    "devgraph": "./bin/devgraph.mjs"
+  }
+}

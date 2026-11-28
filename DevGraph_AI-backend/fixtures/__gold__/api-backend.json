@@ -1,0 +1,29 @@
+{
+  "health": {
+    "body": {
+      "service": "string",
+      "status": "string"
+    },
+    "status": 200
+  },
+  "list": {
+    "body": {
+      "jobs": [
+        {
+          "created_at": "string",
+          "job_id": "string",
+          "repo_url": "string",
+          "status": "string",
+          "updated_at": "string"
+        }
+      ]
+    },
+    "status": 200
+  },
+  "missingJob": {
+    "body": {
+      "error": "string"
+    },
+    "status": 404
+  }
+}

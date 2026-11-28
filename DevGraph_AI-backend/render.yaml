@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: devgraph-ai-backend
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3001
+      # Shared bearer token required by /api/analyze in production. Must match
+      # the frontend's BACKEND_API_TOKEN.
+      - key: BACKEND_API_TOKEN
+        sync: false
+      # Signed completion callback target + shared secret. Must match the
+      # frontend's DEVGRAPH_INTERNAL_SECRET.
+      - key: DEVGRAPH_FRONTEND_URL
+        sync: false
+      - key: DEVGRAPH_INTERNAL_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      # Optional: comma-separated extra keys for round-robin rotation.
+      - key: GEMINI_API_KEYS
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
