@@ -1,0 +1,10 @@
+{
+  "extends": "../DevGraph_AI-backend/tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "baseUrl": "..",
+    "paths": { "@/*": ["DevGraph_AI-backend/src/*"] },
+    "incremental": false
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts"]
+}

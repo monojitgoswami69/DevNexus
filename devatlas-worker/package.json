@@ -1,0 +1,25 @@
+{
+  "name": "devatlas-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch --tsconfig tsconfig.json src/server.ts",
+    "start": "tsx --tsconfig tsconfig.json src/server.ts",
+    "build": "tsc --noEmit -p tsconfig.json",
+    "test": "tsx --tsconfig tsconfig.json --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.1",
+    "typescript": "5.7.3"
+  },
+  "dependencies": {
+    "tsx": "4.19.4"
+  },
+  "bin": {
+    "devatlas": "./bin/devatlas.mjs"
+  }
+}
