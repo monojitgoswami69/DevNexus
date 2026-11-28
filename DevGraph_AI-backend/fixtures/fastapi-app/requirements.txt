@@ -1,4 +1,0 @@
-fastapi==0.110.0
-pydantic==2.6.1
-sqlalchemy==2.0.25
-sqlmodel==0.0.16

@@ -40,7 +40,6 @@
   ],
   "exclude": [
     "node_modules",
-    "DevGraph_AI-backend",
     "devatlas-worker"
   ]
 }
