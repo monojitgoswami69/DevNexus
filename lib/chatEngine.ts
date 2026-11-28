@@ -5,7 +5,15 @@ import {
   GraphNode,
   GraphEdge,
 } from './graphStore';
-import { isChangelog, type ChangelogDiffData } from './chatContract';
+import {
+  isBlastRadius,
+  isChangelog,
+  type BlastRadiusData,
+  type ChangelogDiffData,
+  type ChangelogEdgeChange,
+  type ChangelogMergeSpec,
+  type ChangelogSplitSpec,
+} from './chatContract';
 import { getSarvamKey, getSarvamModel, getSarvamReasoningEffort, sarvamCompletion } from './sarvam';
 import { embedQueryText } from './hfEmbeddings';
 import { bm25ScoreNodes, cosineSimilarity } from '../shared/graph-search';
@@ -20,7 +28,7 @@ export interface ToolCallLog {
   result: unknown;
 }
 
-export type { ChangelogDiffData } from './chatContract';
+export type { BlastRadiusData, ChangelogDiffData } from './chatContract';
 
 export interface ChatResult {
   answer: string;
@@ -28,6 +36,7 @@ export interface ChatResult {
   toolCalls: ToolCallLog[];
   highlightedNodeId: string | null;
   predictedChangelog?: ChangelogDiffData | null;
+  blastRadius?: BlastRadiusData | null;
 }
 
 export interface ChatGraphContext {
@@ -123,167 +132,278 @@ export async function resolveNodes(
 
 // ─── Stage 2: Function-Calling Tool Definitions ───
 
-const TOOL_DECLARATIONS = [
+const STRICT_NULLABLE_STRING = { type: ['string', 'null'] };
+const STRICT_NULLABLE_INTEGER = { type: ['integer', 'null'] };
+const STRICT_NODE_TYPE_OR_NULL = {
+  anyOf: [{ type: 'string', enum: [...GRAPH_NODE_TYPES] }, { type: 'null' }],
+  description: 'Optional node type filter, or null',
+};
+
+interface StrictFunctionDeclaration extends SarvamAI.FunctionDefinition {
+  strict: true;
+}
+
+const TOOL_DECLARATIONS: StrictFunctionDeclaration[] = [
   {
     name: 'getNode',
     description: 'Get metadata for a graph node by ID. Returns name, type, file path, line range, analysis, and type-specific details such as function complexity, database columns, or service language.',
+    strict: true,
     parameters: {
       type: 'object',
       properties: {
         id: { type: 'string', description: 'The node ID (e.g. "srv-1", "fn-2", "db-3", "mod-index-1a2b3c", "cmp-adduser-9f8e7d")' }
       },
-      required: ['id']
+      required: ['id'],
+      additionalProperties: false,
     }
   },
   {
     name: 'getCallers',
     description: 'Get all direct upstream dependents (callers/consumers) of a node. These are nodes that depend ON this node.',
+    strict: true,
     parameters: {
       type: 'object',
       properties: {
         id: { type: 'string', description: 'The node ID to find callers for' }
       },
-      required: ['id']
+      required: ['id'],
+      additionalProperties: false,
     }
   },
   {
     name: 'getCallees',
     description: 'Get all direct downstream dependencies of a node. These are nodes that this node depends on.',
+    strict: true,
     parameters: {
       type: 'object',
       properties: {
         id: { type: 'string', description: 'The node ID to find dependencies for' }
       },
-      required: ['id']
+      required: ['id'],
+      additionalProperties: false,
     }
   },
   {
     name: 'getDependents',
     description: 'Get all nodes that would be impacted if this node changes or goes down. Traverses upstream dependency chain.',
+    strict: true,
     parameters: {
       type: 'object',
       properties: {
         id: { type: 'string', description: 'The node ID to find dependents for' }
       },
-      required: ['id']
+      required: ['id'],
+      additionalProperties: false,
     }
   },
   {
     name: 'getDependencies',
     description: 'Get all nodes that this node relies on. Traverses downstream dependency chain.',
+    strict: true,
     parameters: {
       type: 'object',
       properties: {
         id: { type: 'string', description: 'The node ID to find dependencies for' }
       },
-      required: ['id']
+      required: ['id'],
+      additionalProperties: false,
     }
   },
   {
     name: 'getCommitHistory',
     description: 'Get the commit history and AI-generated commit analysis for a node.',
+    strict: true,
     parameters: {
       type: 'object',
       properties: {
         id: { type: 'string', description: 'The node ID to get commit history for' }
       },
-      required: ['id']
+      required: ['id'],
+      additionalProperties: false,
     }
   },
   {
     name: 'getEdges',
     description: 'Get all edges (relationships) connected to a node, showing how it relates to other nodes in the graph.',
+    strict: true,
     parameters: {
       type: 'object',
       properties: {
         id: { type: 'string', description: 'The node ID to get edges for' }
       },
-      required: ['id']
+      required: ['id'],
+      additionalProperties: false,
     }
   },
   {
     name: 'searchNodes',
     description: 'Search the knowledge graph by natural-language query, symbol name, file path, or concept using hybrid BM25 and 384-dim semantic embeddings. Use when you need to discover relevant nodes or recover when initial candidates are incomplete.',
+    strict: true,
     parameters: {
       type: 'object',
       properties: {
         query: { type: 'string', description: 'Search query (symbol name, concept, file path, or behavior)' },
-        type: { type: 'string', enum: [...GRAPH_NODE_TYPES], description: 'Optional node type filter' },
-        pathPrefix: { type: 'string', description: 'Optional file path substring or prefix filter' },
-        limit: { type: 'number', description: 'Maximum results to return (1-15, default 8)' }
+        type: STRICT_NODE_TYPE_OR_NULL,
+        pathPrefix: { ...STRICT_NULLABLE_STRING, description: 'Optional file path substring or prefix filter, or null' },
+        limit: { ...STRICT_NULLABLE_INTEGER, description: 'Maximum results to return (1-15, default 8), or null' }
       },
-      required: ['query']
+      required: ['query', 'type', 'pathPrefix', 'limit'],
+      additionalProperties: false,
     }
   },
   {
     name: 'listNodesByType',
     description: 'List nodes in the graph of a specific type (for example APIEndpoint, DBTable, Service, Job, Infra, Module). Great for inventory or architecture overview questions.',
+    strict: true,
     parameters: {
       type: 'object',
       properties: {
         type: { type: 'string', enum: [...GRAPH_NODE_TYPES], description: 'The node type to list' },
-        pathPrefix: { type: 'string', description: 'Optional file path substring filter' },
-        limit: { type: 'number', description: 'Maximum items to return (1-25, default 15)' }
+        pathPrefix: { ...STRICT_NULLABLE_STRING, description: 'Optional file path substring filter, or null' },
+        limit: { ...STRICT_NULLABLE_INTEGER, description: 'Maximum items to return (1-25, default 15), or null' }
       },
-      required: ['type']
+      required: ['type', 'pathPrefix', 'limit'],
+      additionalProperties: false,
     }
   },
   {
     name: 'getGraphSummary',
     description: 'Get a high-level summary of the repository graph: node counts by type, relationship counts by label, top connected hub nodes, and enrichment/embedding coverage.',
+    strict: true,
     parameters: {
       type: 'object',
-      properties: {}
+      properties: {},
+      required: [],
+      additionalProperties: false,
     }
   },
   {
     name: 'findPath',
     description: 'Find the shortest dependency path between two nodes in the graph (e.g. from an API endpoint to a database table or function).',
+    strict: true,
     parameters: {
       type: 'object',
       properties: {
         fromId: { type: 'string', description: 'Starting node ID' },
         toId: { type: 'string', description: 'Destination node ID' },
-        maxHops: { type: 'number', description: 'Maximum hops to search (1-6, default 6)' }
+        maxHops: { ...STRICT_NULLABLE_INTEGER, description: 'Maximum hops to search (1-6, default 6), or null' }
       },
-      required: ['fromId', 'toId']
+      required: ['fromId', 'toId', 'maxHops'],
+      additionalProperties: false,
+    }
+  },
+  {
+    name: 'analyzeBlastRadius',
+    description: 'Compute and visualize the multi-hop upstream blast radius of modifying, breaking, or removing a node. Highlights impacted nodes by hop distance directly on the interactive graph and returns impacted API endpoints, services, functions, and severity.',
+    strict: true,
+    parameters: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'The target node ID to analyze blast radius for' },
+        change_type: { anyOf: [{ type: 'string', enum: ['modify', 'remove', 'breaking_change'] }, { type: 'null' }], description: 'Nature of the proposed change (default: modify), or null' },
+        maxHops: { ...STRICT_NULLABLE_INTEGER, description: 'Upstream hop depth to inspect (1-5, default 4), or null' }
+      },
+      required: ['id', 'change_type', 'maxHops'],
+      additionalProperties: false,
     }
   },
   {
     name: 'highlightNode',
     description: 'Highlight and select a node on the interactive graph visualization so the user can see it. Call this with the SINGLE most relevant node ID for the user\'s query. Always call this once per response with the primary node being discussed.',
+    strict: true,
     parameters: {
       type: 'object',
       properties: {
         id: { type: 'string', description: 'The node ID to highlight on the graph (e.g. "srv-2", "fn-1", "mod-index-1a2b3c", "cmp-adduser-9f8e7d")' }
       },
-      required: ['id']
+      required: ['id'],
+      additionalProperties: false,
     }
   },
   {
     name: 'predictGraphChangelog',
-    description: 'Predict the architectural impact of a proposed change or refactor ("what if I change/remove/add X?"). Generates a side-by-side graph changelog diff payload comparing Before and After states. Call this whenever the user asks a hypothetical change query.',
+    description: 'Simulate any architectural refactor or graph mutation ("what if I remove/add/rename X, add/remove a dependency edge, split service A into B+C, or merge A+B?"). Reconciles exact upstream impact, severed/added edges, and newly introduced dependency cycles.',
+    strict: true,
     parameters: {
       type: 'object',
       properties: {
-        change_summary: { type: 'string', description: 'Brief description of the proposed change (e.g. "Removing authentication function validateToken")' },
-        removed_node_ids: { type: 'array', items: { type: 'string' }, description: 'Array of node IDs to be removed' },
-        added_or_modified_nodes: { 
-          type: 'array', 
-          items: { 
+        change_summary: { type: 'string', description: 'Brief description of the proposed change (e.g. "Split UserService into AuthService and ProfileService")' },
+        removed_node_ids: { type: 'array', items: { type: 'string' }, description: 'Array of existing node IDs to remove' },
+        added_or_modified_nodes: {
+          type: 'array',
+          items: {
             type: 'object',
             properties: {
               id: { type: 'string' },
               name: { type: 'string' },
               type: { type: 'string' },
-              action: { type: 'string', enum: ['added', 'modified'] }
-            }
-          }, 
-          description: 'Array of new or modified nodes'
+              action: { type: 'string', enum: ['added', 'modified'] },
+              previous_name: STRICT_NULLABLE_STRING,
+            },
+            required: ['id', 'name', 'type', 'action', 'previous_name'],
+            additionalProperties: false,
+          },
+          description: 'Array of newly added or modified/renamed nodes'
         },
-        impacted_node_ids: { type: 'array', items: { type: 'string' }, description: 'Array of node IDs for downstream callers or dependencies impacted by this change' }
+        edge_changes: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              source: { type: 'string' },
+              target: { type: 'string' },
+              label: { type: 'string', description: 'Relationship label e.g. CALLS, USES, READS_FROM, WRITES_TO, IMPORTS, DEPENDS_ON, HANDLES' },
+              action: { type: 'string', enum: ['added', 'removed'] }
+            },
+            required: ['source', 'target', 'label', 'action'],
+            additionalProperties: false,
+          },
+          description: 'Array of dependency/edge additions or removals (between existing and/or newly added nodes)'
+        },
+        split_nodes: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              source_id: { type: 'string' },
+              into: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: { id: { type: 'string' }, name: { type: 'string' }, type: { type: 'string' } },
+                  required: ['id', 'name', 'type'],
+                  additionalProperties: false,
+                }
+              },
+              keep_source: { type: ['boolean', 'null'] }
+            },
+            required: ['source_id', 'into', 'keep_source'],
+            additionalProperties: false,
+          },
+          description: 'Split operations replacing or decomposing a node into multiple new nodes'
+        },
+        merged_nodes: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              source_ids: { type: 'array', items: { type: 'string' } },
+              into: {
+                type: 'object',
+                properties: { id: { type: 'string' }, name: { type: 'string' }, type: { type: 'string' } },
+                required: ['id', 'name', 'type'],
+                additionalProperties: false,
+              }
+            },
+            required: ['source_ids', 'into'],
+            additionalProperties: false,
+          },
+          description: 'Merge operations consolidating multiple existing nodes into one target node'
+        },
+        impacted_node_ids: { type: 'array', items: { type: 'string' }, description: 'Initial candidate impacted node IDs (deterministically recomputed and verified on the server)' }
       },
-      required: ['change_summary', 'removed_node_ids', 'added_or_modified_nodes', 'impacted_node_ids']
+      required: ['change_summary', 'removed_node_ids', 'added_or_modified_nodes', 'edge_changes', 'split_nodes', 'merged_nodes', 'impacted_node_ids'],
+      additionalProperties: false,
     }
   }
 ];
@@ -293,19 +413,94 @@ const CHAT_TOOLS: SarvamAI.ChatCompletionTool[] = TOOL_DECLARATIONS.map((definit
   function: definition,
 }));
 
+const CHAT_RESPONSE_SCHEMA: Record<string, unknown> = {
+  type: 'object',
+  properties: {
+    answer: {
+      type: 'string',
+      description: 'Clear markdown technical answer citing exact verified node names, file paths, line ranges, and exact numeric counts from tool outputs.',
+    },
+    highlighted_node_id: {
+      type: ['string', 'null'],
+      description: 'Single primary existing graph node ID discussed, or null if none.',
+    },
+    cited_node_ids: {
+      type: 'array',
+      items: { type: 'string' },
+      description: 'Exact existing node IDs observed in tool results and cited in the answer.',
+    },
+  },
+  required: ['answer', 'highlighted_node_id', 'cited_node_ids'],
+  additionalProperties: false,
+};
+
+const CHAT_RESPONSE_FORMAT: SarvamAI.ResponseFormat = {
+  type: 'json_schema',
+  json_schema: {
+    name: 'devatlas_chat_answer',
+    description: 'Grounded architectural chat response citing verified graph nodes and exact tool metrics.',
+    strict: true,
+    schema: CHAT_RESPONSE_SCHEMA,
+  },
+};
+
 // ─── Tool Executor ───
 
 function executeGetNode(id: string, context?: ChatGraphContext): unknown {
-  const node = resolveGraphContext(context).nodes.find((candidate) => candidate.id === id);
+  const { store, outgoing, incoming } = buildAdjacency(context);
+  const node = store[id];
   if (!node) return { error: `Node '${id}' not found` };
-  return node;
+  if (node.direct_dependencies.length || node.direct_dependents.length) return node;
+  const direct_dependencies = (outgoing.get(id) ?? []).map((rel) => ({
+    id: rel.id,
+    name: store[rel.id]?.name ?? rel.id,
+    relationship: rel.relationship as GraphNode['direct_dependencies'][number]['relationship'],
+  }));
+  const direct_dependents = (incoming.get(id) ?? []).map((rel) => ({
+    id: rel.id,
+    name: store[rel.id]?.name ?? rel.id,
+    relationship: rel.relationship as GraphNode['direct_dependents'][number]['relationship'],
+  }));
+  return { ...node, direct_dependencies, direct_dependents };
+}
+
+function buildAdjacency(context?: ChatGraphContext) {
+  const graph = resolveGraphContext(context);
+  const store = Object.create(null) as Record<string, GraphNode>;
+  for (const node of graph.nodes) store[node.id] = node;
+
+  const outgoing = new Map<string, { id: string; relationship: string }[]>();
+  const incoming = new Map<string, { id: string; relationship: string }[]>();
+  const push = (map: Map<string, { id: string; relationship: string }[]>, key: string, val: { id: string; relationship: string }) => {
+    let list = map.get(key);
+    if (!list) map.set(key, list = []);
+    list.push(val);
+  };
+
+  if (graph.edges.length > 0) {
+    for (const edge of graph.edges) {
+      if (!store[edge.source] || !store[edge.target]) continue;
+      push(outgoing, edge.source, { id: edge.target, relationship: edge.label });
+      push(incoming, edge.target, { id: edge.source, relationship: edge.label });
+    }
+  } else {
+    for (const node of graph.nodes) {
+      for (const dep of node.direct_dependencies) {
+        push(outgoing, node.id, { id: dep.id, relationship: dep.relationship });
+      }
+      for (const dep of node.direct_dependents) {
+        push(incoming, node.id, { id: dep.id, relationship: dep.relationship });
+      }
+    }
+  }
+  return { graph, store, outgoing, incoming };
 }
 
 function executeGetCallers(id: string, context?: ChatGraphContext): unknown {
-  const store = activeNodeStoreFor(context);
+  const { store, incoming } = buildAdjacency(context);
   const node = store[id];
   if (!node) return { error: `Node '${id}' not found` };
-  return node.direct_dependents.map(dep => {
+  return (incoming.get(id) ?? []).map(dep => {
     const depNode = store[dep.id];
     return depNode ? {
       id: depNode.id,
@@ -314,15 +509,15 @@ function executeGetCallers(id: string, context?: ChatGraphContext): unknown {
       file_path: depNode.file_path,
       relationship: dep.relationship,
       ai_analysis: depNode.ai_analysis,
-    } : { id: dep.id, name: dep.name, type: dep.type, relationship: dep.relationship };
+    } : { id: dep.id, name: dep.id, type: 'Unknown', relationship: dep.relationship };
   });
 }
 
 function executeGetCallees(id: string, context?: ChatGraphContext): unknown {
-  const store = activeNodeStoreFor(context);
+  const { store, outgoing } = buildAdjacency(context);
   const node = store[id];
   if (!node) return { error: `Node '${id}' not found` };
-  return node.direct_dependencies.map(dep => {
+  return (outgoing.get(id) ?? []).map(dep => {
     const depNode = store[dep.id];
     return depNode ? {
       id: depNode.id,
@@ -331,7 +526,7 @@ function executeGetCallees(id: string, context?: ChatGraphContext): unknown {
       file_path: depNode.file_path,
       relationship: dep.relationship,
       ai_analysis: depNode.ai_analysis,
-    } : { id: dep.id, name: dep.name, type: dep.type, relationship: dep.relationship };
+    } : { id: dep.id, name: dep.id, type: 'Unknown', relationship: dep.relationship };
   });
 }
 
@@ -343,18 +538,24 @@ function executeGetDependencies(id: string, context?: ChatGraphContext) {
   return traverseGraph(id, 'direct_dependencies', context);
 }
 
-const dependencyHopLimit = 3;
+const dependencyHopLimit = 4;
 const dependencyResultLimit = 200;
 const descriptiveRelations = new Set(['CONTAINS', 'PART_OF', 'AUTHORED', 'DOCUMENTS', 'GOVERNS']);
 
-function traverseGraph(id: string, direction: 'direct_dependencies' | 'direct_dependents', context?: ChatGraphContext) {
-  const store = activeNodeStoreFor(context);
+function traverseGraph(
+  id: string,
+  direction: 'direct_dependencies' | 'direct_dependents',
+  context?: ChatGraphContext,
+  maxHops = dependencyHopLimit,
+) {
+  const { store, outgoing, incoming } = buildAdjacency(context);
+  const neighborsMap = direction === 'direct_dependencies' ? outgoing : incoming;
   const visited = new Set([id]);
   const queue = [{ id, depth: 0 }];
   const result = [];
   for (const current of queue) {
-    if (current.depth >= dependencyHopLimit) continue;
-    for (const relation of store[current.id]?.[direction] ?? []) {
+    if (current.depth >= maxHops) continue;
+    for (const relation of neighborsMap.get(current.id) ?? []) {
       if (descriptiveRelations.has(relation.relationship)) continue;
       const node = store[relation.id];
       if (!node || visited.has(node.id)) continue;
@@ -366,6 +567,361 @@ function traverseGraph(id: string, direction: 'direct_dependencies' | 'direct_de
     }
   }
   return result;
+}
+
+function executeAnalyzeBlastRadius(args: Record<string, unknown>, context?: ChatGraphContext): unknown {
+  const id = args.id;
+  if (typeof id !== 'string') return { error: 'Expected a target node ID' };
+  const store = activeNodeStoreFor(context);
+  const target = store[id];
+  if (!target) return { error: `Node '${id}' not found` };
+
+  const maxHops = Math.max(1, Math.min(5, typeof args.maxHops === 'number' && Number.isFinite(args.maxHops) ? Math.floor(args.maxHops) : dependencyHopLimit));
+  const changeType = args.change_type === 'remove' || args.change_type === 'breaking_change' ? args.change_type : 'modify';
+  const dependents = traverseGraph(id, 'direct_dependents', context, maxHops);
+  const truncated = dependents.length >= dependencyResultLimit;
+
+  const hopByNodeId: Record<string, number> = Object.create(null) as Record<string, number>;
+  const byHop: Record<string, { id: string; name: string; type: string; relationship: string; via_node: string }[]> = {};
+  const byType: Record<string, number> = Object.create(null) as Record<string, number>;
+  const impactedEndpoints: { id: string; name: string; hop: number }[] = [];
+
+  for (const dep of dependents) {
+    hopByNodeId[dep.id] = dep.hop_distance;
+    const hopKey = `hop_${dep.hop_distance}`;
+    const viaNode = store[dep.via_node_id]?.name ?? dep.via_node_id;
+    (byHop[hopKey] ??= []).push({ id: dep.id, name: dep.name, type: dep.type, relationship: dep.relationship, via_node: viaNode });
+    byType[dep.type] = (byType[dep.type] ?? 0) + 1;
+    if (dep.type === 'APIEndpoint' || dep.type === 'Job') {
+      impactedEndpoints.push({ id: dep.id, name: dep.name, hop: dep.hop_distance });
+    }
+  }
+
+  const directCount = byHop.hop_1?.length ?? 0;
+  const totalImpacted = dependents.length;
+  const severity: BlastRadiusData['severity'] =
+    impactedEndpoints.length >= 2 || totalImpacted >= 15 ? 'critical'
+    : impactedEndpoints.length >= 1 || totalImpacted >= 6 ? 'high'
+    : totalImpacted >= 1 ? 'medium'
+    : 'low';
+
+  const summary = `${target.name} (${target.type}): ${totalImpacted} upstream dependent${totalImpacted === 1 ? '' : 's'} within ${maxHops} hops (${directCount} direct, ${impactedEndpoints.length} entrypoint${impactedEndpoints.length === 1 ? '' : 's'}, severity: ${severity}, change: ${changeType}).`;
+  const blastRadius: BlastRadiusData = {
+    target_id: target.id,
+    target_name: target.name,
+    target_type: target.type,
+    severity,
+    max_hops: maxHops,
+    total_impacted: totalImpacted,
+    impacted_node_ids: dependents.map((d) => d.id),
+    hop_by_node_id: hopByNodeId,
+    impacted_endpoints: impactedEndpoints.slice(0, 12),
+    summary,
+  };
+
+  return {
+    target: { id: target.id, name: target.name, type: target.type, file_path: target.file_path },
+    change_type: changeType,
+    max_hops: maxHops,
+    severity,
+    direct_count: directCount,
+    total_impacted: totalImpacted,
+    truncated,
+    impacted_endpoints: impactedEndpoints,
+    by_type: byType,
+    by_hop: byHop,
+    tested_by: target.type === 'Function' ? target.tested_by : [],
+    blastRadius,
+  };
+}
+
+function findIntroducedCycles(
+  afterAdj: Map<string, Set<string>>,
+  addedEdges: ChangelogEdgeChange[],
+  nameOf: (id: string) => string,
+): { cyclesById: string[][]; cyclesByName: string[][] } {
+  const seenKeys = new Set<string>();
+  const cyclesById: string[][] = [];
+  const cyclesByName: string[][] = [];
+
+  for (const edge of addedEdges) {
+    if (descriptiveRelations.has(edge.label) || edge.source === edge.target) continue;
+    const queue: string[] = [edge.target];
+    const parent = new Map<string, string>();
+    const visited = new Set<string>([edge.target]);
+    let found = false;
+
+    for (const current of queue) {
+      if (current === edge.source) {
+        found = true;
+        break;
+      }
+      for (const next of afterAdj.get(current) ?? []) {
+        if (visited.has(next)) continue;
+        visited.add(next);
+        parent.set(next, current);
+        queue.push(next);
+        if (next === edge.source) {
+          found = true;
+          break;
+        }
+      }
+      if (found) break;
+    }
+
+    if (found) {
+      const path: string[] = [edge.source];
+      let cursor: string | undefined = edge.source;
+      const trace: string[] = [];
+      while (cursor && cursor !== edge.target) {
+        trace.unshift(cursor);
+        cursor = parent.get(cursor);
+      }
+      if (cursor === edge.target) trace.unshift(edge.target);
+      const fullCycle = [...path, ...trace];
+      const canonical = [...fullCycle.slice(0, -1)].sort().join('|');
+      if (!seenKeys.has(canonical)) {
+        seenKeys.add(canonical);
+        cyclesById.push(fullCycle);
+        cyclesByName.push(fullCycle.map(nameOf));
+      }
+    }
+  }
+
+  return { cyclesById, cyclesByName };
+}
+
+function reconcilePredictedChangelog(args: ChangelogDiffData, context?: ChatGraphContext): {
+  changelog?: ChangelogDiffData;
+  severedEdgesCount?: number;
+  addedEdgesCount?: number;
+  removedEdgesCount?: number;
+  cyclesByName?: string[][];
+  error?: string;
+} {
+  const { graph, store } = buildAdjacency(context);
+  const removedSet = new Set(args.removed_node_ids.filter((id) => Boolean(store[id])));
+  const invalidRemoved = args.removed_node_ids.filter((id) => !store[id]);
+
+  // Normalize split operations: split source_id -> removed (unless keep_source) + new added targets
+  const validSplits: ChangelogSplitSpec[] = [];
+  for (const split of args.split_nodes ?? []) {
+    if (!store[split.source_id] || split.into.length === 0) continue;
+    validSplits.push(split);
+    if (!split.keep_source) removedSet.add(split.source_id);
+  }
+
+  // Normalize merge operations: existing source_ids (excluding retained target) -> removed + target node
+  const validMerges: ChangelogMergeSpec[] = [];
+  for (const merge of args.merged_nodes ?? []) {
+    const existingSources = merge.source_ids.filter((id) => Boolean(store[id]));
+    if (existingSources.length === 0) continue;
+    validMerges.push({ source_ids: existingSources, into: merge.into });
+    for (const id of existingSources) {
+      if (id !== merge.into.id) removedSet.add(id);
+    }
+  }
+
+  const seenChangeIds = new Set<string>();
+  const addedNodeMap = new Map<string, { id: string; name: string; type: string }>();
+  const addedOrModified: ChangelogDiffData['added_or_modified_nodes'] = [];
+  const pushNodeChange = (item: ChangelogDiffData['added_or_modified_nodes'][number]) => {
+    if (seenChangeIds.has(item.id) || removedSet.has(item.id)) return;
+    if (item.action === 'modified') {
+      const existing = store[item.id];
+      if (!existing) return;
+      seenChangeIds.add(existing.id);
+      addedOrModified.push({
+        id: existing.id,
+        name: item.name || existing.name,
+        type: existing.type,
+        action: 'modified',
+        ...(item.previous_name ? { previous_name: item.previous_name } : item.name && item.name !== existing.name ? { previous_name: existing.name } : {}),
+      });
+    } else {
+      seenChangeIds.add(item.id);
+      const entry = { id: item.id, name: item.name, type: item.type, action: 'added' as const };
+      addedNodeMap.set(item.id, entry);
+      addedOrModified.push(entry);
+    }
+  };
+
+  for (const item of args.added_or_modified_nodes) pushNodeChange(item);
+  for (const split of validSplits) {
+    if (split.keep_source && store[split.source_id]) {
+      const src = store[split.source_id]!;
+      pushNodeChange({ id: src.id, name: src.name, type: src.type, action: 'modified' });
+    }
+    for (const child of split.into) {
+      pushNodeChange({ id: child.id, name: child.name, type: child.type, action: 'added' });
+    }
+  }
+  for (const merge of validMerges) {
+    const existingTarget = store[merge.into.id];
+    pushNodeChange({
+      id: merge.into.id,
+      name: merge.into.name,
+      type: merge.into.type,
+      action: existingTarget ? 'modified' : 'added',
+    });
+  }
+
+  const nodeExistsAfter = (id: string) => (Boolean(store[id]) && !removedSet.has(id)) || addedNodeMap.has(id);
+  const nodeExistsAnywhere = (id: string) => Boolean(store[id]) || addedNodeMap.has(id);
+
+  // Reconcile edge additions and removals, plus merge edge preservation
+  const edgeChangeMap = new Map<string, ChangelogEdgeChange>();
+  const recordEdgeChange = (edge: ChangelogEdgeChange) => {
+    if (!nodeExistsAnywhere(edge.source) || !nodeExistsAnywhere(edge.target) || edge.source === edge.target) return;
+    const key = `${edge.action}:${edge.source}->${edge.target}:${edge.label}`;
+    if (!edgeChangeMap.has(key)) edgeChangeMap.set(key, edge);
+  };
+
+  for (const ec of args.edge_changes ?? []) {
+    if (ec.action === 'removed') {
+      const exactMatch = graph.edges.find((e) => e.source === ec.source && e.target === ec.target && e.label === ec.label);
+      const pairMatch = exactMatch ?? graph.edges.find((e) => e.source === ec.source && e.target === ec.target && !descriptiveRelations.has(e.label));
+      if (pairMatch) {
+        recordEdgeChange({ source: pairMatch.source, target: pairMatch.target, label: pairMatch.label, action: 'removed' });
+      }
+    } else if (nodeExistsAfter(ec.source) && nodeExistsAfter(ec.target)) {
+      recordEdgeChange({ source: ec.source, target: ec.target, label: ec.label || 'CALLS', action: 'added' });
+    }
+  }
+
+  // Rewire external surviving operational edges for merged nodes onto the merge target
+  for (const merge of validMerges) {
+    const mergedSet = new Set(merge.source_ids);
+    for (const e of graph.edges) {
+      if (descriptiveRelations.has(e.label)) continue;
+      if (mergedSet.has(e.target) && !mergedSet.has(e.source) && nodeExistsAfter(e.source)) {
+        recordEdgeChange({ source: e.source, target: merge.into.id, label: e.label, action: 'added' });
+      } else if (mergedSet.has(e.source) && !mergedSet.has(e.target) && nodeExistsAfter(e.target)) {
+        recordEdgeChange({ source: merge.into.id, target: e.target, label: e.label, action: 'added' });
+      }
+    }
+  }
+
+  const edgeChanges = [...edgeChangeMap.values()];
+  const removedEdgeKeys = new Set(
+    edgeChanges.filter((e) => e.action === 'removed').map((e) => `${e.source}->${e.target}:${e.label}`),
+  );
+  const removedIds = [...removedSet];
+
+  if (
+    invalidRemoved.length
+    && removedIds.length === 0
+    && addedOrModified.length === 0
+    && edgeChanges.length === 0
+  ) {
+    return { error: `Unknown node IDs in removed_node_ids: ${invalidRemoved.join(', ')}. Look up valid node IDs with searchNodes or getNode first.` };
+  }
+  if (removedIds.length === 0 && addedOrModified.length === 0 && edgeChanges.length === 0) {
+    return { error: 'No valid node or edge changes were provided. Reference existing node IDs or describe new nodes/edges.' };
+  }
+
+  // Deterministically compute exact upstream impact from graph edges for every removed, modified, or edge-altered node.
+  const computedImpacted = new Set<string>();
+  const addImpacted = (id: string) => {
+    if (!removedSet.has(id) && !seenChangeIds.has(id) && store[id]) computedImpacted.add(id);
+  };
+  const upstreamSeeds = new Set<string>([
+    ...removedIds,
+    ...addedOrModified.filter((item) => item.action === 'modified').map((item) => item.id),
+  ]);
+  for (const ec of edgeChanges) {
+    if (ec.action === 'removed' && store[ec.source]) {
+      upstreamSeeds.add(ec.source);
+      addImpacted(ec.source);
+    } else if (ec.action === 'added' && store[ec.source]) {
+      addImpacted(ec.source);
+    }
+  }
+  for (const seedId of upstreamSeeds) {
+    for (const dep of traverseGraph(seedId, 'direct_dependents', context, dependencyHopLimit)) {
+      addImpacted(dep.id);
+    }
+  }
+
+  const severedBaselineEdges = graph.edges.filter((e) =>
+    !descriptiveRelations.has(e.label)
+    && (removedSet.has(e.source) || removedSet.has(e.target) || removedEdgeKeys.has(`${e.source}->${e.target}:${e.label}`)));
+
+  // Build simulated After operational graph to detect newly introduced dependency cycles.
+  const afterAdj = new Map<string, Set<string>>();
+  const pushAfter = (u: string, v: string) => {
+    let set = afterAdj.get(u);
+    if (!set) afterAdj.set(u, set = new Set());
+    set.add(v);
+  };
+  for (const e of graph.edges) {
+    if (descriptiveRelations.has(e.label) || removedSet.has(e.source) || removedSet.has(e.target)) continue;
+    if (removedEdgeKeys.has(`${e.source}->${e.target}:${e.label}`)) continue;
+    pushAfter(e.source, e.target);
+  }
+  const addedEdgeChanges = edgeChanges.filter((e) => e.action === 'added');
+  for (const ec of addedEdgeChanges) {
+    if (!descriptiveRelations.has(ec.label)) pushAfter(ec.source, ec.target);
+  }
+  const { cyclesById, cyclesByName } = findIntroducedCycles(
+    afterAdj,
+    addedEdgeChanges,
+    (id) => store[id]?.name ?? addedNodeMap.get(id)?.name ?? id,
+  );
+
+  const impactedIds = [...computedImpacted];
+  return {
+    changelog: {
+      change_summary: args.change_summary || 'Proposed graph change',
+      removed_node_ids: removedIds,
+      added_or_modified_nodes: addedOrModified,
+      impacted_node_ids: impactedIds,
+      ...(edgeChanges.length ? { edge_changes: edgeChanges } : {}),
+      ...(validSplits.length ? { split_nodes: validSplits } : {}),
+      ...(validMerges.length ? { merged_nodes: validMerges } : {}),
+      ...(cyclesById.length ? { introduced_cycles: cyclesById } : {}),
+    },
+    severedEdgesCount: severedBaselineEdges.length,
+    addedEdgesCount: addedEdgeChanges.length,
+    removedEdgesCount: removedEdgeKeys.size,
+    cyclesByName,
+  };
+}
+
+function executePredictGraphChangelog(args: Record<string, unknown>, context?: ChatGraphContext) {
+  if (!isChangelog(args)) {
+    return { error: 'Invalid predicted graph changes' };
+  }
+  const reconciled = reconcilePredictedChangelog(args, context);
+  if (reconciled.error || !reconciled.changelog) {
+    return { error: reconciled.error ?? 'Invalid predicted graph changes' };
+  }
+  const store = activeNodeStoreFor(context);
+  const { changelog } = reconciled;
+  const addedCount = changelog.added_or_modified_nodes.filter((n) => n.action === 'added').length;
+  const modifiedCount = changelog.added_or_modified_nodes.filter((n) => n.action === 'modified').length;
+  return {
+    changelogPredicted: true,
+    change_summary: changelog.change_summary,
+    removed_nodes_count: changelog.removed_node_ids.length,
+    removed_nodes: changelog.removed_node_ids.map((id) => ({ id, name: store[id]?.name ?? id })),
+    added_nodes_count: addedCount,
+    modified_nodes_count: modifiedCount,
+    added_or_modified_count: changelog.added_or_modified_nodes.length,
+    added_edges_count: reconciled.addedEdgesCount ?? 0,
+    removed_edges_count: reconciled.removedEdgesCount ?? 0,
+    split_count: changelog.split_nodes?.length ?? 0,
+    merged_count: changelog.merged_nodes?.length ?? 0,
+    impacted_count: changelog.impacted_node_ids.length,
+    impacted_nodes: changelog.impacted_node_ids.slice(0, 25).map((id) => ({
+      id,
+      name: store[id]?.name ?? id,
+      type: store[id]?.type ?? 'Unknown',
+    })),
+    severed_edges_count: reconciled.severedEdgesCount ?? 0,
+    introduced_cycles: reconciled.cyclesByName ?? [],
+    changelog,
+  };
 }
 
 function executeGetCommitHistory(id: string, context?: ChatGraphContext): unknown {
@@ -423,7 +979,8 @@ function executeListNodesByType(args: Record<string, unknown>, context?: ChatGra
 }
 
 function executeGetGraphSummary(context?: ChatGraphContext): unknown {
-  const graph = resolveGraphContext(context) as ChatGraphContext & {
+  const { graph, outgoing, incoming } = buildAdjacency(context);
+  const typedGraph = graph as ChatGraphContext & {
     enrichment?: { total: number; analyzed: number; failed: number };
     embeddings?: { model: string; dims: number; vectors: Record<string, number[]> };
   };
@@ -431,17 +988,16 @@ function executeGetGraphSummary(context?: ChatGraphContext): unknown {
   for (const node of graph.nodes) nodesByType[node.type] = (nodesByType[node.type] ?? 0) + 1;
   const edgesByLabel: Record<string, number> = Object.create(null) as Record<string, number>;
   for (const edge of graph.edges) edgesByLabel[edge.label] = (edgesByLabel[edge.label] ?? 0) + 1;
+  const degreeOf = (id: string) => (outgoing.get(id)?.length ?? 0) + (incoming.get(id)?.length ?? 0);
   const topHubs = [...graph.nodes]
-    .sort((a, b) =>
-      (b.direct_dependencies.length + b.direct_dependents.length) -
-      (a.direct_dependencies.length + a.direct_dependents.length))
+    .sort((a, b) => degreeOf(b.id) - degreeOf(a.id))
     .slice(0, 8)
     .map((node) => ({
       id: node.id,
       name: node.name,
       type: node.type,
       file_path: node.file_path,
-      degree: node.direct_dependencies.length + node.direct_dependents.length,
+      degree: degreeOf(node.id),
     }));
   return {
     totalNodes: graph.nodes.length,
@@ -449,9 +1005,9 @@ function executeGetGraphSummary(context?: ChatGraphContext): unknown {
     nodesByType,
     edgesByLabel,
     topHubs,
-    ...(graph.enrichment ? { enrichment: graph.enrichment } : {}),
-    embeddings: graph.embeddings
-      ? { model: graph.embeddings.model, dims: graph.embeddings.dims, count: Object.keys(graph.embeddings.vectors).length }
+    ...(typedGraph.enrichment ? { enrichment: typedGraph.enrichment } : {}),
+    embeddings: typedGraph.embeddings
+      ? { model: typedGraph.embeddings.model, dims: typedGraph.embeddings.dims, count: Object.keys(typedGraph.embeddings.vectors).length }
       : null,
   };
 }
@@ -514,6 +1070,8 @@ export function executeTool(name: string, args: Record<string, unknown>, context
   if (name === 'getGraphSummary') return executeGetGraphSummary(context);
   if (name === 'listNodesByType') return executeListNodesByType(args, context);
   if (name === 'findPath') return executeFindPath(args, context);
+  if (name === 'analyzeBlastRadius') return executeAnalyzeBlastRadius(args, context);
+  if (name === 'predictGraphChangelog') return executePredictGraphChangelog(args, context);
   if (name === 'searchNodes') {
     const query = typeof args.query === 'string' ? args.query.trim() : '';
     if (!query) return { error: 'Expected a search query string' };
@@ -566,6 +1124,14 @@ function formatToolResult(name: string, result: unknown): string {
   if (name === 'getCommitHistory' && isRecord(result) && Array.isArray(result.commits)) {
     result = { ...result, commits: result.commits.slice(0, 5), total_commits: result.commits.length };
   }
+  if (name === 'analyzeBlastRadius' && isRecord(result) && 'blastRadius' in result) {
+    const { blastRadius: _uiOverlay, ...forModel } = result;
+    result = forModel;
+  }
+  if (name === 'predictGraphChangelog' && isRecord(result) && 'changelog' in result) {
+    const { changelog: _uiChangelog, ...forModel } = result;
+    result = forModel;
+  }
 
   const shortenText = (_key: string, value: unknown) => typeof value === 'string' && value.length > 800
     ? `${value.slice(0, 800)}…`
@@ -604,19 +1170,27 @@ const SYSTEM_PROMPT = `You are **DevAtlas Assistant** — a specialized codebase
 - Keep answers concise but thorough. Never dump raw JSON — always synthesize into natural language.
 
 ## Tool Usage & Accuracy Rules
-1. ALWAYS use tools to look up information. Never guess, extrapolate, or fabricate file paths, line numbers, functions, relationships, or runtime behavior not observed in tool results.
-2. If a node has an empty \`ai_analysis\`, rely strictly on its observed type, file_path, line_range, edges, and attributes—and note if behavior details are not yet enriched rather than guessing implementation details.
-3. When a user asks about a specific node, FIRST call getNode to get its full metadata.
-4. For "what breaks" / "what's impacted" questions, call getDependents to traverse upstream.
-5. For "what does X depend on" questions, call getDependencies to traverse downstream.
-6. For "why did X change" / history questions, call getCommitHistory.
-7. For relationship questions, call getEdges to see connections, or findPath(fromId, toId) to trace how two nodes connect.
-8. For broad architecture/inventory questions or when candidate nodes are missing/incomplete, call getGraphSummary, listNodesByType, or searchNodes(query).
-9. **ALWAYS call highlightNode** with the single most relevant node ID during your tool-calling turns when a specific primary node is relevant; never emit raw tool-call XML/DSML tags in your final text response.
-10. Include exact file paths, line ranges, and specific technical details from tool results.
-11. Format responses with clear structure. Use bullet points for lists, bold for node names.
-12. When multiple nodes are resolved, investigate the most relevant ones — don't just describe the first one.
-13. **HYPOTHETICAL / WHAT-IF REFACTORING QUERIES**: Whenever the user asks hypothetical refactoring or impact questions ("what if I change X to Y?", "what if I remove Z?", "what happens if I split service A?"), you MUST call the predictGraphChangelog tool with removed_node_ids, added_or_modified_nodes, and impacted_node_ids. This generates an interactive side-by-side Before & After graph diff for the user!`;
+1. ALWAYS use tools to look up information. Never guess, extrapolate, round, or fabricate file paths, line numbers, functions, counts, or relationships not observed in tool results.
+2. When citing metrics from analyzeBlastRadius or predictGraphChangelog (total_impacted, direct_count, severity, removed_nodes_count, added_nodes_count, modified_nodes_count, added_edges_count, removed_edges_count, impacted_count, severed_edges_count, introduced_cycles), repeat those EXACT verified tool numbers and node names—never alter counts or list unverified impacted nodes.
+3. If a node has an empty \`ai_analysis\`, rely strictly on its observed type, file_path, line_range, edges, and attributes—and note if behavior details are not yet enriched rather than guessing implementation details.
+4. When a user asks about a specific node, FIRST call getNode to get its full metadata.
+5. For "what breaks", "what's impacted", or "blast radius" questions, call analyzeBlastRadius(id) (to compute exact upstream blast radius by hop distance and visualize impacted nodes on the canvas) or getDependents(id).
+6. For "what does X depend on" questions, call getDependencies to traverse downstream.
+7. For "why did X change" / history questions, call getCommitHistory.
+8. For relationship questions, call getEdges to see connections, or findPath(fromId, toId) to trace how two nodes connect.
+9. For broad architecture/inventory questions or when candidate nodes are missing/incomplete, call getGraphSummary, listNodesByType, or searchNodes(query).
+10. **ALWAYS call highlightNode** with the single most relevant node ID during your tool-calling turns when a specific primary node is relevant; never emit raw tool-call XML/DSML tags in your final text response.
+11. Include exact file paths, line ranges, and specific technical details from tool results.
+12. Format responses with clear structure. Use bullet points for lists, bold for node names.
+13. When multiple nodes are resolved, investigate the most relevant ones — don't just describe the first one.
+14. **HYPOTHETICAL / WHAT-IF REFACTORING & IMPACT PREVIEW QUERIES**: Whenever the user asks hypothetical refactoring questions ("what if I remove/add/rename/replace X?", "what if I add or remove a dependency between A and B?", "what happens if I split service A or merge A and B?", "predict changelog"), call predictGraphChangelog with all matching operations:
+    - removed_node_ids for removed nodes
+    - added_or_modified_nodes for new ('added') or modified/renamed ('modified') nodes (set previous_name to null unless renaming)
+    - edge_changes for added or removed dependencies ({ source, target, label, action: 'added' | 'removed' })
+    - split_nodes when decomposing one existing node into new sub-nodes ({ source_id, into, keep_source })
+    - merged_nodes when consolidating multiple existing nodes into one ({ source_ids, into })
+    - impacted_node_ids as initial candidates
+    The server deterministically reconciles exact impacted upstream dependents, edge counts, and newly introduced dependency cycles—use those EXACT returned numbers in your answer!`;
 
 function localFallbackResult(
   query: string,
@@ -689,11 +1263,23 @@ function localFallbackResult(
     detail += ` defined in ${primary.file_path}${primary.line_range ? ` (lines ${primary.line_range.start}-${primary.line_range.end})` : ''}`;
   }
 
+  const asksForBlastRadius = /\bblast\s*radius\b/i.test(lower);
   const asksForDirectCallers = /\b(?:who|what|which)\s+(?:directly\s+)?calls?\b|\bcallers?\b/i.test(lower);
-  const asksForDependents = /\b(?:what|who|which)\s+depends?\s+on\b|\bdependents?\b|\b(?:impact|break|affected)\b/i.test(lower);
+  const asksForDependents = !asksForBlastRadius && /\b(?:what|who|which)\s+depends?\s+on\b|\bdependents?\b|\b(?:impact|break|affected)\b/i.test(lower);
   const asksForDependencies = /\bdependenc(?:y|ies)\b|\b(?:what|which)\b.*\bdepend(?:s)?\s+on\b|\b(?:callees?|uses|rely|relies)\b/i.test(lower);
+  let blastRadius: BlastRadiusData | null = null;
 
-  if (asksForDirectCallers) {
+  if (asksForBlastRadius) {
+    const result = executeAnalyzeBlastRadius({ id: primary.id }, graphContext);
+    toolCalls.push({ name: 'analyzeBlastRadius', args: { id: primary.id }, result });
+    if (isRecord(result) && isBlastRadius(result.blastRadius)) {
+      blastRadius = result.blastRadius;
+      detail += `. ${blastRadius.summary}`;
+      if (blastRadius.impacted_endpoints.length) {
+        detail += ` Affected entrypoints: ${blastRadius.impacted_endpoints.map((ep) => `**${ep.name}** (hop ${ep.hop})`).join(', ')}.`;
+      }
+    }
+  } else if (asksForDirectCallers) {
     const result = executeGetCallers(primary.id, graphContext);
     toolCalls.push({ name: 'getCallers', args: { id: primary.id }, result });
     const callers = Array.isArray(result)
@@ -733,13 +1319,16 @@ function localFallbackResult(
     toolCalls.push({ name: 'getCommitHistory', args: { id: primary.id }, result: executeGetCommitHistory(primary.id, graphContext) });
     detail += primary.commit_history.length ? `. Recorded commits:\n${primary.commit_history.slice(0, 5).map((c) => `- ${c.sha}: ${c.message}`).join('\n')}` : '. No commit history is recorded in this graph.';
   } else {
-    const directDependencies = primary.direct_dependencies
-      .map((relation) => `${store[relation.id]?.name ?? relation.name} (${relation.relationship})`)
+    const { outgoing, incoming } = buildAdjacency(graphContext);
+    const outEdges = outgoing.get(primary.id) ?? [];
+    const inEdges = incoming.get(primary.id) ?? [];
+    const directDependencies = outEdges
+      .map((relation) => `${store[relation.id]?.name ?? relation.id} (${relation.relationship})`)
       .slice(0, 8);
-    const directDependents = primary.direct_dependents
-      .map((relation) => `${store[relation.id]?.name ?? relation.name} (${relation.relationship})`)
+    const directDependents = inEdges
+      .map((relation) => `${store[relation.id]?.name ?? relation.id} (${relation.relationship})`)
       .slice(0, 8);
-    detail += `. It has ${primary.direct_dependencies.length} direct dependencies and ${primary.direct_dependents.length} direct dependents.`;
+    detail += `. It has ${outEdges.length} direct dependencies and ${inEdges.length} direct dependents.`;
     if (directDependencies.length) detail += ` Dependencies: ${directDependencies.join(', ')}.`;
     if (directDependents.length) detail += ` Dependents: ${directDependents.join(', ')}.`;
   }
@@ -754,7 +1343,46 @@ function localFallbackResult(
       { name: 'localGraphFallback', args: { reason }, result: { graphNodes: resolveGraphContext(graphContext).nodes.length } },
     ],
     highlightedNodeId: primary.id,
+    ...(blastRadius ? { blastRadius } : {}),
   };
+}
+
+function parseStructuredAnswer(raw: string): { answer: string; highlightedNodeId: string | null } {
+  const cleaned = raw
+    .replace(/<[|｜]DSML[|｜][\s\S]*$/u, '')
+    .replace(/<DevAtlas\b[^>]*\/?>/giu, '')
+    .trim();
+  if (!cleaned.startsWith('{')) return { answer: cleaned, highlightedNodeId: null };
+  try {
+    const parsed: unknown = JSON.parse(cleaned);
+    if (isRecord(parsed) && typeof parsed.answer === 'string' && parsed.answer.trim()) {
+      const hi = typeof parsed.highlighted_node_id === 'string' ? parsed.highlighted_node_id : null;
+      return { answer: parsed.answer.trim(), highlightedNodeId: hi };
+    }
+  } catch { /* Fall back to raw text if the provider or mock returned plain text. */ }
+  return { answer: cleaned, highlightedNodeId: null };
+}
+
+function hasMetricConsistencyIssue(
+  answer: string,
+  blastRadius: BlastRadiusData | null,
+  predictedChangelog: ChangelogDiffData | null,
+): string | null {
+  if (blastRadius) {
+    const expected = blastRadius.total_impacted;
+    const match = /\b(\d+)\s+(?:total\s+)?impacted\b/i.exec(answer);
+    if (match && Number(match[1]) !== expected) {
+      return `Blast radius tool verified exactly ${expected} total impacted nodes (${blastRadius.severity}), not ${match[1]}.`;
+    }
+  }
+  if (predictedChangelog) {
+    const expected = predictedChangelog.impacted_node_ids.length;
+    const match = /\b(\d+)\s+impacted\s+nodes?\b/i.exec(answer);
+    if (match && Number(match[1]) !== expected) {
+      return `predictGraphChangelog verified exactly ${expected} impacted nodes and ${predictedChangelog.removed_node_ids.length} removed nodes, not ${match[1]}.`;
+    }
+  }
+  return null;
 }
 
 export async function processQuery(
@@ -788,6 +1416,8 @@ export async function processQuery(
   let highlightedNodeId: string | null = null;
   let highlightToolCalled = false;
   let predictedChangelog: ChangelogDiffData | null = null;
+  let blastRadius: BlastRadiusData | null = null;
+  let forceStructuredFinal = false;
   const deadline = AbortSignal.timeout(55_000);
   const signal = options.signal ? AbortSignal.any([options.signal, deadline]) : deadline;
 
@@ -795,13 +1425,15 @@ export async function processQuery(
     const model = getSarvamModel();
     const reasoningEffort = getSarvamReasoningEffort(model);
     for (let step = 0; step < maxCompletions; step++) {
-      const canCallTools = !conversational && step < maxCompletions - 1;
+      const canCallTools = !conversational && !forceStructuredFinal && step < maxCompletions - 1;
       const response = await sarvamCompletion(apiKey, {
         model,
         messages,
         ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
         max_tokens: 1_200,
-        ...(canCallTools ? { tools: CHAT_TOOLS, tool_choice: 'auto' } : { tool_choice: 'none' }),
+        ...(canCallTools
+          ? { tools: CHAT_TOOLS, tool_choice: 'auto' }
+          : { tool_choice: 'none', ...(!conversational ? { response_format: CHAT_RESPONSE_FORMAT } : {}) }),
       }, signal);
       const choice = response.choices?.[0];
       if (choice?.message?.role !== 'assistant') throw new Error('Invalid Sarvam response');
@@ -811,16 +1443,36 @@ export async function processQuery(
 
       if (calls.length === 0) {
         const rawAnswer = typeof message.content === 'string' ? message.content : '';
-        const answer = rawAnswer
-          .replace(/<[|｜]DSML[|｜][\s\S]*$/u, '')
-          .replace(/<DevAtlas\b[^>]*\/?>/giu, '')
-          .trim();
+        const { answer, highlightedNodeId: structuredHighlight } = parseStructuredAnswer(rawAnswer);
         if (!answer || choice.finish_reason === 'length' || choice.finish_reason === 'content_filter') {
           throw new Error('Incomplete Sarvam answer');
         }
+        const issue = hasMetricConsistencyIssue(answer, blastRadius, predictedChangelog);
+        if (issue && !forceStructuredFinal && step < maxCompletions - 1) {
+          forceStructuredFinal = true;
+          messages.push({ role: 'assistant', content: answer });
+          messages.push({
+            role: 'user',
+            content: `${issue} Re-answer concisely using the EXACT verified tool numbers and valid JSON schema.`,
+          });
+          continue;
+        }
+        if (!highlightToolCalled && structuredHighlight) {
+          const matched = resolveGraphContext(graphContext).nodes.find((candidate) => candidate.id === structuredHighlight);
+          if (matched) highlightedNodeId = matched.id;
+        }
         const inferredHighlight = resolvedNodesList.length === 1 ? resolvedNodesList[0]?.id ?? null : null;
-        const finalHighlight = highlightToolCalled ? highlightedNodeId : inferredHighlight;
-        return { answer, resolvedNodes: resolvedNodesList, toolCalls, highlightedNodeId: finalHighlight, predictedChangelog };
+        const finalHighlight = highlightToolCalled || highlightedNodeId
+          ? highlightedNodeId
+          : (inferredHighlight ?? blastRadius?.target_id ?? null);
+        return {
+          answer,
+          resolvedNodes: resolvedNodesList,
+          toolCalls,
+          highlightedNodeId: finalHighlight,
+          predictedChangelog,
+          blastRadius,
+        };
       }
 
       if (!canCallTools || calls.length > maxCallsPerCompletion) throw new Error('Sarvam exceeded the tool call limit');
@@ -849,13 +1501,6 @@ export async function processQuery(
           const node = resolveGraphContext(graphContext).nodes.find((candidate) => candidate.id === args.id);
           highlightedNodeId = node?.id ?? null;
           result = node ? { highlighted: true, name: node.name, type: node.type } : { error: 'Node to highlight was not found' };
-        } else if (name === 'predictGraphChangelog') {
-          if (isChangelog(args)) {
-            predictedChangelog = { ...args, change_summary: args.change_summary || 'Proposed graph change' };
-            result = { changelogPredicted: true, change_summary: predictedChangelog.change_summary };
-          } else {
-            result = { error: 'Invalid predicted graph changes' };
-          }
         } else if (name === 'searchNodes') {
           const searchQuery = typeof args.query === 'string' ? args.query.trim() : '';
           if (!searchQuery) {
@@ -881,6 +1526,12 @@ export async function processQuery(
           }
         } else {
           result = isRecord(parsed) ? executeTool(name, args, graphContext) : { error: 'Tool arguments must be a JSON object' };
+          if (name === 'analyzeBlastRadius' && isRecord(result) && isBlastRadius(result.blastRadius)) {
+            blastRadius = result.blastRadius;
+          }
+          if (name === 'predictGraphChangelog' && isRecord(result) && isChangelog(result.changelog)) {
+            predictedChangelog = result.changelog;
+          }
         }
         toolCalls.push({ name, args, result });
         messages.push({ role: 'tool', tool_call_id: toolCallId, content: formatToolResult(name, result) });

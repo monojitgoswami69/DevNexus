@@ -1,4 +1,5 @@
 import { getTypeStyle } from '@/lib/graph/appearance';
+import type { BlastRadiusData } from '@/lib/chatContract';
 import type { GraphLayoutRegion } from '@/lib/graph/layout';
 import type { GraphEdge, GraphNode } from '@/lib/graph/types';
 
@@ -264,13 +265,15 @@ export function drawGraph(
   ctx: CanvasRenderingContext2D,
   scene: GraphScene,
   regions: readonly GraphLayoutRegion[],
-  { width, height, zoom, pan, selectedId, activeId, dark }: {
+  { width, height, zoom, pan, selectedId, activeId, dark, blastRadius }: {
     width: number; height: number; zoom: number; pan: Point; selectedId: string | null;
-    activeId?: string | null; dark: boolean;
+    activeId?: string | null; dark: boolean; blastRadius?: BlastRadiusData | null;
   },
 ): DrawnNode[] {
   ctx.clearRect(0, 0, width, height);
   const focus = scene.placed.get(activeId ?? selectedId ?? '');
+  const blastHops = blastRadius?.hop_by_node_id;
+  const blastTargetId = blastRadius?.target_id;
   const headers = drawRegions(ctx, regions, width, height, zoom, pan, dark);
   const neighbors = drawEdges(ctx, scene, width, height, zoom, pan, focus);
   ctx.textBaseline = 'middle';
@@ -293,9 +296,10 @@ export function drawGraph(
     const x = position.x * zoom + pan.x;
     const y = position.y * zoom + pan.y;
     if (x < -pad || x > width + pad || y < -pad || y > height + pad) continue;
-    const pinned = node.id === selectedId || node.id === activeId;
+    const blastHop = blastHops && Object.hasOwn(blastHops, node.id) ? blastHops[node.id] : undefined;
+    const pinned = node.id === selectedId || node.id === activeId || node.id === blastTargetId || blastHop !== undefined;
     const key = Math.floor((y + pad) / cellSize) * columns + Math.floor((x + pad) / cellSize);
-    const priority = degree + Number(landmark) * 12 + Number(neighbors.has(node.id)) * 24;
+    const priority = degree + Number(landmark) * 12 + Number(neighbors.has(node.id)) * 24 + (blastHop !== undefined ? 40 : 0);
     if (!pinned && (cells.get(key)?.priority ?? -1) >= priority) continue;
     const weight = Math.min(3.2, Math.log2(degree + 1) * 0.38);
     const radius = pinned ? 10.5 : landmark ? Math.min(10, 3.6 + zoom * 3.2 + weight) :
@@ -311,9 +315,13 @@ export function drawGraph(
   let labels = 0;
   for (const item of shown) {
     const { x, y, radius, node, color, landmark } = item;
+    const blastHop = blastHops && Object.hasOwn(blastHops, node.id) ? blastHops[node.id] : undefined;
+    const inBlast = node.id === blastTargetId || blastHop !== undefined;
     const pinned = node.id === selectedId || node.id === activeId;
     const connected = neighbors.has(node.id);
-    ctx.globalAlpha = focus && !pinned && !connected ? 0.36 : 1;
+    ctx.globalAlpha = blastRadius
+      ? (inBlast || connected ? 1 : 0.25)
+      : (focus && !pinned && !connected ? 0.36 : 1);
     ctx.beginPath();
     if (node.type === 'APIEndpoint') {
       ctx.moveTo(x, y - radius);
@@ -329,6 +337,15 @@ export function drawGraph(
     ctx.fillStyle = node.type === 'Subsystem' && dark ? '#92a2bb' :
       node.type === 'Document' && !dark ? '#a9b6c8' : color;
     ctx.fill();
+    if (inBlast) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, radius + 4, 0, Math.PI * 2);
+      ctx.strokeStyle = node.id === blastTargetId ? '#BF616A' : blastHop === 1 ? '#D08770' : '#EBCB8B';
+      ctx.lineWidth = node.id === blastTargetId ? 2.8 : 2.1;
+      ctx.stroke();
+      ctx.restore();
+    }
     if (pinned) {
       ctx.strokeStyle = dark ? '#eceff4' : '#283a55';
       ctx.lineWidth = node.id === activeId ? 2.8 : 2;
@@ -336,7 +353,7 @@ export function drawGraph(
     }
     const slot = labelSlot(item);
     const showLabel = zoom >= 0.56 || (landmark && zoom >= 0.3 && node.type !== 'Subsystem');
-    if (!pinned && ((!showLabel && !connected) || (focus && !connected) || labels >= 90 || labelSlots.has(slot))) continue;
+    if (!pinned && !inBlast && ((!showLabel && !connected) || (focus && !connected) || labels >= 90 || labelSlots.has(slot))) continue;
     labelSlots.add(slot);
     labels++;
     const label = node.name.length > 34 ? `${node.name.slice(0, 31)}…` : node.name;

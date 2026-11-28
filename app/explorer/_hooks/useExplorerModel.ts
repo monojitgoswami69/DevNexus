@@ -2,6 +2,7 @@ import React, { useState, useMemo, useCallback } from 'react';
 import { nodeStore, localFuzzySearch, renderNodePositions } from '@/lib/graphStore';
 import type { GraphNode } from '@/lib/graphStore';
 import { useTheme } from '@/components/ThemeContext';
+import type { BlastRadiusData } from '@/lib/chatContract';
 import { ORIGIN_POS } from '@/app/explorer/positions';
 import { useGraphWorkspace } from '@/app/explorer/_hooks/useGraphWorkspace';
 import { useDiffViewport } from '@/app/explorer/_hooks/useDiffViewport';
@@ -19,12 +20,14 @@ export function useExplorerModel() {
 
   // State — deterministic defaults for SSR hydration match
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [activeBlastRadius, setActiveBlastRadius] = useState<BlastRadiusData | null>(null);
   const movedNodePositions = useMemo(() => new Map<string, { x: number; y: number }>(), [graphVersion]);
   const { activeChangelogDiff, setActiveChangelogDiff, diffPan, diffZoom, setDiffZoom, handleDiffMouseDown, handleDiffMouseMove, handleDiffMouseUp, handleDiffWheel, centerDiffView } = useDiffViewport(movedNodePositions);
 
   React.useEffect(() => {
     setSelectedNodeId(null);
     setActiveChangelogDiff(null);
+    setActiveBlastRadius(null);
   }, [graphVersion, setActiveChangelogDiff]);
   const {
     searchQuery, setSearchQuery, zoomScale, panPosition, viewportSize, setTransform,
@@ -152,6 +155,8 @@ export function useExplorerModel() {
     setChatWidth,
     setActiveChangelogDiff,
     activeChangelogDiff,
+    activeBlastRadius,
+    setActiveBlastRadius,
     diffPan,
     diffZoom,
     setDiffZoom,

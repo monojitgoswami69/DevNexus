@@ -23,6 +23,15 @@ function ExplorerContent() {
       <ExplorerToolbar {...model} />
       <RepositoryOutline {...model} />
       {model.loading && <p role="status" className="absolute z-30 top-24 left-6 text-sm">Loading repository graph…</p>}
+      {model.activeBlastRadius && (
+        <button
+          type="button"
+          onClick={() => model.setActiveBlastRadius(null)}
+          className="absolute top-20 left-1/2 -translate-x-1/2 z-30 px-3 py-1.5 rounded-xl border-2 border-black bg-[#BF616A] text-white text-xs font-mono font-bold shadow-neo-sm cursor-pointer hover:opacity-90"
+        >
+          Blast Radius: {model.activeBlastRadius.target_name} ({model.activeBlastRadius.total_impacted} impacted · {model.activeBlastRadius.severity}) · Clear
+        </button>
+      )}
       <GraphCanvas {...model} />
       <NodeInspector {...model} />
       <ZoomControls {...model} />

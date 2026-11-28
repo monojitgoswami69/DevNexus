@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
-import { isChatReply, type ChangelogDiffData } from '@/lib/chatContract';
+import { isChatReply, type BlastRadiusData, type ChangelogDiffData } from '@/lib/chatContract';
 
 // ─── Types ───
 
@@ -33,6 +33,7 @@ interface ChatMessage {
   toolCalls?: ToolCallInfo[];
   resolvedNodes?: { id: string; name: string; type: string }[];
   predictedChangelog?: ChangelogDiffData | undefined;
+  blastRadius?: BlastRadiusData | undefined;
 }
 
 interface ChatBotPanelProps {
@@ -43,11 +44,12 @@ interface ChatBotPanelProps {
   onWidthChange: (width: number) => void;
   onSelectNode?: (nodeId: string) => void;
   onOpenChangelogDiff?: (diff: ChangelogDiffData) => void;
+  onHighlightBlastRadius?: (blast: BlastRadiusData | null) => void;
 }
 
 // ─── Component ───
 
-export default function ChatBotPanel({ indexId, isOpen, onToggle, width, onWidthChange, onSelectNode, onOpenChangelogDiff }: ChatBotPanelProps) {
+export default function ChatBotPanel({ indexId, isOpen, onToggle, width, onWidthChange, onSelectNode, onOpenChangelogDiff, onHighlightBlastRadius }: ChatBotPanelProps) {
   const [inputText, setInputText] = useState('');
   const [isResizing, setIsResizing] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -181,10 +183,12 @@ export default function ChatBotPanel({ indexId, isOpen, onToggle, width, onWidth
         toolCalls: data.toolCalls?.map((tc: ToolCallInfo) => ({ name: tc.name, args: tc.args })) || [],
         resolvedNodes: data.resolvedNodes || [],
         predictedChangelog: data.predictedChangelog || undefined,
+        blastRadius: data.blastRadius || undefined,
       } : m));
 
-      // Highlight node on the graph if the AI requested it
-      if (data.highlightedNodeId && onSelectNode) {
+      if (data.blastRadius && onHighlightBlastRadius) {
+        onHighlightBlastRadius(data.blastRadius);
+      } else if (data.highlightedNodeId && onSelectNode) {
         onSelectNode(data.highlightedNodeId);
       }
 
@@ -330,6 +334,24 @@ export default function ChatBotPanel({ indexId, isOpen, onToggle, width, onWidth
                             </motion.div>
                           )}
                         </AnimatePresence>
+                      </div>
+                    )}
+
+                    {/* Blast Radius Action Pill Button */}
+                    {msg.blastRadius && onHighlightBlastRadius && (
+                      <div className="mt-2.5 px-1">
+                        <button
+                          type="button"
+                          onClick={() => onHighlightBlastRadius(msg.blastRadius!)}
+                          className="w-full bg-[#D08770] text-black border-2 border-black px-3.5 py-2 text-xs font-mono font-black shadow-neo-sm hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_0px_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer rounded-xl flex flex-col items-center justify-center gap-0.5"
+                        >
+                          <span className="uppercase tracking-tight">
+                            BLAST RADIUS · {msg.blastRadius.severity} ({msg.blastRadius.total_impacted} impacted)
+                          </span>
+                          <span className="uppercase tracking-tight text-[10px] opacity-90">
+                            [Highlight {msg.blastRadius.target_name} Impact Rings]
+                          </span>
+                        </button>
                       </div>
                     )}
 

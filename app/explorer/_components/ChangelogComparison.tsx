@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { activePositions, activeStore, getGraphEdges } from '@/lib/graph/state';
 import type { GraphEdge, GraphNode, NodeStore } from '@/lib/graphStore';
 import type { ChangelogDiffData } from '@/lib/chatContract';
+import { GRAPH_NODE_TYPES, type NodeType } from '@/shared/graph-types';
 import { ZoomIn, ZoomOut, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { ExplorerModel } from '@/app/explorer/_hooks/useExplorerModel';
@@ -10,8 +11,16 @@ import { renderNodeBackdropMask, renderNodeShape } from '@/app/explorer/_compone
 const MAX_PREVIEW_NODES = 160;
 const MAX_PREVIEW_EDGES = 320;
 const MAX_BYPASS_EDGES = 96;
+const STRUCTURAL_LABELS = new Set(['CONTAINS', 'PART_OF', 'AUTHORED', 'DOCUMENTS', 'GOVERNS']);
 
-function collectBypassEdges(edges: GraphEdge[], removed: Set<string>, visible?: Set<string>) {
+type RenderableDiffNode = Pick<GraphNode, 'id' | 'name' | 'type'>;
+
+function toRenderNode(id: string, name: string, type: string): RenderableDiffNode {
+  const validType: NodeType = GRAPH_NODE_TYPES.includes(type as NodeType) ? (type as NodeType) : 'Function';
+  return { id, name, type: validType };
+}
+
+function collectBypassEdges(edges: GraphEdge[], removed: Set<string>, excludedBypassSources: Set<string>, visible?: Set<string>) {
   const incoming = new Map<string, Set<string>>();
   const outgoing = new Map<string, Set<string>>();
   const add = (map: Map<string, Set<string>>, key: string, value: string) => {
@@ -20,8 +29,9 @@ function collectBypassEdges(edges: GraphEdge[], removed: Set<string>, visible?: 
     set.add(value);
   };
 
-  for (const { source, target } of edges) {
-    if (!removed.has(source) && removed.has(target)) add(incoming, target, source);
+  for (const { source, target, label } of edges) {
+    if (STRUCTURAL_LABELS.has(label)) continue;
+    if (!removed.has(source) && removed.has(target) && !excludedBypassSources.has(target)) add(incoming, target, source);
     if (removed.has(source)) add(outgoing, source, target);
   }
 
@@ -67,11 +77,68 @@ function createComparisonPreview(
   positions: ReturnType<typeof activePositions>,
   movedNodePositions: ReadonlyMap<string, { x: number; y: number }>,
 ) {
-  const posOf = (id: string) => movedNodePositions.get(id) ?? positions[id];
+  const basePosOf = (id: string) => movedNodePositions.get(id) ?? positions[id];
   const removed = new Set(diff.removed_node_ids);
   const impacted = new Set(diff.impacted_node_ids);
-  const modifiedIds = new Set(diff.added_or_modified_nodes.map(node => node.id));
-  const isModified = (node: GraphNode) => modifiedIds.has(node.id);
+  const addedNodesList = diff.added_or_modified_nodes.filter(n => n.action === 'added' && !store[n.id]);
+  const addedIds = new Set(addedNodesList.map(n => n.id));
+  const modifiedIds = new Set(diff.added_or_modified_nodes.filter(n => n.action === 'modified').map(n => n.id));
+  const splitChildIds = new Set(diff.split_nodes?.flatMap(s => s.into.map(c => c.id)) ?? []);
+  const mergeTargetIds = new Set(diff.merged_nodes?.map(m => m.into.id) ?? []);
+  const mergedSourceIds = new Set(diff.merged_nodes?.flatMap(m => m.source_ids) ?? []);
+  const edgeChanges = diff.edge_changes ?? [];
+  const removedEdgeKeys = new Set(edgeChanges.filter(e => e.action === 'removed').map(e => `${e.source}->${e.target}:${e.label}`));
+  const addedEdges = edgeChanges.filter(e => e.action === 'added');
+
+  // Synthesize positions for added/split/merged nodes so they render clearly in the After topology.
+  const syntheticPositions = new Map<string, { x: number; y: number }>();
+  const syntheticNodes = new Map<string, RenderableDiffNode>();
+  for (const node of addedNodesList) {
+    syntheticNodes.set(node.id, toRenderNode(node.id, node.name, node.type));
+  }
+  for (const split of diff.split_nodes ?? []) {
+    const center = basePosOf(split.source_id);
+    if (!center) continue;
+    split.into.forEach((child, idx) => {
+      if (!syntheticNodes.has(child.id)) syntheticNodes.set(child.id, toRenderNode(child.id, child.name, child.type));
+      const angle = (idx / Math.max(1, split.into.length)) * Math.PI * 2 - Math.PI / 2;
+      syntheticPositions.set(child.id, {
+        x: Math.round(center.x + Math.cos(angle) * 86),
+        y: Math.round(center.y + Math.sin(angle) * 86),
+      });
+    });
+  }
+  for (const merge of diff.merged_nodes ?? []) {
+    const pts = merge.source_ids.map(id => basePosOf(id)).filter((p): p is { x: number; y: number } => Boolean(p));
+    if (!pts.length) continue;
+    if (!store[merge.into.id] && !syntheticNodes.has(merge.into.id)) {
+      syntheticNodes.set(merge.into.id, toRenderNode(merge.into.id, merge.into.name, merge.into.type));
+    }
+    if (!basePosOf(merge.into.id)) {
+      syntheticPositions.set(merge.into.id, {
+        x: Math.round(pts.reduce((s, p) => s + p.x, 0) / pts.length),
+        y: Math.round(pts.reduce((s, p) => s + p.y, 0) / pts.length),
+      });
+    }
+  }
+  addedNodesList.forEach((node, idx) => {
+    if (syntheticPositions.has(node.id)) return;
+    const neighborEdge = addedEdges.find(e => (e.source === node.id || e.target === node.id) && basePosOf(e.source === node.id ? e.target : e.source));
+    const anchor = neighborEdge
+      ? basePosOf(neighborEdge.source === node.id ? neighborEdge.target : neighborEdge.source)
+      : undefined;
+    if (anchor) {
+      syntheticPositions.set(node.id, { x: anchor.x + 110, y: anchor.y + (idx % 3) * 62 - 31 });
+      return;
+    }
+    const existingRefs = [...removed, ...modifiedIds, ...impacted].map(id => basePosOf(id)).filter((p): p is { x: number; y: number } => Boolean(p));
+    const cx = existingRefs.length ? Math.round(existingRefs.reduce((s, p) => s + p.x, 0) / existingRefs.length) : 420;
+    const cy = existingRefs.length ? Math.round(existingRefs.reduce((s, p) => s + p.y, 0) / existingRefs.length) : 280;
+    syntheticPositions.set(node.id, { x: cx + 115 + (idx % 3) * 75, y: cy - 45 + Math.floor(idx / 3) * 70 });
+  });
+
+  const posOf = (id: string) => basePosOf(id) ?? syntheticPositions.get(id);
+  const isModified = (node: RenderableDiffNode) => modifiedIds.has(node.id);
   let nodes = Object.values(store);
   let edges = graphEdges;
   const isScoped = nodes.length > MAX_PREVIEW_NODES || edges.length > MAX_PREVIEW_EDGES;
@@ -80,16 +147,22 @@ function createComparisonPreview(
   if (isScoped) {
     const changed: string[] = [];
     const impactedNodes: string[] = [];
+    const edgeEndpoints = new Set(edgeChanges.flatMap(e => [e.source, e.target]));
     for (const node of nodes) {
       if (!posOf(node.id)) continue;
-      if (removed.has(node.id) || isModified(node)) {
+      if (removed.has(node.id) || isModified(node) || edgeEndpoints.has(node.id)) {
         if (changed.length < MAX_PREVIEW_NODES) changed.push(node.id);
       } else if (impacted.has(node.id) && impactedNodes.length < MAX_PREVIEW_NODES) {
         impactedNodes.push(node.id);
       }
     }
     const affected = new Set([...changed, ...impactedNodes].slice(0, MAX_PREVIEW_NODES));
-    if (!affected.size) return { nodes: [], edges: [], removed, impacted, isModified, isScoped, bypassEdges: [], bypassLimited: false };
+    if (!affected.size && !syntheticNodes.size) {
+      return {
+        nodes: [], addedNodes: [] as RenderableDiffNode[], edges: [], removed, impacted, addedIds, splitChildIds, mergeTargetIds,
+        removedEdgeKeys, addedEdges: [] as typeof addedEdges, isModified, isScoped, posOf, bypassEdges: [], bypassLimited: false,
+      };
+    }
 
     const visible = new Set(affected);
     for (const { source, target } of graphEdges) {
@@ -97,7 +170,7 @@ function createComparisonPreview(
       if (affected.has(source) && posOf(target)) visible.add(target);
       else if (affected.has(target) && posOf(source)) visible.add(source);
     }
-    visibleSet = visible;
+    visibleSet = new Set([...visible, ...syntheticNodes.keys()]);
     nodes = [...visible].map(id => store[id]).filter(node => node !== undefined);
 
     const affectedEdges: GraphEdge[] = [];
@@ -115,18 +188,36 @@ function createComparisonPreview(
   } else {
     nodes = nodes.filter(node => posOf(node.id));
     edges = graphEdges.filter(edge => posOf(edge.source) && posOf(edge.target));
-    visibleSet = new Set(nodes.map(node => node.id));
+    visibleSet = new Set([...nodes.map(node => node.id), ...syntheticNodes.keys()]);
   }
 
-  return { nodes, edges, removed, impacted, isModified, isScoped, ...collectBypassEdges(graphEdges, removed, visibleSet) };
+  return {
+    nodes,
+    addedNodes: [...syntheticNodes.values()].filter(n => posOf(n.id)),
+    edges,
+    removed,
+    impacted,
+    addedIds,
+    splitChildIds,
+    mergeTargetIds,
+    removedEdgeKeys,
+    addedEdges: addedEdges.filter(e => visibleSet?.has(e.source) && visibleSet?.has(e.target) && posOf(e.source) && posOf(e.target)),
+    isModified,
+    isScoped,
+    posOf,
+    ...collectBypassEdges(graphEdges, removed, mergedSourceIds, visibleSet),
+  };
 }
 
 export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChangelogDiff, diffPan, diffZoom, setDiffZoom, handleDiffMouseDown, handleDiffMouseMove, handleDiffMouseUp, handleDiffWheel, centerDiffView, movedNodePositions }: Pick<ExplorerModel, 'theme' | 'activeChangelogDiff' | 'setActiveChangelogDiff' | 'diffPan' | 'diffZoom' | 'setDiffZoom' | 'handleDiffMouseDown' | 'handleDiffMouseMove' | 'handleDiffMouseUp' | 'handleDiffWheel' | 'centerDiffView' | 'movedNodePositions'>) {
   const store = activeStore();
   const graphEdges = getGraphEdges();
   const positions = activePositions();
-  const posOf = (id: string) => movedNodePositions.get(id) ?? positions[id];
   const preview = useMemo(() => activeChangelogDiff && createComparisonPreview(activeChangelogDiff, store, graphEdges, positions, movedNodePositions), [activeChangelogDiff, store, graphEdges, positions, movedNodePositions]);
+  const posOf = (id: string) => preview?.posOf(id) ?? movedNodePositions.get(id) ?? positions[id];
+  const addedEdgeCount = activeChangelogDiff?.edge_changes?.filter(e => e.action === 'added').length ?? 0;
+  const removedEdgeCount = activeChangelogDiff?.edge_changes?.filter(e => e.action === 'removed').length ?? 0;
+  const cycleCount = activeChangelogDiff?.introduced_cycles?.length ?? 0;
 
   return (<>
       {/* SIDE-BY-SIDE GRAPH CHANGELOG PREDICTOR DIFF MODAL */}
@@ -159,16 +250,26 @@ export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChang
                 </div>
 
                 <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
-                  <div className="flex items-center gap-1.5 text-xs font-bold mr-2">
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold mr-2">
                     <span className="bg-[#FF3366] text-white px-2 py-1 rounded-lg border border-black">
-                      -{activeChangelogDiff.removed_node_ids.length} Removed
+                      -{activeChangelogDiff.removed_node_ids.filter(id => Boolean(store[id])).length} Removed
                     </span>
                     <span className="bg-[#00E676] text-black px-2 py-1 rounded-lg border border-black">
-                      +{activeChangelogDiff.added_or_modified_nodes.length} Modified
+                      +{activeChangelogDiff.added_or_modified_nodes.filter(n => n.action === 'added').length} Added / ~{activeChangelogDiff.added_or_modified_nodes.filter(n => n.action === 'modified').length} Modified
                     </span>
+                    {(addedEdgeCount > 0 || removedEdgeCount > 0) && (
+                      <span className="bg-[#88C0D0] text-black px-2 py-1 rounded-lg border border-black">
+                        +{addedEdgeCount}/-{removedEdgeCount} Edges
+                      </span>
+                    )}
                     <span className="bg-[#FFE600] text-black px-2 py-1 rounded-lg border border-black">
-                      ⚡ {activeChangelogDiff.impacted_node_ids.length} Impacted
+                      ⚡ {activeChangelogDiff.impacted_node_ids.filter(id => Boolean(store[id]) && !preview.removed.has(id)).length} Impacted
                     </span>
+                    {cycleCount > 0 && (
+                      <span className="bg-[#BF616A] text-white px-2 py-1 rounded-lg border border-black">
+                        ⚠ {cycleCount} Cycle{cycleCount > 1 ? 's' : ''}
+                      </span>
+                    )}
                   </div>
 
                   {/* Sync Viewport Zoom Controls */}
@@ -300,7 +401,9 @@ export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChang
                       <g transform={`translate(${diffPan.x}, ${diffPan.y}) scale(${diffZoom})`}>
                         {/* 1. Remaining Edges + Color-Coded Connection Lines */}
                         {preview.edges.map(edge => {
-                          const isRemoved = preview.removed.has(edge.source) || preview.removed.has(edge.target);
+                          const isRemoved = preview.removed.has(edge.source)
+                            || preview.removed.has(edge.target)
+                            || preview.removedEdgeKeys.has(`${edge.source}->${edge.target}:${edge.label}`);
                           const isImpacted = preview.impacted.has(edge.source) || preview.impacted.has(edge.target);
                           const s = posOf(edge.source);
                           const t = posOf(edge.target);
@@ -331,7 +434,7 @@ export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChang
                           );
                         })}
 
-                        {/* 2. Resultant Re-routed Bypass Edges in Dark Green */}
+                        {/* 2. Resultant Re-routed Bypass Edges + Newly Added Dependencies in Dark Green */}
                         {preview.bypassEdges.map(edge => {
                           const s = posOf(edge.source);
                           const t = posOf(edge.target);
@@ -347,12 +450,43 @@ export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChang
                             />
                           );
                         })}
+                        {preview.addedEdges.map((edge, idx) => {
+                          const s = posOf(edge.source);
+                          const t = posOf(edge.target);
+                          if (!s || !t) return null;
+                          return (
+                            <line
+                              key={`added-edge-${edge.source}-${edge.target}-${edge.label}-${idx}`}
+                              x1={s.x} y1={s.y} x2={t.x} y2={t.y}
+                              stroke="#15803D"
+                              strokeWidth="3.5"
+                              strokeDasharray="6 4"
+                              opacity={1}
+                            />
+                          );
+                        })}
 
-                        {/* 3. Nodes with Color-Coded Circular Highlight Rings */}
-                        {preview.nodes.map(node => {
+                        {/* 3. Baseline Nodes + Synthetic Newly Added/Split/Merged Nodes */}
+                        {[...preview.nodes, ...preview.addedNodes].map(node => {
                           const isRemoved = preview.removed.has(node.id);
+                          const isAdded = preview.addedIds.has(node.id);
+                          const isSplitChild = preview.splitChildIds.has(node.id);
+                          const isMergeTarget = preview.mergeTargetIds.has(node.id);
                           const isModified = preview.isModified(node);
                           const isImpacted = preview.impacted.has(node.id);
+                          const tag = isRemoved
+                            ? ' (REMOVED)'
+                            : isSplitChild
+                              ? ' (SPLIT)'
+                              : isMergeTarget
+                                ? ' (MERGED)'
+                                : isAdded
+                                  ? ' (ADDED)'
+                                  : isModified
+                                    ? ' (MODIFIED)'
+                                    : isImpacted
+                                      ? ' (IMPACTED)'
+                                      : '';
 
                           const pos = posOf(node.id);
                           if (!pos) return null;
@@ -364,7 +498,7 @@ export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChang
                               style={{ opacity: 1 }}
                             >
                               {renderNodeBackdropMask(node, theme)}
-                              {renderNodeShape(node, isRemoved || isModified || isImpacted)}
+                              {renderNodeShape(node, isRemoved || isAdded || isModified || isImpacted)}
 
                               {/* Color-Coded Circular Rings Around Affected Nodes */}
 
@@ -376,18 +510,18 @@ export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChang
                                 </g>
                               )}
 
-                              {/* Dark Green Circular Border for Modified/Added Nodes */}
-                              {isModified && (
-                                <circle cx="0" cy="0" r="32" fill="rgba(21, 128, 61, 0.15)" stroke="#15803D" strokeWidth="4.5" className="animate-pulse" />
+                              {/* Dark Green Circular Border for Added / Split / Merged / Modified Nodes */}
+                              {(isAdded || isModified) && !isRemoved && (
+                                <circle cx="0" cy="0" r="32" fill="rgba(21, 128, 61, 0.16)" stroke="#15803D" strokeWidth="4.5" strokeDasharray={isAdded ? "5 3" : undefined} className="animate-pulse" />
                               )}
 
                               {/* Deep Yellow Circular Border for Impacted Callers */}
-                              {isImpacted && !isRemoved && !isModified && (
+                              {isImpacted && !isRemoved && !isAdded && !isModified && (
                                 <circle cx="0" cy="0" r="32" fill="rgba(180, 83, 9, 0.15)" stroke="#B45309" strokeWidth="4.5" />
                               )}
 
                               <text y="38" textAnchor="middle" className="font-extrabold text-[10px] fill-black dark:fill-white font-mono">
-                                {node.name} {isRemoved ? '(REMOVED)' : (isModified ? '(MODIFIED)' : (isImpacted ? '(IMPACTED)' : ''))}
+                                {node.name}{tag}
                               </text>
                             </g>
                           );

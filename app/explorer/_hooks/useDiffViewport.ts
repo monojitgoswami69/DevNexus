@@ -36,6 +36,9 @@ export function useDiffViewport(movedNodePositions?: ReadonlyMap<string, Point>)
       ...diff.removed_node_ids,
       ...diff.added_or_modified_nodes.map(node => node.id),
       ...diff.impacted_node_ids,
+      ...(diff.edge_changes?.flatMap(edge => [edge.source, edge.target]) ?? []),
+      ...(diff.split_nodes?.map(split => split.source_id) ?? []),
+      ...(diff.merged_nodes?.flatMap(merge => merge.source_ids) ?? []),
     ]);
     const targetPositions: Point[] = [];
     for (const id of targetIds) {

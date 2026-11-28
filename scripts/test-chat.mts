@@ -106,6 +106,11 @@ const pathResult = executeTool("findPath", { fromId: "fn-12", toId: "fn-12" }, g
 assert.equal(pathResult.found, true);
 assert.equal(pathResult.hops, 0);
 
+const blastLocal = await processQuery("What is the blast radius of updatePreferences?", [], graph, { localOnly: true });
+assert.equal(blastLocal.blastRadius?.target_id, "fn-12");
+assert.ok((blastLocal.blastRadius?.total_impacted ?? 0) > 0);
+assert.ok(blastLocal.blastRadius?.impacted_endpoints.some((ep) => ep.name === "PATCH /v1/profile/preferences"));
+
 const semanticVector = Array.from({ length: 384 }, (_, i) => (i === 0 ? 1 : 0));
 const semanticGraph = {
   ...graph,
@@ -220,7 +225,235 @@ try {
   );
   assert.match(groundedAnswer.answer, /^The preferences endpoint/);
   assert.equal(groundedAnswer.highlightedNodeId, selected.id);
-  assert.deepEqual(groundedAnswer.predictedChangelog, proposed);
+  const expectedDeps = executeTool("getDependents", { id: selected.id }, privateGraph) as { id: string }[];
+  assert.deepEqual(groundedAnswer.predictedChangelog, {
+    ...proposed,
+    impacted_node_ids: expectedDeps.map((dep) => dep.id),
+  });
+
+  // Compacted graphs (empty node.direct_dependencies / node.direct_dependents, edges[] only)
+  // must yield identical callers, callees, blast radius, summary hubs, and changelog reconciliation.
+  const compactedGraph = {
+    nodes: graph.nodes.map((node) => ({
+      ...node,
+      direct_dependencies: [],
+      direct_dependents: [],
+    })),
+    edges: graph.edges,
+  };
+  const fullBlast = executeTool("analyzeBlastRadius", { id: selected.id }, graph) as {
+    total_impacted: number;
+    direct_count: number;
+    severity: string;
+    blastRadius: { impacted_node_ids: string[]; hop_by_node_id: Record<string, number> };
+  };
+  const compactBlast = executeTool("analyzeBlastRadius", { id: selected.id }, compactedGraph) as typeof fullBlast;
+  assert.equal(compactBlast.total_impacted, fullBlast.total_impacted);
+  assert.equal(compactBlast.direct_count, fullBlast.direct_count);
+  assert.equal(compactBlast.severity, fullBlast.severity);
+  assert.ok(compactBlast.blastRadius.impacted_node_ids.length > 0);
+  assert.deepEqual(compactBlast.blastRadius.impacted_node_ids, fullBlast.blastRadius.impacted_node_ids);
+  assert.deepEqual(compactBlast.blastRadius.hop_by_node_id, fullBlast.blastRadius.hop_by_node_id);
+  const compactNode = executeTool("getNode", { id: selected.id }, compactedGraph) as typeof selected;
+  assert.equal(compactNode.direct_dependents.length, selected.direct_dependents.length);
+  assert.equal(compactNode.direct_dependencies.length, selected.direct_dependencies.length);
+  assert.deepEqual(
+    executeTool("getCallers", { id: selected.id }, compactedGraph),
+    executeTool("getCallers", { id: selected.id }, graph),
+  );
+  assert.deepEqual(
+    executeTool("getGraphSummary", {}, compactedGraph),
+    executeTool("getGraphSummary", {}, graph),
+  );
+  const compactReconciled = executeTool("predictGraphChangelog", {
+    change_summary: "Remove updatePreferences",
+    removed_node_ids: [selected.id],
+    added_or_modified_nodes: [],
+    impacted_node_ids: [],
+  }, compactedGraph) as { impacted_count: number; impacted_nodes: { id: string }[] };
+  assert.equal(compactReconciled.impacted_count, fullBlast.total_impacted);
+  assert.deepEqual(
+    compactReconciled.impacted_nodes.map((n) => n.id).sort(),
+    [...fullBlast.blastRadius.impacted_node_ids].sort(),
+  );
+
+  // Unknown removed_node_ids with no valid changes must be rejected; overlapping removed+modified IDs deduplicated;
+  // CONTAINS/structural edges must NOT leak into blast radius or upstream impact.
+  const unknownChangelog = executeTool("predictGraphChangelog", {
+    change_summary: "Invalid removal",
+    removed_node_ids: ["does-not-exist"],
+    added_or_modified_nodes: [],
+    impacted_node_ids: [],
+  }, graph) as { error?: string };
+  assert.match(unknownChangelog.error ?? "", /Unknown node IDs/i);
+
+  const syntheticGraph = {
+    nodes: [
+      { id: "file-a", name: "a.ts", type: "File" as const, file_path: "src/a.ts", ai_analysis: "", direct_dependencies: [], direct_dependents: [], commit_history: [], tested_by: [] },
+      { id: "fn-a", name: "fnA", type: "Function" as const, file_path: "src/a.ts", ai_analysis: "", direct_dependencies: [], direct_dependents: [], commit_history: [], tested_by: [] },
+      { id: "fn-b", name: "fnB", type: "Function" as const, file_path: "src/b.ts", ai_analysis: "", direct_dependencies: [], direct_dependents: [], commit_history: [], tested_by: [] },
+      { id: "ep-c", name: "GET /items", type: "APIEndpoint" as const, file_path: "src/c.ts", ai_analysis: "", direct_dependencies: [], direct_dependents: [], commit_history: [], tested_by: [] },
+    ],
+    edges: [
+      { id: "e-contains", source: "file-a", target: "fn-a", label: "CONTAINS" as const },
+      { id: "e-b-a", source: "fn-b", target: "fn-a", label: "CALLS" as const },
+      { id: "e-c-b", source: "ep-c", target: "fn-b", label: "HANDLED_BY" as const },
+    ],
+  };
+  const synthBlast = executeTool("analyzeBlastRadius", { id: "fn-a" }, syntheticGraph) as {
+    total_impacted: number;
+    direct_count: number;
+    blastRadius: { impacted_node_ids: string[]; hop_by_node_id: Record<string, number> };
+  };
+  assert.equal(synthBlast.direct_count, 1);
+  assert.equal(synthBlast.total_impacted, 2);
+  assert.deepEqual(synthBlast.blastRadius.impacted_node_ids.sort(), ["ep-c", "fn-b"]);
+  assert.equal(synthBlast.blastRadius.hop_by_node_id["file-a"], undefined, "CONTAINS edges must not enter blast radius");
+  const synthChange = executeTool("predictGraphChangelog", {
+    change_summary: "Remove fnA",
+    removed_node_ids: ["fn-a", "ghost-id"],
+    added_or_modified_nodes: [{ id: "fn-a", name: "fnA", type: "Function", action: "modified" }],
+    impacted_node_ids: ["file-a"],
+  }, syntheticGraph) as {
+    removed_nodes_count: number;
+    removed_nodes: { id: string; name: string }[];
+    added_or_modified_count: number;
+    impacted_count: number;
+    severed_edges_count: number;
+    impacted_nodes: { id: string }[];
+  };
+  assert.equal(synthChange.removed_nodes_count, 1);
+  assert.equal(synthChange.removed_nodes.length, 1);
+  assert.equal(synthChange.added_or_modified_count, 0, "removed node ID must not also appear in added_or_modified");
+  assert.equal(synthChange.impacted_count, 2);
+  assert.equal(synthChange.severed_edges_count, 1, "CONTAINS edge must not count toward severed operational edges");
+  assert.deepEqual(synthChange.impacted_nodes.map((n) => n.id).sort(), ["ep-c", "fn-b"]);
+
+  // Add node + add edge (no removals) should register added nodes/edges cleanly and mark existing source caller impacted.
+  const addNodeAndEdge = executeTool("predictGraphChangelog", {
+    change_summary: "Add CacheService and wire fnB to it",
+    removed_node_ids: [],
+    added_or_modified_nodes: [{ id: "srv-cache", name: "CacheService", type: "Service", action: "added" }],
+    edge_changes: [{ source: "fn-b", target: "srv-cache", label: "USES", action: "added" }],
+    impacted_node_ids: [],
+  }, syntheticGraph) as {
+    added_nodes_count: number;
+    added_edges_count: number;
+    impacted_nodes: { id: string }[];
+    introduced_cycles: string[][];
+  };
+  assert.equal(addNodeAndEdge.added_nodes_count, 1);
+  assert.equal(addNodeAndEdge.added_edges_count, 1);
+  assert.deepEqual(addNodeAndEdge.impacted_nodes.map((n) => n.id), ["fn-b"]);
+  assert.equal(addNodeAndEdge.introduced_cycles.length, 0);
+
+  // Removing an edge severs only that edge and impacts source + source's upstream callers.
+  const removeEdgeOnly = executeTool("predictGraphChangelog", {
+    change_summary: "Decouple fnB from fnA",
+    removed_node_ids: [],
+    added_or_modified_nodes: [],
+    edge_changes: [{ source: "fn-b", target: "fn-a", label: "CALLS", action: "removed" }],
+    impacted_node_ids: [],
+  }, syntheticGraph) as {
+    removed_edges_count: number;
+    severed_edges_count: number;
+    impacted_nodes: { id: string }[];
+  };
+  assert.equal(removeEdgeOnly.removed_edges_count, 1);
+  assert.equal(removeEdgeOnly.severed_edges_count, 1);
+  assert.deepEqual(removeEdgeOnly.impacted_nodes.map((n) => n.id).sort(), ["ep-c", "fn-b"]);
+
+  // Adding a back-edge fnA -> ep-c detects the newly introduced cycle [fnA, ep-c, fnB, fnA].
+  const cyclicAdd = executeTool("predictGraphChangelog", {
+    change_summary: "Create cycle back to entrypoint",
+    removed_node_ids: [],
+    added_or_modified_nodes: [],
+    edge_changes: [{ source: "fn-a", target: "ep-c", label: "CALLS", action: "added" }],
+    impacted_node_ids: [],
+  }, syntheticGraph) as {
+    introduced_cycles: string[][];
+    changelog: { introduced_cycles?: string[][] };
+  };
+  assert.equal(cyclicAdd.introduced_cycles.length, 1);
+  assert.equal(cyclicAdd.changelog.introduced_cycles?.length, 1);
+
+  // Splitting fnA -> [fnA1, fnA2] removes fnA, adds both children, and propagates upstream impact.
+  const splitRes = executeTool("predictGraphChangelog", {
+    change_summary: "Split fnA into two helpers",
+    removed_node_ids: [],
+    added_or_modified_nodes: [],
+    split_nodes: [{
+      source_id: "fn-a",
+      into: [
+        { id: "fn-a1", name: "fnA1", type: "Function" },
+        { id: "fn-a2", name: "fnA2", type: "Function" },
+      ],
+      keep_source: false,
+    }],
+    impacted_node_ids: [],
+  }, syntheticGraph) as {
+    removed_nodes_count: number;
+    added_nodes_count: number;
+    split_count: number;
+    impacted_nodes: { id: string }[];
+  };
+  assert.equal(splitRes.split_count, 1);
+  assert.equal(splitRes.removed_nodes_count, 1);
+  assert.equal(splitRes.added_nodes_count, 2);
+  assert.deepEqual(splitRes.impacted_nodes.map((n) => n.id).sort(), ["ep-c", "fn-b"]);
+
+  // Merging [fnA, fnB] -> fnMerged removes both, adds fnMerged, and rewires surviving external incoming edge ep-c -> fnMerged.
+  const mergeRes = executeTool("predictGraphChangelog", {
+    change_summary: "Merge fnA and fnB",
+    removed_node_ids: [],
+    added_or_modified_nodes: [],
+    merged_nodes: [{
+      source_ids: ["fn-a", "fn-b"],
+      into: { id: "fn-ab", name: "fnMerged", type: "Function" },
+    }],
+    impacted_node_ids: [],
+  }, syntheticGraph) as {
+    merged_count: number;
+    removed_nodes_count: number;
+    added_nodes_count: number;
+    added_edges_count: number;
+    impacted_nodes: { id: string }[];
+    changelog: { edge_changes?: { source: string; target: string; action: string }[] };
+  };
+  assert.equal(mergeRes.merged_count, 1);
+  assert.equal(mergeRes.removed_nodes_count, 2);
+  assert.equal(mergeRes.added_nodes_count, 1);
+  assert.equal(mergeRes.added_edges_count, 1);
+  assert.deepEqual(mergeRes.impacted_nodes.map((n) => n.id), ["ep-c"]);
+  assert.equal(mergeRes.changelog.edge_changes?.[0]?.source, "ep-c");
+  assert.equal(mergeRes.changelog.edge_changes?.[0]?.target, "fn-ab");
+
+  // Strict schema response_format on tool_choice: 'none' & metric-mismatch schema recovery pass.
+  mockSarvam((body, turn) => {
+    if (body.tools) {
+      assert.ok(body.tools.every((tool) => (tool.function as { strict?: boolean }).strict === true), "every tool schema must set strict: true");
+    }
+    if (turn === 1) {
+      return completion({ tool_calls: [functionCall("call-blast", "analyzeBlastRadius", { id: selected.id, change_type: null, maxHops: null })] });
+    }
+    if (turn === 2) {
+      return completion({ content: "There are 999 impacted nodes." });
+    }
+    assert.equal(turn, 3);
+    assert.equal(body.tool_choice, "none");
+    assert.equal(body.response_format?.type, "json_schema");
+    assert.equal(body.response_format.json_schema.strict, true);
+    return completion({
+      content: JSON.stringify({
+        answer: `Verified blast radius: ${fullBlast.total_impacted} total impacted nodes.`,
+        highlighted_node_id: selected.id,
+        cited_node_ids: [selected.id],
+      }),
+    });
+  });
+  const recoveredSchemaAnswer = await processQuery("What is the blast radius of updatePreferences?", [], graph);
+  assert.equal(recoveredSchemaAnswer.answer, `Verified blast radius: ${fullBlast.total_impacted} total impacted nodes.`);
+  assert.equal(recoveredSchemaAnswer.highlightedNodeId, selected.id);
 
   mockSarvam((_, turn) => turn === 1
     ? completion({ tool_calls: [functionCall("call-missing", "highlightNode", { id: "missing-node" })] })

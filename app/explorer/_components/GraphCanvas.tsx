@@ -27,11 +27,11 @@ function hitNode(points: DrawnNode[], x: number, y: number) {
   return closest;
 }
 
-type Props = Pick<ExplorerModel, 'theme' | 'hideGraph' | 'selectedNodeId' | 'setSelectedNodeId' |
+type Props = Pick<ExplorerModel, 'theme' | 'hideGraph' | 'selectedNodeId' | 'setSelectedNodeId' | 'activeBlastRadius' | 'setActiveBlastRadius' |
   'zoomScale' | 'panPosition' | 'centerOnRegion' | 'panGraphBy' | 'movedNodePositions' | 'availableCanvasWidth' | 'graphVersion'>;
 
 export const GraphCanvas = memo(function GraphCanvas({
-  theme, hideGraph, selectedNodeId, setSelectedNodeId, zoomScale, panPosition, centerOnRegion, panGraphBy, movedNodePositions,
+  theme, hideGraph, selectedNodeId, setSelectedNodeId, activeBlastRadius, setActiveBlastRadius, zoomScale, panPosition, centerOnRegion, panGraphBy, movedNodePositions,
   availableCanvasWidth, graphVersion,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -46,7 +46,7 @@ export const GraphCanvas = memo(function GraphCanvas({
     return current;
   }, [graphVersion, hideGraph, movedNodePositions]);
   const regions = useMemo(() => hideGraph ? [] : activeRegions(), [graphVersion, hideGraph]);
-  const view = useRef({ scene, regions, panPosition, zoomScale, selectedNodeId, theme });
+  const view = useRef({ scene, regions, panPosition, zoomScale, selectedNodeId, theme, activeBlastRadius });
 
   useEffect(() => {
     if (view.current.scene !== scene) {
@@ -56,9 +56,9 @@ export const GraphCanvas = memo(function GraphCanvas({
       const canvas = canvasRef.current;
       if (canvas) delete canvas.dataset.nodeDragging;
     }
-    view.current = { scene, regions, panPosition, zoomScale, selectedNodeId, theme };
+    view.current = { scene, regions, panPosition, zoomScale, selectedNodeId, theme, activeBlastRadius };
     redraw.current?.();
-  }, [scene, regions, panPosition, zoomScale, selectedNodeId, theme]);
+  }, [scene, regions, panPosition, zoomScale, selectedNodeId, theme, activeBlastRadius]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -92,6 +92,7 @@ export const GraphCanvas = memo(function GraphCanvas({
         points.current = drawGraph(context, current.scene, current.regions, {
           width, height, zoom: current.zoomScale, pan: current.panPosition,
           selectedId: current.selectedNodeId, activeId: activeMotion?.held ? activeMotion.nodeId : null, dark: current.theme === 'dark',
+          blastRadius: current.activeBlastRadius,
         });
       });
     };
@@ -165,7 +166,10 @@ export const GraphCanvas = memo(function GraphCanvas({
       motion.current.lastFrame = null;
       redraw.current?.();
     }
-    if (!cancelled && !drag.moved) setSelectedNodeId(drag.node?.node.id ?? null);
+    if (!cancelled && !drag.moved) {
+      setSelectedNodeId(drag.node?.node.id ?? null);
+      if (!drag.node) setActiveBlastRadius(null);
+    }
   };
 
   return (

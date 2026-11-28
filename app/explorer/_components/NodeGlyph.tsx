@@ -5,7 +5,7 @@ import { FileCode, Server, Code2, Globe, Database, Box, Package, Type as TypeIco
 // ─── Module-scope render helpers (pure, so memoized children can use them) ───
 
 // Render 100% Solid Opaque Backdrop Mask (Never Transparent — Blocks Lines Underneath)
-export function renderNodeBackdropMask(node: GraphNode, theme: string) {
+export function renderNodeBackdropMask(node: Pick<GraphNode, 'id' | 'name' | 'type'>, theme: string) {
   const bgMaskColor = theme === 'dark' ? '#2E3440' : '#ECEFF4';
   const { shape } = getTypeStyle(node.type);
 
@@ -63,7 +63,7 @@ export function renderNodeBackdropMask(node: GraphNode, theme: string) {
 }
 
 // Render Professional SVG Node Shapes (Derived from node.type via getTypeStyle)
-export function renderNodeShape(node: GraphNode, isSelected: boolean) {
+export function renderNodeShape(node: Pick<GraphNode, 'id' | 'name' | 'type'>, isSelected: boolean) {
   const strokeColor = '#000000';
   const strokeWidth = isSelected ? '3.5' : '2.5';
   const strokeDash = ('visibility' in node && node.visibility === 'private') ? '3 3' : 'none';
