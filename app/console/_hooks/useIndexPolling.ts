@@ -15,16 +15,14 @@ export function useIndexPolling(setRepos: React.Dispatch<React.SetStateAction<Re
     pending.current.delete(repoId);
   }, []);
 
-  useEffect(() => {
-    const active = watchers.current;
-    const starts = pending.current;
-    return () => {
-      for (const watcher of active.values()) watcher.close();
-      active.clear();
-      for (const controller of starts.values()) controller.abort();
-      starts.clear();
-    };
+  const stopAllWatching = useCallback(() => {
+    for (const watcher of watchers.current.values()) watcher.close();
+    watchers.current.clear();
+    for (const controller of pending.current.values()) controller.abort();
+    pending.current.clear();
   }, []);
+
+  useEffect(() => stopAllWatching, [stopAllWatching]);
 
   const watchIndexingJob = useCallback((repoId: string, jobId: string) => {
     const prior = watchers.current.get(repoId);
@@ -57,6 +55,8 @@ export function useIndexPolling(setRepos: React.Dispatch<React.SetStateAction<Re
         if (!Array.isArray(rows) || !isCurrent()) return;
         const row = rows.filter(isRepoItem).find(item => item.id === repoId);
         if (row?.jobId === jobId) return;
+        // Another tab may still be awaiting POST /api/analyze (analysisJobId is null while Queued).
+        if (row && row.status === 'Queued' && !row.jobId) return;
         stop();
         if (!row) return;
         setRepos(prev => prev.map(repo => repo.id === row.id && repo.jobId === jobId ? row : repo));
@@ -105,7 +105,31 @@ export function useIndexPolling(setRepos: React.Dispatch<React.SetStateAction<Re
         applyJob(job);
       } catch { streaming = false; }
     });
-    stream.addEventListener('superseded', () => { void restoreSupersedingJob(); });
+    stream.addEventListener('superseded', () => {
+      streaming = false;
+      stream.close();
+      void restoreSupersedingJob();
+    });
+    stream.addEventListener('stream_error', event => {
+      if (!isCurrent()) return;
+      let status = 500;
+      let message = 'Indexing did not finish.';
+      try {
+        const parsed = JSON.parse((event as MessageEvent<string>).data) as { status?: unknown; error?: unknown };
+        if (typeof parsed.status === 'number') status = parsed.status;
+        if (typeof parsed.error === 'string' && parsed.error) message = parsed.error;
+      } catch { /* keep defaults */ }
+      if (status === 401 || status === 403 || status === 404 || status === 502) {
+        stop();
+        if (status === 404 || status === 502) {
+          setRepos(prev => prev.map(repo => repo.id === repoId && repo.jobId === jobId ? {
+            ...repo, status: 'Failed', stageLabel: 'Failed', progress: 0, jobId: undefined, errorMessage: message,
+          } : repo));
+        }
+      } else {
+        streaming = false;
+      }
+    });
     const poll = setInterval(async () => {
       if (streaming || inFlight) return;
       inFlight = true;
@@ -116,6 +140,17 @@ export function useIndexPolling(setRepos: React.Dispatch<React.SetStateAction<Re
         if (!isCurrent() || streaming) return;
         if (response.status === 409) {
           await restoreSupersedingJob();
+          return;
+        }
+        if (response.status === 401 || response.status === 403 || response.status === 404 || response.status === 502) {
+          const payload: unknown = await response.json().catch(() => null);
+          const message = errorText(payload, `Analysis status returned HTTP ${response.status}.`);
+          stop();
+          if (response.status === 404 || response.status === 502) {
+            setRepos(prev => prev.map(repo => repo.id === repoId && repo.jobId === jobId ? {
+              ...repo, status: 'Failed', stageLabel: 'Failed', progress: 0, jobId: undefined, errorMessage: message,
+            } : repo));
+          }
           return;
         }
         if (!response.ok) throw new Error('Polling unavailable');
@@ -163,5 +198,5 @@ export function useIndexPolling(setRepos: React.Dispatch<React.SetStateAction<Re
       if (pending.current.get(repoId) === controller) pending.current.delete(repoId);
     }
   }
-  return { startIndexingPipeline, watchIndexingJob, stopWatching };
+  return { startIndexingPipeline, watchIndexingJob, stopWatching, stopAllWatching };
 }

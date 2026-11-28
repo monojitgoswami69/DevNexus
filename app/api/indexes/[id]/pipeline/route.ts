@@ -34,6 +34,7 @@ export async function POST(
 ) {
   if (!internalSecretMatches(request)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
+  let runId: string | null = null;
   try {
     const { id } = await params;
     const body = await readJsonObject(request);
@@ -48,7 +49,7 @@ export async function POST(
     if (body.run_id !== undefined && typeof body.run_id !== "string") {
       return NextResponse.json({ error: "Invalid analysis run." }, { status: 400 });
     }
-    const runId = body.run_id ?? null;
+    runId = body.run_id ?? null;
     const existing = await repo.getIndexSummary(id);
     if (!existing) return NextResponse.json({ error: 'Index not found' }, { status: 404 });
     if (existing.repoName === DEMO_REPO_NAME) return NextResponse.json({ error: 'Demo index is read-only' }, { status: 409 });
@@ -81,7 +82,9 @@ export async function POST(
     if (await repo.updateIndexForRun(id, runId, revision, updateData)) notifyIndexUpdate(id);
     return NextResponse.json({ ok: true });
   } catch (error) {
-    if (error instanceof GraphValidationError) return NextResponse.json({ error: 'Invalid graph payload' }, { status: 400 });
+    if (error instanceof GraphValidationError) {
+      return NextResponse.json({ error: 'Invalid graph payload' }, { status: 400 });
+    }
     console.error('Pipeline callback error:', error instanceof Error ? error.message : 'unknown error');
     return NextResponse.json({ error: 'Failed to persist pipeline result' }, { status: 500 });
   }

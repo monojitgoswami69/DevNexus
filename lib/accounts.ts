@@ -100,20 +100,17 @@ export async function ensureAccount(
   // wipe a previously stored token.
   const tokenUpdate = options?.accessToken ? { githubToken: options.accessToken } : {};
 
-  let account = await repo.upsertUserByGithubId({ ...base, ...tokenUpdate });
-  if (!account) throw new Error('Account provisioning failed');
-
-  if (!options?.accessToken) return account;
-
   // A stale row from the pre-githubId era can hold the same username. Rather
   // than failing the whole sign-in, deterministically disambiguate once.
+  let account: Awaited<ReturnType<typeof repo.upsertUserByGithubId>>;
   try {
-    return await withDemoIndex(account);
+    account = await repo.upsertUserByGithubId({ ...base, ...tokenUpdate });
   } catch (error) {
     if (!isUniqueViolation(error)) throw error;
     const suffixed = `${user.username}-${user.githubId}`.slice(0, 100);
     account = await repo.upsertUserByGithubId({ ...base, ...tokenUpdate, username: suffixed });
-    if (!account) throw new Error('Account provisioning failed');
-    return await withDemoIndex(account);
   }
+  if (!account) throw new Error('Account provisioning failed');
+  if (!options?.accessToken) return account;
+  return await withDemoIndex(account);
 }

@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
   if (!body) {
     return NextResponse.json({ error: 'Request body must be valid JSON.' }, { status: 400 });
   }
-  if (typeof body.job_id !== 'string' || !body.job_id || typeof body.index_id !== 'string' || !body.index_id) {
+  if (typeof body.job_id !== 'string' || !body.job_id || body.job_id.length > 200 || body.job_id === '.' || body.job_id === '..' || typeof body.index_id !== 'string' || !body.index_id) {
     return NextResponse.json({ error: 'job_id and index_id are required.' }, { status: 400 });
   }
 
@@ -32,6 +32,7 @@ export async function POST(request: NextRequest) {
       method: "POST",
       headers,
       body: JSON.stringify({ index_id: body.index_id, run_id: owned.analysisRunId ?? undefined }),
+      redirect: "error",
       signal: AbortSignal.timeout(15_000),
     });
     const payload: unknown = await response.json().catch(() => null);

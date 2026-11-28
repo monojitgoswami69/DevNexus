@@ -63,11 +63,13 @@ export function useConsoleModel() {
     signOut();
   };
 
-  const { startIndexingPipeline, watchIndexingJob, stopWatching } = useIndexPolling(setRepos, triggerToast);
+  const { startIndexingPipeline, watchIndexingJob, stopWatching, stopAllWatching } = useIndexPolling(setRepos, triggerToast);
+  const fetchGeneration = useRef(0);
 
   // Fetch indexes from DB when logged in
   const fetchIndexes = useCallback(async (signal?: AbortSignal) => {
     if (!isLoggedIn) return;
+    const generation = ++fetchGeneration.current;
     setIsLoadingRepos(true);
     setIndexesError('');
     try {
@@ -75,7 +77,7 @@ export function useConsoleModel() {
       if (res.ok) {
         const data: unknown = await res.json();
         if (!Array.isArray(data) || !data.every(isRepoItem)) throw new Error('Invalid index listing');
-        if (signal?.aborted) return;
+        if (signal?.aborted || fetchGeneration.current !== generation) return;
         const dbRepos = data.filter(r => r.id !== 'permanent-demo-repo');
         for (const index of dbRepos) {
           if (index.jobId) watchIndexingJob(index.id, index.jobId);
@@ -85,11 +87,11 @@ export function useConsoleModel() {
         throw new Error(`Index listing returned HTTP ${res.status}`);
       }
     } catch (error) {
-      if (signal?.aborted) return;
+      if (signal?.aborted || fetchGeneration.current !== generation) return;
       console.error('Failed to fetch indexes:', error);
       setIndexesError('Unable to load your indexes.');
     } finally {
-      if (!signal?.aborted) setIsLoadingRepos(false);
+      if (!signal?.aborted && fetchGeneration.current === generation) setIsLoadingRepos(false);
     }
   }, [isLoggedIn, watchIndexingJob]);
 
@@ -98,11 +100,13 @@ export function useConsoleModel() {
     if (isLoggedIn) {
       void fetchIndexes(controller.signal);
     } else {
+      fetchGeneration.current++;
+      stopAllWatching();
       setIndexesError('');
       setRepos([demoRepo]);
     }
     return () => controller.abort();
-  }, [isLoggedIn, session?.user?.id, fetchIndexes]);
+  }, [isLoggedIn, session?.user?.id, fetchIndexes, stopAllWatching]);
 
   // Fetch GitHub repos from API when modal opens
   const fetchGithubRepos = useCallback(async () => {
@@ -172,6 +176,7 @@ export function useConsoleModel() {
       if (res.ok) {
         const newRepo: unknown = await res.json();
         if (!isRepoItem(newRepo)) throw new Error('Invalid index creation response');
+        fetchGeneration.current++;
         setRepos(prev => [newRepo, ...prev]);
         setNewRepoUrl('');
         setShowCreateModal(false);
@@ -215,7 +220,11 @@ export function useConsoleModel() {
   const handleStopIndexing = async (id: string, name: string) => {
     const repo = repos.find((item) => item.id === id);
     if (!repo?.jobId) {
-      triggerToast(`Unable to cancel ${name}: no active backend job was recorded.`);
+      stopWatching(id);
+      setRepos(prev => prev.map(item => item.id === id ? {
+        ...item, status: 'Failed', stageLabel: 'Failed', progress: 0, jobId: undefined, errorMessage: 'Indexing cancelled by user.',
+      } : item));
+      triggerToast(`Cancelled indexing dispatch for ${name}.`);
       return;
     }
 
@@ -240,11 +249,13 @@ export function useConsoleModel() {
       triggerToast('The synthetic demo graph is read-only and is always available.');
       return;
     }
+    fetchGeneration.current++;
     setRepos(prev => prev.map(r => r.id === repo.id ? {
       ...r,
       status: 'Queued',
       stageLabel: 'Queued',
       progress: 10,
+      jobId: undefined,
       nodesCount: 'Queued...',
       errorMessage: undefined
     } : r));
@@ -264,6 +275,7 @@ export function useConsoleModel() {
       const response = await fetch(`/api/indexes/${id}`, { method: 'DELETE' });
       if (!response.ok) throw new Error('Delete request failed');
       stopWatching(id);
+      fetchGeneration.current += 1;
       setRepos(prev => prev.filter(r => r.id !== id));
       triggerToast(`Deleted ${name} from your repository list.`);
     } catch (error) {

@@ -49,7 +49,7 @@ export async function GET() {
       progress: idx.progress || 0,
       errorMessage: idx.errorMessage || undefined,
       isDemoRepo: idx.repoName === DEMO_REPO_NAME,
-      shareCode: idx.shareCode,
+      shareCode: idx.userId === dbUser.id ? idx.shareCode : '',
       isOwner: idx.userId === dbUser.id,
       ...(idx.userId === dbUser.id && idx.analysisJobId && ['Queued', 'Parsing', 'Analyzing'].includes(idx.status)
         ? { jobId: idx.analysisJobId } : {}),
@@ -86,7 +86,7 @@ export async function POST(request: Request) {
     if (!repoName || !repoUrl) {
       return NextResponse.json({ error: 'repoName and repoUrl are required' }, { status: 400 });
     }
-    if (typeof repoName !== 'string' || repoName.length > 200 || typeof repoUrl !== 'string' || repoUrl.length > 300) {
+    if (typeof repoName !== 'string' || repoName.length > 200 || typeof repoUrl !== 'string' || repoUrl.length > 1024) {
       return NextResponse.json({ error: 'repoName and repoUrl length limits exceeded' }, { status: 400 });
     }
     // Validate at creation time — previously any string was accepted and the

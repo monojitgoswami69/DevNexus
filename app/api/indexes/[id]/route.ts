@@ -38,6 +38,7 @@ export async function GET(
       return NextResponse.json({ error: 'Index not found' }, { status: 404 });
     }
 
+    const isOwner = index.userId === dbUser.id;
     return NextResponse.json({
       id: index.id,
       name: index.repoName,
@@ -47,9 +48,9 @@ export async function GET(
       progress: index.progress ?? 0,
       nodesCount: index.nodesCount || 'Calculating...',
       errorMessage: index.errorMessage || undefined,
-      shareCode: index.shareCode,
+      shareCode: isOwner ? index.shareCode : '',
       isDemoRepo: index.repoName === DEMO_REPO_NAME,
-      isOwner: index.userId === dbUser.id,
+      isOwner,
     });
   } catch (error) {
     console.error('Index fetch error:', error instanceof Error ? error.message : 'unknown error');
@@ -154,6 +155,19 @@ export async function DELETE(
     }
     if (existing.repoName === DEMO_REPO_NAME) {
       return NextResponse.json({ error: 'The synthetic demo graph is read-only.' }, { status: 409 });
+    }
+
+    if (existing.analysisJobId && ['Queued', 'Parsing', 'Analyzing'].includes(existing.status)) {
+      const backendUrl = process.env.BACKEND_API_URL || 'http://localhost:3001';
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (process.env.BACKEND_API_TOKEN) headers.Authorization = `Bearer ${process.env.BACKEND_API_TOKEN}`;
+      await fetch(`${backendUrl}/api/analyze/${encodeURIComponent(existing.analysisJobId)}/cancel`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ index_id: id, run_id: existing.analysisRunId ?? undefined }),
+        redirect: 'error',
+        signal: AbortSignal.timeout(3_000),
+      }).catch(() => {});
     }
 
     await repo.deleteIndexById(id);

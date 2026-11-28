@@ -175,15 +175,24 @@ export function Dashboard({ user, repos, isLoadingRepos, indexesError, fetchInde
                               {highlightMatchText(repo.name, searchQuery)}
                             </span>
                           </div>
-                          <a
-                            href={repo.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-[10px] text-[#7C3AED] dark:text-[#00E5FF] hover:underline flex items-center gap-1 mt-0.5"
-                          >
-                            <span>{repo.url}</span>
-                            <ExternalLink className="w-2.5 h-2.5" />
-                          </a>
+                          {repo.url.startsWith('http://') || repo.url.startsWith('https://') ? (
+                            <a
+                              href={repo.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-[10px] text-[#7C3AED] dark:text-[#00E5FF] hover:underline flex items-center gap-1 mt-0.5"
+                            >
+                              <span>{repo.url}</span>
+                              <ExternalLink className="w-2.5 h-2.5" />
+                            </a>
+                          ) : (
+                            <span
+                              title={repo.url}
+                              className="text-[10px] text-[#4C566A] dark:text-[#D8DEE9] mt-0.5 block truncate max-w-[260px]"
+                            >
+                              {repo.url}
+                            </span>
+                          )}
                         </td>
 
                         {/* Status (2nd Column - Google Cloud Console Circular Indicator) */}
@@ -195,9 +204,14 @@ export function Dashboard({ user, repos, isLoadingRepos, indexesError, fetchInde
                             </div>
                           )}
                           {repo.status === 'Failed' && (
-                            <div title={`Failed: ${repo.errorMessage || 'Index build error'}`} className="flex items-center gap-1.5 cursor-help">
-                              <XCircle className="w-5 h-5 text-[#BF616A]" />
-                              <span>{repo.stageLabel ?? 'Failed'}</span>
+                            <div title={`Failed: ${repo.errorMessage || 'Index build error'}`} className="flex items-start gap-1.5">
+                              <XCircle className="w-5 h-5 shrink-0 text-[#BF616A]" />
+                              <div>
+                                <span>{repo.stageLabel ?? 'Failed'}</span>
+                                {repo.errorMessage && (
+                                  <p className="mt-0.5 max-w-[260px] whitespace-normal text-[10px] text-[#BF616A]">{repo.errorMessage}</p>
+                                )}
+                              </div>
                             </div>
                           )}
                           {(repo.status === 'Queued' || repo.status === 'Parsing' || repo.status === 'Analyzing') && (
@@ -283,8 +297,8 @@ export function Dashboard({ user, repos, isLoadingRepos, indexesError, fetchInde
                               </button>
                             )}
 
-                            {/* Sharing Button (Only for Ready repositories) */}
-                            {repo.status === 'Ready' && (
+                            {/* Sharing Button (Only for Ready repositories owned by user) */}
+                            {repo.status === 'Ready' && repo.isOwner !== false && (
                               <button
                                 onClick={() => handleOpenShareModal(repo)}
                                 title="Manage Sharing Permissions"

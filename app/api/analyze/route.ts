@@ -117,7 +117,16 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: message }, { status: 502 });
       }
       const accepted = await repo.updateIndexForRun(indexId, runId, null, { analysisJobId: data.job_id });
-      if (!accepted) return NextResponse.json({ error: "This analysis run has been superseded." }, { status: 409 });
+      if (!accepted) {
+        void fetch(`${BACKEND_URL}/api/analyze/${encodeURIComponent(data.job_id)}/cancel`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ index_id: indexId, run_id: runId }),
+          redirect: 'error',
+          signal: AbortSignal.timeout(3_000),
+        }).catch(() => {});
+        return NextResponse.json({ error: "This analysis run has been superseded." }, { status: 409 });
+      }
       return await respondToJob(indexId, data, res.status, owner.id);
     }
 

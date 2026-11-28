@@ -17,7 +17,7 @@ export function subscribeToIndexUpdates(indexId: string, listener: Listener): Li
   subscribed.add(listener);
   return () => {
     subscribed.delete(listener);
-    if (subscribed.size === 0) listenersByIndex.delete(indexId);
+    if (subscribed.size === 0 && listenersByIndex.get(indexId) === subscribed) listenersByIndex.delete(indexId);
   };
 }
 

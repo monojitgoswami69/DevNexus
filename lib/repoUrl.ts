@@ -22,7 +22,7 @@ export function parseGithubRepoUrl(url: string): RepoRef | null {
     .replace(/^git@github\.com:/i, '')
     .replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, '');
   if (path === cleaned && !/^github\.com\//i.test(cleaned) && !/^www\.github\.com\//i.test(cleaned)) return null;
-  const match = path.match(/^([A-Za-z0-9][A-Za-z0-9_.-]*)\/([A-Za-z0-9][A-Za-z0-9_.-]*)$/);
+  const match = path.match(/^([A-Za-z0-9][A-Za-z0-9-]{0,38})\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,199})$/);
   if (!match?.[1] || !match[2]) return null;
   return { owner: match[1], repo: match[2] };
 }

@@ -259,15 +259,10 @@ export default function ChatBotPanel({ indexId, isOpen, onToggle, width, onWidth
 
                 {/* Bot Loading State */}
                 {msg.sender === 'bot' && msg.isLoading && (
-                  <div className="w-full pt-2 pb-1 px-1 space-y-1.5">
+                  <div className="w-full pt-2 pb-1 px-1">
                     <div className="flex items-center gap-2 text-xs text-[#7C3AED] dark:text-[#B48EAD] font-extrabold">
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       <span className="uppercase tracking-wider text-[10px]">{msg.loadingStage}</span>
-                    </div>
-                    <div className="flex gap-1 pl-0.5">
-                      <div className="w-1.5 h-1.5 bg-[#88C0D0] rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                      <div className="w-1.5 h-1.5 bg-[#88C0D0] rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                      <div className="w-1.5 h-1.5 bg-[#88C0D0] rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                     </div>
                   </div>
                 )}

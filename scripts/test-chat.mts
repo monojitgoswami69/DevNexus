@@ -97,6 +97,7 @@ assert.equal(readWorkspaceParams(new URLSearchParams("demo=1")).demoRequested, t
 
 const originalFetch = globalThis.fetch;
 const originalApiKey = process.env.SARVAM_API_KEY;
+const originalSarvamModel = process.env.SARVAM_MODEL;
 
 function completion(message: Record<string, unknown>) {
   return Response.json({
@@ -203,6 +204,37 @@ try {
   assert.equal(invalidHighlightAnswer.highlightedNodeId, null, "do not replace an explicit invalid highlight with a guessed node");
 
   mockSarvam((body, turn) => {
+    if (turn === 1) {
+      return completion({
+        tool_calls: [
+          functionCall("call-proto-toString", "getCallers", { id: "toString" }),
+          functionCall("call-proto-ctor", "getCallers", { id: "constructor" }),
+        ],
+      });
+    }
+    const replies = body.messages.slice(-2);
+    for (const reply of replies) {
+      assert.ok("tool_call_id" in reply);
+      assert.match(JSON.parse(reply.content).result.error, /not found/i);
+    }
+    return completion({ content: "Handled unknown prototype node IDs safely." });
+  });
+  const protoKeyAnswer = await processQuery("updatePreferences", [], graph);
+  assert.equal(protoKeyAnswer.answer, "Handled unknown prototype node IDs safely.");
+
+  process.env.SARVAM_MODEL = "kimi-k3.1-pro";
+  globalThis.fetch = async (input, init) => {
+    const request = new Request(input, init);
+    const body = await request.json() as SarvamAI.CreateChatCompletionV2Request;
+    assert.equal(body.model, "kimi-k3.1-pro");
+    assert.equal(body.reasoning_effort, "low");
+    return completion({ content: "Configured model override used." });
+  };
+  const customModelAnswer = await processQuery("updatePreferences", [], graph);
+  assert.equal(customModelAnswer.answer, "Configured model override used.");
+  delete process.env.SARVAM_MODEL;
+
+  mockSarvam((body, turn) => {
     assert.ok(turn <= 4);
     assert.equal(body.tool_choice, turn < 4 ? "auto" : "none");
     return turn < 4 ? completion({ tool_calls: [functionCall(`call-${turn}`, "getNode", { id: selected.id })] })
@@ -238,6 +270,8 @@ try {
   globalThis.fetch = originalFetch;
   if (originalApiKey === undefined) delete process.env.SARVAM_API_KEY;
   else process.env.SARVAM_API_KEY = originalApiKey;
+  if (originalSarvamModel === undefined) delete process.env.SARVAM_MODEL;
+  else process.env.SARVAM_MODEL = originalSarvamModel;
 }
 
 console.log("Chat checks passed: graph direction, node resolution, Sarvam tool calls, source privacy, and local fallback.");

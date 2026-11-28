@@ -70,7 +70,19 @@ export async function GET(req: NextRequest) {
           while (!signal.aborted) {
             notified = false;
             const response = await getJobStatus({ jobId, indexId, userId, statusOnly: true, signal });
-            if (signal.aborted || (!response.ok && response.status !== 409)) break;
+            if (signal.aborted) break;
+            if (!response.ok && response.status !== 409) {
+              const errorPayload = await response.text().catch(() => '');
+              if (!signal.aborted) {
+                let message = `Analysis status returned HTTP ${response.status}.`;
+                try {
+                  const parsed = JSON.parse(errorPayload) as { error?: unknown };
+                  if (typeof parsed.error === 'string') message = parsed.error;
+                } catch { /* keep fallback message */ }
+                controller.enqueue(encoder.encode(`event: stream_error\ndata: ${JSON.stringify({ status: response.status, error: message })}\n\n`));
+              }
+              break;
+            }
 
             const payload = await response.text();
             if (signal.aborted) break;

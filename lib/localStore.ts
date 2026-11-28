@@ -140,6 +140,7 @@ function persist(): void {
       state.timer = undefined;
       try { commit(); }
       catch (error) {
+        state.data = null;
         console.error("Local store write failed:", error instanceof Error ? error.message : error);
       }
     }, 120);

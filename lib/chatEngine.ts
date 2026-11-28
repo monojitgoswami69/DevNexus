@@ -6,7 +6,7 @@ import {
   GraphEdge,
 } from './graphStore';
 import { isChangelog, type ChangelogDiffData } from './chatContract';
-import { getSarvamKey, SARVAM_MODEL, sarvamCompletion } from './sarvam';
+import { getSarvamKey, getSarvamModel, getSarvamReasoningEffort, sarvamCompletion } from './sarvam';
 import { isRecord } from './wire';
 
 // ─── Types ───
@@ -372,7 +372,8 @@ function executeGetCommitHistory(id: string, context?: ChatGraphContext): unknow
 
 function executeGetEdges(id: string, context?: ChatGraphContext): unknown {
   const graph = resolveGraphContext(context);
-  const store = Object.fromEntries(graph.nodes.map((node) => [node.id, node]));
+  const store = Object.create(null) as Record<string, GraphNode>;
+  for (const node of graph.nodes) store[node.id] = node;
   const edges = graph.edges.filter(
     (e: GraphEdge) => e.source === id || e.target === id
   );
@@ -388,7 +389,9 @@ function executeGetEdges(id: string, context?: ChatGraphContext): unknown {
 }
 
 function activeNodeStoreFor(context?: ChatGraphContext): Record<string, GraphNode> {
-  return Object.fromEntries(resolveGraphContext(context).nodes.map((node) => [node.id, node]));
+  const store = Object.create(null) as Record<string, GraphNode>;
+  for (const node of resolveGraphContext(context).nodes) store[node.id] = node;
+  return store;
 }
 
 export function executeTool(name: string, args: Record<string, unknown>, context?: ChatGraphContext): unknown {
@@ -629,12 +632,14 @@ export async function processQuery(
   const signal = options.signal ? AbortSignal.any([options.signal, deadline]) : deadline;
 
   try {
+    const model = getSarvamModel();
+    const reasoningEffort = getSarvamReasoningEffort(model);
     for (let step = 0; step < maxCompletions; step++) {
       const canCallTools = !conversational && step < maxCompletions - 1;
       const response = await sarvamCompletion(apiKey, {
-        model: SARVAM_MODEL,
+        model,
         messages,
-        reasoning_effort: 'none',
+        ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
         max_tokens: 1_200,
         ...(canCallTools ? { tools: CHAT_TOOLS, tool_choice: 'auto' } : { tool_choice: 'none' }),
       }, signal);
