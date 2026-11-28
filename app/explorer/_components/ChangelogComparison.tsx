@@ -15,8 +15,8 @@ const STRUCTURAL_LABELS = new Set(['CONTAINS', 'PART_OF', 'AUTHORED', 'DOCUMENTS
 
 type RenderableDiffNode = Pick<GraphNode, 'id' | 'name' | 'type'>;
 
-function toRenderNode(id: string, name: string, type: string): RenderableDiffNode {
-  const validType: NodeType = GRAPH_NODE_TYPES.includes(type as NodeType) ? (type as NodeType) : 'Function';
+function toRenderNode(id: string, name: string, type: string, fallbackType: NodeType = 'Function'): RenderableDiffNode {
+  const validType = GRAPH_NODE_TYPES.includes(type as NodeType) ? (type as NodeType) : fallbackType;
   return { id, name, type: validType };
 }
 
@@ -82,12 +82,19 @@ function createComparisonPreview(
   const impacted = new Set(diff.impacted_node_ids);
   const addedNodesList = diff.added_or_modified_nodes.filter(n => n.action === 'added' && !store[n.id]);
   const addedIds = new Set(addedNodesList.map(n => n.id));
-  const modifiedIds = new Set(diff.added_or_modified_nodes.filter(n => n.action === 'modified').map(n => n.id));
+  const modifiedNodes = new Map<string, RenderableDiffNode>();
+  for (const node of diff.added_or_modified_nodes) {
+    const existing = store[node.id];
+    if (node.action === 'modified' && existing) {
+      const modification = toRenderNode(node.id, node.name || existing.name, node.type, existing.type);
+      modifiedNodes.set(node.id, { ...existing, ...modification });
+    }
+  }
   const splitChildIds = new Set(diff.split_nodes?.flatMap(s => s.into.map(c => c.id)) ?? []);
   const mergeTargetIds = new Set(diff.merged_nodes?.map(m => m.into.id) ?? []);
   const mergedSourceIds = new Set(diff.merged_nodes?.flatMap(m => m.source_ids) ?? []);
   const edgeChanges = diff.edge_changes ?? [];
-  const removedEdgeKeys = new Set(edgeChanges.filter(e => e.action === 'removed').map(e => `${e.source}->${e.target}:${e.label}`));
+  const removedEdgeKeys = new Set(edgeChanges.filter(e => e.action === 'removed').map(e => JSON.stringify([e.source, e.target, e.label])));
   const addedEdges = edgeChanges.filter(e => e.action === 'added');
 
   // Synthesize positions for added/split/merged nodes so they render clearly in the After topology.
@@ -131,14 +138,13 @@ function createComparisonPreview(
       syntheticPositions.set(node.id, { x: anchor.x + 110, y: anchor.y + (idx % 3) * 62 - 31 });
       return;
     }
-    const existingRefs = [...removed, ...modifiedIds, ...impacted].map(id => basePosOf(id)).filter((p): p is { x: number; y: number } => Boolean(p));
+    const existingRefs = [...removed, ...modifiedNodes.keys(), ...impacted].map(id => basePosOf(id)).filter((p): p is { x: number; y: number } => Boolean(p));
     const cx = existingRefs.length ? Math.round(existingRefs.reduce((s, p) => s + p.x, 0) / existingRefs.length) : 420;
     const cy = existingRefs.length ? Math.round(existingRefs.reduce((s, p) => s + p.y, 0) / existingRefs.length) : 280;
     syntheticPositions.set(node.id, { x: cx + 115 + (idx % 3) * 75, y: cy - 45 + Math.floor(idx / 3) * 70 });
   });
 
   const posOf = (id: string) => basePosOf(id) ?? syntheticPositions.get(id);
-  const isModified = (node: RenderableDiffNode) => modifiedIds.has(node.id);
   let nodes = Object.values(store);
   let edges = graphEdges;
   const isScoped = nodes.length > MAX_PREVIEW_NODES || edges.length > MAX_PREVIEW_EDGES;
@@ -150,7 +156,7 @@ function createComparisonPreview(
     const edgeEndpoints = new Set(edgeChanges.flatMap(e => [e.source, e.target]));
     for (const node of nodes) {
       if (!posOf(node.id)) continue;
-      if (removed.has(node.id) || isModified(node) || edgeEndpoints.has(node.id)) {
+      if (removed.has(node.id) || modifiedNodes.has(node.id) || edgeEndpoints.has(node.id)) {
         if (changed.length < MAX_PREVIEW_NODES) changed.push(node.id);
       } else if (impacted.has(node.id) && impactedNodes.length < MAX_PREVIEW_NODES) {
         impactedNodes.push(node.id);
@@ -160,7 +166,7 @@ function createComparisonPreview(
     if (!affected.size && !syntheticNodes.size) {
       return {
         nodes: [], addedNodes: [] as RenderableDiffNode[], edges: [], removed, impacted, addedIds, splitChildIds, mergeTargetIds,
-        removedEdgeKeys, addedEdges: [] as typeof addedEdges, isModified, isScoped, posOf, bypassEdges: [], bypassLimited: false,
+        removedEdgeKeys, addedEdges: [] as typeof addedEdges, modifiedNodes, isScoped, posOf, bypassEdges: [], bypassLimited: false,
       };
     }
 
@@ -202,7 +208,7 @@ function createComparisonPreview(
     mergeTargetIds,
     removedEdgeKeys,
     addedEdges: addedEdges.filter(e => visibleSet?.has(e.source) && visibleSet?.has(e.target) && posOf(e.source) && posOf(e.target)),
-    isModified,
+    modifiedNodes,
     isScoped,
     posOf,
     ...collectBypassEdges(graphEdges, removed, mergedSourceIds, visibleSet),
@@ -403,7 +409,7 @@ export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChang
                         {preview.edges.map(edge => {
                           const isRemoved = preview.removed.has(edge.source)
                             || preview.removed.has(edge.target)
-                            || preview.removedEdgeKeys.has(`${edge.source}->${edge.target}:${edge.label}`);
+                            || preview.removedEdgeKeys.has(JSON.stringify([edge.source, edge.target, edge.label]));
                           const isImpacted = preview.impacted.has(edge.source) || preview.impacted.has(edge.target);
                           const s = posOf(edge.source);
                           const t = posOf(edge.target);
@@ -467,12 +473,14 @@ export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChang
                         })}
 
                         {/* 3. Baseline Nodes + Synthetic Newly Added/Split/Merged Nodes */}
-                        {[...preview.nodes, ...preview.addedNodes].map(node => {
+                        {[...preview.nodes, ...preview.addedNodes].map(originalNode => {
+                          const modifiedNode = preview.modifiedNodes.get(originalNode.id);
+                          const node = modifiedNode ?? originalNode;
                           const isRemoved = preview.removed.has(node.id);
                           const isAdded = preview.addedIds.has(node.id);
                           const isSplitChild = preview.splitChildIds.has(node.id);
                           const isMergeTarget = preview.mergeTargetIds.has(node.id);
-                          const isModified = preview.isModified(node);
+                          const isModified = Boolean(modifiedNode);
                           const isImpacted = preview.impacted.has(node.id);
                           const tag = isRemoved
                             ? ' (REMOVED)'

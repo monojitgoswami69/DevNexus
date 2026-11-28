@@ -45,6 +45,32 @@ export function activateValidatedGraph(graph: GraphData): void {
   _graphVersion++;
 }
 
+/** Refresh analysis metadata while keeping established coordinates for the same topology. */
+export function refreshValidatedGraph(graph: GraphData, previous: GraphData): boolean {
+  const keepsLayout = _loaded && graph.nodes.length === previous.nodes.length &&
+    graph.edges.length === previous.edges.length &&
+    graph.nodes.every((node, i) => {
+      const old = previous.nodes[i];
+      return old?.id === node.id && old.type === node.type && old.name === node.name &&
+        old.file_path === node.file_path && old.line_range?.start === node.line_range?.start;
+    }) &&
+    graph.edges.every((edge, i) => {
+      const old = previous.edges[i];
+      return old?.id === edge.id && old.source === edge.source && old.target === edge.target &&
+        old.label === edge.label;
+    });
+  if (!keepsLayout) {
+    activateValidatedGraph(graph);
+    return false;
+  }
+  const store: NodeStore = Object.create(null);
+  for (const node of graph.nodes) store[node.id] = node;
+  _nodeStore = store;
+  _edges = graph.edges;
+  _graphVersion++;
+  return true;
+}
+
 export function resetGraphData(): void {
   _loaded = false;
   _nodeStore = {};

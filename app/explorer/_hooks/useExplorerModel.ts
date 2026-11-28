@@ -40,7 +40,7 @@ export function useExplorerModel() {
   const selectedNode = useMemo(() => {
     if (!selectedNodeId) return null;
     return nodeStore[selectedNodeId] || null;
-  }, [selectedNodeId, graphVersion]);
+  }, [selectedNodeId, graphVersion, snapshot]);
 
   // Direct Dependents (Upstream Callers / Routing API Endpoints)
   const directDependents = useMemo(() => {

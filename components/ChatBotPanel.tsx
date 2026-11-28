@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { getActiveGraphPayloadJson, isDemoGraphActive } from '@/lib/graphStore';
+import { getActiveGraphPayloadJson, isDemoGraphActive, nodeStore } from '@/lib/graphStore';
 import { 
   Send, 
   Terminal, 
@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
-import { isChatReply, type BlastRadiusData, type ChangelogDiffData } from '@/lib/chatContract';
+import { getBlastRadii, isChatReply, type BlastRadiusData, type ChangelogDiffData } from '@/lib/chatContract';
 
 // ─── Types ───
 
@@ -33,7 +33,7 @@ interface ChatMessage {
   toolCalls?: ToolCallInfo[];
   resolvedNodes?: { id: string; name: string; type: string }[];
   predictedChangelog?: ChangelogDiffData | undefined;
-  blastRadius?: BlastRadiusData | undefined;
+  blastRadii?: BlastRadiusData[];
 }
 
 interface ChatBotPanelProps {
@@ -173,6 +173,7 @@ export default function ChatBotPanel({ indexId, isOpen, onToggle, width, onWidth
       const data: unknown = await res.json();
       if (controller.signal.aborted) return;
       if (!isChatReply(data)) throw new Error('Invalid chat response');
+      const blastRadii = getBlastRadii(data);
 
       // Replace loading message with real answer
       setMessages(prev => prev.map(m => m.id === botMsgId ? {
@@ -183,11 +184,13 @@ export default function ChatBotPanel({ indexId, isOpen, onToggle, width, onWidth
         toolCalls: data.toolCalls?.map((tc: ToolCallInfo) => ({ name: tc.name, args: tc.args })) || [],
         resolvedNodes: data.resolvedNodes || [],
         predictedChangelog: data.predictedChangelog || undefined,
-        blastRadius: data.blastRadius || undefined,
+        blastRadii,
       } : m));
 
-      if (data.blastRadius && onHighlightBlastRadius) {
-        onHighlightBlastRadius(data.blastRadius);
+      if (blastRadii.length > 1) {
+        onHighlightBlastRadius?.(null);
+      } else if (blastRadii[0] && onHighlightBlastRadius) {
+        onHighlightBlastRadius(blastRadii[0]);
       } else if (data.highlightedNodeId && onSelectNode) {
         onSelectNode(data.highlightedNodeId);
       }
@@ -337,21 +340,28 @@ export default function ChatBotPanel({ indexId, isOpen, onToggle, width, onWidth
                       </div>
                     )}
 
-                    {/* Blast Radius Action Pill Button */}
-                    {msg.blastRadius && onHighlightBlastRadius && (
-                      <div className="mt-2.5 px-1">
-                        <button
-                          type="button"
-                          onClick={() => onHighlightBlastRadius(msg.blastRadius!)}
-                          className="w-full bg-[#D08770] text-black border-2 border-black px-3.5 py-2 text-xs font-mono font-black shadow-neo-sm hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_0px_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer rounded-xl flex flex-col items-center justify-center gap-0.5"
-                        >
-                          <span className="uppercase tracking-tight">
-                            BLAST RADIUS · {msg.blastRadius.severity} ({msg.blastRadius.total_impacted} impacted)
-                          </span>
-                          <span className="uppercase tracking-tight text-[10px] opacity-90">
-                            [Highlight {msg.blastRadius.target_name} Impact Rings]
-                          </span>
-                        </button>
+                    {onHighlightBlastRadius && !!msg.blastRadii?.length && (
+                      <div className="mt-2.5 px-1 space-y-2">
+                        {msg.blastRadii.map((blast) => {
+                          const node = nodeStore[blast.target_id];
+                          const source = node?.file_path
+                            ? `${node.file_path}${node.line_range ? `:${node.line_range.start}` : ''}`
+                            : blast.target_id;
+                          return (
+                            <button
+                              key={blast.target_id}
+                              type="button"
+                              onClick={() => onHighlightBlastRadius(blast)}
+                              className="w-full bg-[#D08770] text-black border-2 border-black px-3.5 py-2 text-xs font-mono font-black shadow-neo-sm hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_0px_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer rounded-xl flex flex-col items-center justify-center gap-0.5"
+                            >
+                              <span className="uppercase tracking-tight">
+                                Blast radius · {blast.severity} ({blast.total_impacted} impacted)
+                              </span>
+                              <span className="text-[10px]">Highlight {blast.target_name} impact rings</span>
+                              <span className="break-all text-[10px]">{source}</span>
+                            </button>
+                          );
+                        })}
                       </div>
                     )}
 

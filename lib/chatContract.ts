@@ -117,6 +117,16 @@ export interface ChatReply {
   blastRadius?: BlastRadiusData | null;
 }
 
+export function getBlastRadii({ toolCalls, blastRadius }: Pick<ChatReply, 'toolCalls' | 'blastRadius'>): BlastRadiusData[] {
+  const byTargetId = new Map<string, BlastRadiusData>();
+  for (const { name, result } of toolCalls) {
+    if (name === 'analyzeBlastRadius' && isRecord(result) && isBlastRadius(result.blastRadius)) {
+      byTargetId.set(result.blastRadius.target_id, result.blastRadius);
+    }
+  }
+  return byTargetId.size ? [...byTargetId.values()] : blastRadius ? [blastRadius] : [];
+}
+
 export function isChatReply(v: unknown): v is ChatReply {
   return isRecord(v) && typeof v.answer === 'string' && (v.highlightedNodeId === null || typeof v.highlightedNodeId === 'string') &&
     Array.isArray(v.resolvedNodes) && v.resolvedNodes.every(isNamedNode) && Array.isArray(v.toolCalls) &&

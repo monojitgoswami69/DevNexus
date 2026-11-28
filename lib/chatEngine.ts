@@ -6,6 +6,7 @@ import {
   GraphEdge,
 } from './graphStore';
 import {
+  getBlastRadii,
   isBlastRadius,
   isChangelog,
   type BlastRadiusData,
@@ -107,8 +108,8 @@ export async function resolveNodes(
   const graph = resolveGraphContext(context) as ChatGraphContext & { embeddings?: { model: string; dims: number; vectors: Record<string, number[]> } };
   const q = query.toLowerCase().trim();
   if (!q) return [];
-  const exact = graph.nodes.find((node) => node.name.toLowerCase() === q);
-  if (exact) return [exact];
+  const exact = graph.nodes.filter((node) => node.name.toLowerCase() === q);
+  if (exact.length) return exact.slice(0, 3);
   const mentioned = graph.nodes
     .filter((node) => {
       const name = node.name.toLowerCase();
@@ -734,7 +735,7 @@ function reconcilePredictedChangelog(args: ChangelogDiffData, context?: ChatGrap
       addedOrModified.push({
         id: existing.id,
         name: item.name || existing.name,
-        type: existing.type,
+        type: GRAPH_NODE_TYPES.includes(item.type as NodeType) ? item.type : existing.type,
         action: 'modified',
         ...(item.previous_name ? { previous_name: item.previous_name } : item.name && item.name !== existing.name ? { previous_name: existing.name } : {}),
       });
@@ -769,18 +770,28 @@ function reconcilePredictedChangelog(args: ChangelogDiffData, context?: ChatGrap
   const nodeExistsAfter = (id: string) => (Boolean(store[id]) && !removedSet.has(id)) || addedNodeMap.has(id);
   const nodeExistsAnywhere = (id: string) => Boolean(store[id]) || addedNodeMap.has(id);
 
-  // Reconcile edge additions and removals, plus merge edge preservation
+  // Reconcile edge additions and removals, plus merge edge preservation.
+  const edgeKey = ({ source, target, label }: Pick<ChangelogEdgeChange, 'source' | 'target' | 'label'>) =>
+    JSON.stringify([source, target, label]);
+  const baselineEdges = new Map(graph.edges.map((edge) => [edgeKey(edge), edge]));
+  const proposedEdgeChanges = args.edge_changes ?? [];
+  const proposedAdditionKeys = new Set(proposedEdgeChanges
+    .filter((edge) => edge.action === 'added' && nodeExistsAfter(edge.source) && nodeExistsAfter(edge.target))
+    .map((edge) => edgeKey({ ...edge, label: edge.label || 'CALLS' })));
   const edgeChangeMap = new Map<string, ChangelogEdgeChange>();
   const recordEdgeChange = (edge: ChangelogEdgeChange) => {
     if (!nodeExistsAnywhere(edge.source) || !nodeExistsAnywhere(edge.target) || edge.source === edge.target) return;
-    const key = `${edge.action}:${edge.source}->${edge.target}:${edge.label}`;
+    const key = `${edge.action}:${edgeKey(edge)}`;
     if (!edgeChangeMap.has(key)) edgeChangeMap.set(key, edge);
   };
 
-  for (const ec of args.edge_changes ?? []) {
+  for (const ec of proposedEdgeChanges) {
     if (ec.action === 'removed') {
-      const exactMatch = graph.edges.find((e) => e.source === ec.source && e.target === ec.target && e.label === ec.label);
-      const pairMatch = exactMatch ?? graph.edges.find((e) => e.source === ec.source && e.target === ec.target && !descriptiveRelations.has(e.label));
+      const key = edgeKey(ec);
+      // A removal paired with an addition can refer to an edge absent from the baseline.
+      const pairMatch = baselineEdges.get(key)
+        ?? (proposedAdditionKeys.has(key) ? ec : undefined)
+        ?? graph.edges.find((e) => e.source === ec.source && e.target === ec.target && !descriptiveRelations.has(e.label));
       if (pairMatch) {
         recordEdgeChange({ source: pairMatch.source, target: pairMatch.target, label: pairMatch.label, action: 'removed' });
       }
@@ -791,7 +802,7 @@ function reconcilePredictedChangelog(args: ChangelogDiffData, context?: ChatGrap
 
   // Rewire external surviving operational edges for merged nodes onto the merge target
   for (const merge of validMerges) {
-    const mergedSet = new Set(merge.source_ids);
+    const mergedSet = new Set(merge.source_ids.filter((id) => id !== merge.into.id));
     for (const e of graph.edges) {
       if (descriptiveRelations.has(e.label)) continue;
       if (mergedSet.has(e.target) && !mergedSet.has(e.source) && nodeExistsAfter(e.source)) {
@@ -802,9 +813,14 @@ function reconcilePredictedChangelog(args: ChangelogDiffData, context?: ChatGrap
     }
   }
 
-  const edgeChanges = [...edgeChangeMap.values()];
+  const edgeChanges = [...edgeChangeMap.values()].filter((edge) => {
+    const key = edgeKey(edge);
+    const oppositeAction = edge.action === 'added' ? 'removed' : 'added';
+    if (edgeChangeMap.has(`${oppositeAction}:${key}`)) return false;
+    return edge.action === 'removed' || !baselineEdges.has(key);
+  });
   const removedEdgeKeys = new Set(
-    edgeChanges.filter((e) => e.action === 'removed').map((e) => `${e.source}->${e.target}:${e.label}`),
+    edgeChanges.filter((e) => e.action === 'removed').map(edgeKey),
   );
   const removedIds = [...removedSet];
 
@@ -812,11 +828,11 @@ function reconcilePredictedChangelog(args: ChangelogDiffData, context?: ChatGrap
     invalidRemoved.length
     && removedIds.length === 0
     && addedOrModified.length === 0
-    && edgeChanges.length === 0
+    && edgeChangeMap.size === 0
   ) {
     return { error: `Unknown node IDs in removed_node_ids: ${invalidRemoved.join(', ')}. Look up valid node IDs with searchNodes or getNode first.` };
   }
-  if (removedIds.length === 0 && addedOrModified.length === 0 && edgeChanges.length === 0) {
+  if (removedIds.length === 0 && addedOrModified.length === 0 && edgeChangeMap.size === 0) {
     return { error: 'No valid node or edge changes were provided. Reference existing node IDs or describe new nodes/edges.' };
   }
 
@@ -845,7 +861,7 @@ function reconcilePredictedChangelog(args: ChangelogDiffData, context?: ChatGrap
 
   const severedBaselineEdges = graph.edges.filter((e) =>
     !descriptiveRelations.has(e.label)
-    && (removedSet.has(e.source) || removedSet.has(e.target) || removedEdgeKeys.has(`${e.source}->${e.target}:${e.label}`)));
+    && (removedSet.has(e.source) || removedSet.has(e.target) || removedEdgeKeys.has(edgeKey(e))));
 
   // Build simulated After operational graph to detect newly introduced dependency cycles.
   const afterAdj = new Map<string, Set<string>>();
@@ -856,7 +872,7 @@ function reconcilePredictedChangelog(args: ChangelogDiffData, context?: ChatGrap
   };
   for (const e of graph.edges) {
     if (descriptiveRelations.has(e.label) || removedSet.has(e.source) || removedSet.has(e.target)) continue;
-    if (removedEdgeKeys.has(`${e.source}->${e.target}:${e.label}`)) continue;
+    if (removedEdgeKeys.has(edgeKey(e))) continue;
     pushAfter(e.source, e.target);
   }
   const addedEdgeChanges = edgeChanges.filter((e) => e.action === 'added');
@@ -1174,12 +1190,12 @@ const SYSTEM_PROMPT = `You are **DevAtlas Assistant** — a specialized codebase
 2. When citing metrics from analyzeBlastRadius or predictGraphChangelog (total_impacted, direct_count, severity, removed_nodes_count, added_nodes_count, modified_nodes_count, added_edges_count, removed_edges_count, impacted_count, severed_edges_count, introduced_cycles), repeat those EXACT verified tool numbers and node names—never alter counts or list unverified impacted nodes.
 3. If a node has an empty \`ai_analysis\`, rely strictly on its observed type, file_path, line_range, edges, and attributes—and note if behavior details are not yet enriched rather than guessing implementation details.
 4. When a user asks about a specific node, FIRST call getNode to get its full metadata.
-5. For "what breaks", "what's impacted", or "blast radius" questions, call analyzeBlastRadius(id) (to compute exact upstream blast radius by hop distance and visualize impacted nodes on the canvas) or getDependents(id).
+5. For "what breaks", "what's impacted", or "blast radius" questions, call analyzeBlastRadius(id) (to compute exact upstream blast radius by hop distance and visualize impacted nodes on the canvas) or getDependents(id). For a blast radius comparison, call analyzeBlastRadius for each requested target ID and distinguish same-named targets by their file paths or IDs.
 6. For "what does X depend on" questions, call getDependencies to traverse downstream.
 7. For "why did X change" / history questions, call getCommitHistory.
 8. For relationship questions, call getEdges to see connections, or findPath(fromId, toId) to trace how two nodes connect.
 9. For broad architecture/inventory questions or when candidate nodes are missing/incomplete, call getGraphSummary, listNodesByType, or searchNodes(query).
-10. **ALWAYS call highlightNode** with the single most relevant node ID during your tool-calling turns when a specific primary node is relevant; never emit raw tool-call XML/DSML tags in your final text response.
+10. **ALWAYS call highlightNode** with the single most relevant node ID during your tool-calling turns when a specific primary node is relevant. For a blast radius comparison, let the user choose a target on the canvas. Never emit raw tool-call XML/DSML tags in your final text response.
 11. Include exact file paths, line ranges, and specific technical details from tool results.
 12. Format responses with clear structure. Use bullet points for lists, bold for node names.
 13. When multiple nodes are resolved, investigate the most relevant ones — don't just describe the first one.
@@ -1365,17 +1381,19 @@ function parseStructuredAnswer(raw: string): { answer: string; highlightedNodeId
 
 function hasMetricConsistencyIssue(
   answer: string,
-  blastRadius: BlastRadiusData | null,
+  blastRadii: BlastRadiusData[],
   predictedChangelog: ChangelogDiffData | null,
 ): string | null {
-  if (blastRadius) {
-    const expected = blastRadius.total_impacted;
-    const match = /\b(\d+)\s+(?:total\s+)?impacted\b/i.exec(answer);
-    if (match && Number(match[1]) !== expected) {
-      return `Blast radius tool verified exactly ${expected} total impacted nodes (${blastRadius.severity}), not ${match[1]}.`;
+  if (blastRadii.length && !predictedChangelog) {
+    const expected = new Set(blastRadii.map((blast) => blast.total_impacted));
+    const totals = answer.matchAll(/\b(\d+)\s+(?:total\s+)?impacted\b(?=\s+nodes?\b|[\s*]*(?:[),.;:]|$))/gi);
+    const mismatch = Array.from(totals).find((match) => !expected.has(Number(match[1])));
+    if (mismatch) {
+      const verified = blastRadii.map((blast) => `${blast.target_id}: ${blast.total_impacted} (${blast.severity})`).join(', ');
+      return `Blast radius totals by target ID are ${verified}. The answer reported an unverified total of ${mismatch[1]}.`;
     }
   }
-  if (predictedChangelog) {
+  if (predictedChangelog && !blastRadii.length) {
     const expected = predictedChangelog.impacted_node_ids.length;
     const match = /\b(\d+)\s+impacted\s+nodes?\b/i.exec(answer);
     if (match && Number(match[1]) !== expected) {
@@ -1416,7 +1434,6 @@ export async function processQuery(
   let highlightedNodeId: string | null = null;
   let highlightToolCalled = false;
   let predictedChangelog: ChangelogDiffData | null = null;
-  let blastRadius: BlastRadiusData | null = null;
   let forceStructuredFinal = false;
   const deadline = AbortSignal.timeout(55_000);
   const signal = options.signal ? AbortSignal.any([options.signal, deadline]) : deadline;
@@ -1447,7 +1464,9 @@ export async function processQuery(
         if (!answer || choice.finish_reason === 'length' || choice.finish_reason === 'content_filter') {
           throw new Error('Incomplete Sarvam answer');
         }
-        const issue = hasMetricConsistencyIssue(answer, blastRadius, predictedChangelog);
+        const blastRadii = getBlastRadii({ toolCalls });
+        const blastRadius = blastRadii.length === 1 ? blastRadii[0] ?? null : null;
+        const issue = hasMetricConsistencyIssue(answer, blastRadii, predictedChangelog);
         if (issue && !forceStructuredFinal && step < maxCompletions - 1) {
           forceStructuredFinal = true;
           messages.push({ role: 'assistant', content: answer });
@@ -1464,12 +1483,12 @@ export async function processQuery(
         const inferredHighlight = resolvedNodesList.length === 1 ? resolvedNodesList[0]?.id ?? null : null;
         const finalHighlight = highlightToolCalled || highlightedNodeId
           ? highlightedNodeId
-          : (inferredHighlight ?? blastRadius?.target_id ?? null);
+          : (blastRadius?.target_id ?? inferredHighlight);
         return {
           answer,
           resolvedNodes: resolvedNodesList,
           toolCalls,
-          highlightedNodeId: finalHighlight,
+          highlightedNodeId: blastRadii.length > 1 ? null : finalHighlight,
           predictedChangelog,
           blastRadius,
         };
@@ -1526,9 +1545,6 @@ export async function processQuery(
           }
         } else {
           result = isRecord(parsed) ? executeTool(name, args, graphContext) : { error: 'Tool arguments must be a JSON object' };
-          if (name === 'analyzeBlastRadius' && isRecord(result) && isBlastRadius(result.blastRadius)) {
-            blastRadius = result.blastRadius;
-          }
           if (name === 'predictGraphChangelog' && isRecord(result) && isChangelog(result.changelog)) {
             predictedChangelog = result.changelog;
           }
@@ -1539,6 +1555,24 @@ export async function processQuery(
     }
   } catch {
     options.signal?.throwIfAborted();
+  }
+
+  const blastRadii = getBlastRadii({ toolCalls });
+  if (blastRadii.length > 1) {
+    const store = activeNodeStoreFor(graphContext);
+    const summaries = blastRadii.map((blast) => {
+      const node = store[blast.target_id];
+      const source = node?.file_path ? `${node.file_path}${node.line_range ? `:${node.line_range.start}` : ''}` : blast.target_id;
+      return `- \`${source}\` · ${blast.summary}`;
+    });
+    return {
+      answer: `Verified blast radii:\n\n${summaries.join('\n')}`,
+      resolvedNodes: resolvedNodesList,
+      toolCalls,
+      highlightedNodeId: null,
+      predictedChangelog,
+      blastRadius: null,
+    };
   }
 
   return localFallbackResult(query, conversationHistory, graphContext, resolvedNodes, 'Sarvam request unavailable');
