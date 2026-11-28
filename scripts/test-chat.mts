@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { SarvamAI } from "sarvamai";
 import { getDemoGraphData } from "../lib/graphStore";
-import { processQuery } from "../lib/chatEngine";
+import { executeTool, processQuery, resolveNodes } from "../lib/chatEngine";
 import { readWorkspaceParams } from "../app/explorer/_hooks/workspaceParams";
 
 const graph = getDemoGraphData();
@@ -94,6 +94,32 @@ assert.equal(workspaceA.indexId, "index-a");
 assert.equal(workspaceB.indexId, "index-b");
 assert.notEqual(workspaceA.key, workspaceB.key, "client navigation to another index must produce a new workspace identity");
 assert.equal(readWorkspaceParams(new URLSearchParams("demo=1")).demoRequested, true);
+
+const summaryTool = executeTool("getGraphSummary", {}, graph) as { totalNodes: number; nodesByType: Record<string, number> };
+assert.equal(summaryTool.totalNodes, graph.nodes.length);
+assert.ok(summaryTool.nodesByType.Function > 0);
+const listEndpoints = executeTool("listNodesByType", { type: "APIEndpoint", limit: 5 }, graph) as unknown[];
+assert.ok(listEndpoints.length > 0 && listEndpoints.length <= 5);
+const searchResult = executeTool("searchNodes", { query: "updatePreferences", limit: 3 }, graph) as { id: string }[];
+assert.equal(searchResult[0]?.id, "fn-12");
+const pathResult = executeTool("findPath", { fromId: "fn-12", toId: "fn-12" }, graph) as { found: boolean; hops: number };
+assert.equal(pathResult.found, true);
+assert.equal(pathResult.hops, 0);
+
+const semanticVector = Array.from({ length: 384 }, (_, i) => (i === 0 ? 1 : 0));
+const semanticGraph = {
+  ...graph,
+  embeddings: {
+    model: "Xenova/bge-small-en-v1.5",
+    dims: 384,
+    vectors: Object.fromEntries(graph.nodes.map((n) => [
+      n.id,
+      Array.from({ length: 384 }, (_, i) => (n.id === "fn-12" ? (i === 0 ? 1 : 0) : (i === 1 ? 1 : 0))),
+    ])),
+  },
+};
+const semanticResolved = await resolveNodes("completely unrelated conceptual phrasing", semanticGraph, { queryVector: semanticVector });
+assert.equal(semanticResolved[0]?.id, "fn-12");
 
 const originalFetch = globalThis.fetch;
 const originalApiKey = process.env.SARVAM_API_KEY;
@@ -233,6 +259,13 @@ try {
   const customModelAnswer = await processQuery("updatePreferences", [], graph);
   assert.equal(customModelAnswer.answer, "Configured model override used.");
   delete process.env.SARVAM_MODEL;
+
+  mockSarvam(() => completion({
+    content: "Summary of updatePreferences.\n<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"highlightNode\">{\"id\":\"fn-12\"}</｜DSML｜ invoke>",
+  }));
+  const dsmlStripped = await processQuery("updatePreferences", [], graph);
+  assert.equal(dsmlStripped.answer, "Summary of updatePreferences.");
+  assert.doesNotMatch(dsmlStripped.answer, /DSML/);
 
   mockSarvam((body, turn) => {
     assert.ok(turn <= 4);
