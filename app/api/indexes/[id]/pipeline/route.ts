@@ -1,4 +1,5 @@
-import { compactGraph } from '@/devatlas-worker/src/compact-graph';
+import { compactGraph } from '@/shared/compact-graph';
+import { INTERNAL_SECRET_HEADER } from '@/shared/job-wire';
 import { NextResponse } from 'next/server';
 import { repo } from '@/lib/repo';
 import { DEMO_REPO_NAME } from '@/lib/demo';
@@ -6,10 +7,11 @@ import { GraphValidationError, parseGraphData } from '@/lib/graphValidation';
 import { mapPipelineStatus, pipelineRevision, pipelineStatusProgress } from '@/lib/pipelineStatus';
 import { timingSafeEqual } from 'node:crypto';
 import { readJsonObject } from '@/lib/jsonBody';
+import { notifyIndexUpdate } from '@/app/api/analyze/index-events';
 
 function internalSecretMatches(request: Request): boolean {
   const expected = process.env.DEVGRAPH_INTERNAL_SECRET;
-  const received = request.headers.get('x-devgraph-internal-secret');
+  const received = request.headers.get(INTERNAL_SECRET_HEADER);
   if (!expected || !received) return false;
   const expectedBytes = Buffer.from(expected);
   const receivedBytes = Buffer.from(received);
@@ -76,7 +78,7 @@ export async function POST(
     }
     if (mapped === 'Ready') updateData.lastIndexed = new Date();
 
-    await repo.updateIndexForRun(id, runId, revision, updateData);
+    if (await repo.updateIndexForRun(id, runId, revision, updateData)) notifyIndexUpdate(id);
     return NextResponse.json({ ok: true });
   } catch (error) {
     if (error instanceof GraphValidationError) return NextResponse.json({ error: 'Invalid graph payload' }, { status: 400 });

@@ -6,10 +6,10 @@ import type { RepoItem } from '@/app/console/types';
 /** Maps backend JobStatus to the RepoItem.status enum + display label. */
 export function mapStatus(jobStatus: string): { status: RepoItem['status']; label: string } {
   switch (jobStatus) {
-    case 'running':         return { status: 'Parsing',    label: 'Parsing' };
-    case 'graph_built':     return { status: 'Analyzing',  label: 'Graph Ready' };
+    case 'running':         return { status: 'Parsing',    label: 'Building graph' };
+    case 'graph_built':     return { status: 'Analyzing',  label: 'Graph ready' };
     case 'enriching_commits': return { status: 'Analyzing', label: 'Fetching Commits' };
-    case 'analyzing':       return { status: 'Analyzing',  label: 'AI Analyzing' };
+    case 'analyzing':       return { status: 'Analyzing',  label: 'AI enrichment' };
     case 'completed':       return { status: 'Ready',      label: 'Ready' };
     case 'cancelled':       return { status: 'Failed',     label: 'Cancelled' };
     case 'failed':          return { status: 'Failed',     label: 'Failed' };

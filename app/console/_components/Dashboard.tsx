@@ -191,16 +191,29 @@ export function Dashboard({ user, repos, isLoadingRepos, indexesError, fetchInde
                           {repo.status === 'Ready' && (
                             <div title="Ready" className="flex items-center gap-1.5 cursor-help">
                               <CheckCircle2 className="w-5 h-5 text-[#4D7C0F] dark:text-[#84CC16]" />
+                              <span>Ready</span>
                             </div>
                           )}
                           {repo.status === 'Failed' && (
                             <div title={`Failed: ${repo.errorMessage || 'Index build error'}`} className="flex items-center gap-1.5 cursor-help">
                               <XCircle className="w-5 h-5 text-[#BF616A]" />
+                              <span>{repo.stageLabel ?? 'Failed'}</span>
                             </div>
                           )}
                           {(repo.status === 'Queued' || repo.status === 'Parsing' || repo.status === 'Analyzing') && (
-                            <div title={`Indexing (${repo.status})`} className="flex items-center gap-1.5 cursor-help">
-                              <Loader2 className="w-5 h-5 animate-spin text-[#00E5FF]" />
+                            <div className="flex items-start gap-2" title={repo.errorMessage}>
+                              <Loader2 aria-hidden="true" className="w-5 h-5 animate-spin text-[#00E5FF]" />
+                              <div>
+                                <p role="status" className="font-bold">{repo.stageLabel ?? (repo.status === 'Analyzing' ? 'AI enrichment' : repo.status)}</p>
+                                {repo.status === 'Parsing' && repo.progress !== undefined && (
+                                  <p className="mt-0.5 text-[10px] opacity-75">{repo.progress}%</p>
+                                )}
+                                {repo.status === 'Analyzing' && repo.stageLabel && (
+                                  <p className="mt-0.5 text-[10px] opacity-75">{repo.nodesCount}</p>
+                                )}
+                                {repo.hasGraph && <p className="mt-0.5 text-[10px] text-[#4D7C0F] dark:text-[#84CC16]">Graph available</p>}
+                                {repo.errorMessage && <p className="mt-0.5 whitespace-normal text-[10px]">{repo.errorMessage}</p>}
+                              </div>
                             </div>
                           )}
                         </td>

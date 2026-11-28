@@ -63,7 +63,7 @@ export function useConsoleModel() {
     signOut();
   };
 
-  const { pollIntervals, startIndexingPipeline, watchIndexingJob } = useIndexPolling(setRepos, triggerToast);
+  const { startIndexingPipeline, watchIndexingJob, stopWatching } = useIndexPolling(setRepos, triggerToast);
 
   // Fetch indexes from DB when logged in
   const fetchIndexes = useCallback(async (signal?: AbortSignal) => {
@@ -243,6 +243,7 @@ export function useConsoleModel() {
     setRepos(prev => prev.map(r => r.id === repo.id ? {
       ...r,
       status: 'Queued',
+      stageLabel: 'Queued',
       progress: 10,
       nodesCount: 'Queued...',
       errorMessage: undefined
@@ -262,6 +263,7 @@ export function useConsoleModel() {
     try {
       const response = await fetch(`/api/indexes/${id}`, { method: 'DELETE' });
       if (!response.ok) throw new Error('Delete request failed');
+      stopWatching(id);
       setRepos(prev => prev.filter(r => r.id !== id));
       triggerToast(`Deleted ${name} from your repository list.`);
     } catch (error) {

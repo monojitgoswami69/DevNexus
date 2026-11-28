@@ -1,83 +1,127 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { isJobPayload } from '@/lib/jobContract';
+import { isJobPayload, type JobPayload } from '@/lib/jobContract';
 import { isRepoItem, type RepoItem } from '@/app/console/types';
 import { mapStatus } from '@/app/console/workspace';
 import { errorText } from '@/lib/wire';
 
 export function useIndexPolling(setRepos: React.Dispatch<React.SetStateAction<RepoItem[]>>, triggerToast: (msg: string) => void) {
-  const pollIntervals = useRef<Map<string, ReturnType<typeof setInterval>>>(new Map());
+  const watchers = useRef(new Map<string, { jobId: string; close: () => void }>());
   const pending = useRef(new Map<string, AbortController>());
 
+  const stopWatching = useCallback((repoId: string) => {
+    watchers.current.get(repoId)?.close();
+    watchers.current.delete(repoId);
+    pending.current.get(repoId)?.abort();
+    pending.current.delete(repoId);
+  }, []);
+
   useEffect(() => {
-    const intervals = pollIntervals.current;
+    const active = watchers.current;
     const starts = pending.current;
     return () => {
-      for (const interval of intervals.values()) clearInterval(interval);
-      intervals.clear();
+      for (const watcher of active.values()) watcher.close();
+      active.clear();
       for (const controller of starts.values()) controller.abort();
       starts.clear();
     };
   }, []);
 
   const watchIndexingJob = useCallback((repoId: string, jobId: string) => {
-    const prior = pollIntervals.current.get(repoId);
-    if (prior) clearInterval(prior);
+    const prior = watchers.current.get(repoId);
+    if (prior?.jobId === jobId) return;
+    prior?.close();
+    const controller = new AbortController();
+    const query = new URLSearchParams({ job_id: jobId, index_id: repoId, view: 'status' });
+    const stream = new EventSource(`/api/analyze/stream?${query}`);
     let failures = 0;
     let inFlight = false;
-    const poll = setInterval(async () => {
-      if (inFlight) return;
-      inFlight = true;
-      const isCurrent = () => pollIntervals.current.get(repoId) === poll;
-      const stop = () => {
-        clearInterval(poll);
-        pollIntervals.current.delete(repoId);
-      };
+    let restoring = false;
+    let streaming = false;
+    const watcher = { jobId, close: () => {
+      stream.close();
+      clearInterval(poll);
+      controller.abort();
+    } };
+    const isCurrent = () => watchers.current.get(repoId) === watcher;
+    const stop = () => {
+      if (!isCurrent()) return;
+      watchers.current.delete(repoId);
+      watcher.close();
+    };
+    const restoreSupersedingJob = async () => {
+      if (!isCurrent() || restoring) return;
+      restoring = true;
       try {
-        const query = new URLSearchParams({ job_id: jobId, index_id: repoId, view: 'status' });
-        const response = await fetch(`/api/analyze?${query}`, { signal: AbortSignal.timeout(20_000) });
-        if (!isCurrent()) return;
+        const listing = await fetch('/api/indexes', { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)]) });
+        const rows: unknown = listing.ok ? await listing.json() : null;
+        if (!Array.isArray(rows) || !isCurrent()) return;
+        const row = rows.filter(isRepoItem).find(item => item.id === repoId);
+        if (row?.jobId === jobId) return;
+        stop();
+        if (!row) return;
+        setRepos(prev => prev.map(repo => repo.id === row.id && repo.jobId === jobId ? row : repo));
+        if (row.jobId) watchIndexingJob(repoId, row.jobId);
+      } catch { /* Keep the watcher available to retry. */ }
+      finally { restoring = false; }
+    };
+    const applyJob = (job: JobPayload) => {
+      if (!isCurrent()) return;
+      failures = 0;
+      const { status, label } = mapStatus(job.status);
+      let patch: Partial<RepoItem> = { status, stageLabel: label, errorMessage: undefined };
+      if (job.graph_available === true) patch.hasGraph = true;
+
+      if (job.status === 'completed') {
+        stop();
+        const coverage = job.enrichment;
+        triggerToast(coverage && (coverage.failed || coverage.reason)
+          ? `Graph ready. AI analyzed ${coverage.analyzed} of ${coverage.total} nodes.`
+          : 'Indexing complete. Repository is ready.');
+        const nodeCount = job.summary?.total_components ?? job.nodes?.length ?? 0;
+        patch = {
+          ...patch, progress: 100, jobId: undefined, hasGraph: true, lastIndexed: 'Just now',
+          nodesCount: `${nodeCount} Nodes • ${job.summary?.functions ?? 0} Functions`,
+        };
+      } else if (job.status === 'failed' || job.status === 'cancelled') {
+        stop();
+        patch = { ...patch, progress: 0, jobId: undefined, errorMessage: job.error || 'Indexing did not finish.' };
+      } else {
+        let nodesCount = 'Reading repository…';
+        if (job.status === 'graph_built') nodesCount = `${job.summary?.total_components ?? 0} nodes parsed`;
+        if (job.status === 'enriching_commits') nodesCount = `${job.commitsProcessed ?? 0} commits fetched`;
+        if (job.status === 'analyzing' && job.summary?.total_components) {
+          nodesCount = `${job.nodesAnalyzed ?? 0} / ${job.summary.total_components} nodes analyzed`;
+        }
+        patch = { ...patch, progress: Math.max(15, Math.round((job.progress?.fraction ?? 0) * 100)), nodesCount };
+      }
+      setRepos(prev => prev.map(repo => repo.id === repoId && repo.jobId === jobId ? { ...repo, ...patch } : repo));
+    };
+    stream.onerror = () => { streaming = false; };
+    stream.addEventListener('job', event => {
+      try {
+        const job: unknown = JSON.parse(event.data);
+        if (!isJobPayload(job) || job.job_id !== jobId) throw new Error('Invalid analysis stream event');
+        streaming = true;
+        applyJob(job);
+      } catch { streaming = false; }
+    });
+    stream.addEventListener('superseded', () => { void restoreSupersedingJob(); });
+    const poll = setInterval(async () => {
+      if (streaming || inFlight) return;
+      inFlight = true;
+      try {
+        const response = await fetch(`/api/analyze?${query}`, {
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20_000)]),
+        });
+        if (!isCurrent() || streaming) return;
         if (response.status === 409) {
-          stop();
-          // Another tab started a newer run. Restore its persisted job and watch that one.
-          const listing = await fetch('/api/indexes', { signal: AbortSignal.timeout(10_000) });
-          const rows: unknown = listing.ok ? await listing.json() : null;
-          if (!Array.isArray(rows) || pollIntervals.current.has(repoId)) return;
-          const row = rows.filter(isRepoItem).find(item => item.id === repoId);
-          if (!row) return;
-          setRepos(prev => prev.map(repo => repo.id === row.id ? row : repo));
-          if (row.jobId && row.jobId !== jobId) watchIndexingJob(repoId, row.jobId);
+          await restoreSupersedingJob();
           return;
         }
         if (!response.ok) throw new Error('Polling unavailable');
         const job: unknown = await response.json();
-        if (!isCurrent()) return;
         if (!isJobPayload(job) || job.job_id !== jobId) throw new Error('Invalid analysis poll response');
-        failures = 0;
-        const { status } = mapStatus(job.status);
-        let patch: Partial<RepoItem> = { status, hasGraph: Boolean(job.graph_available), errorMessage: undefined };
-
-        if (job.status === 'completed') {
-          stop();
-          const coverage = job.enrichment;
-          triggerToast(coverage && (coverage.failed || coverage.reason)
-            ? `Graph ready. AI analyzed ${coverage.analyzed} of ${coverage.total} nodes.`
-            : 'Indexing complete. Repository is ready.');
-          const nodeCount = job.summary?.total_components ?? job.nodes?.length ?? 0;
-          patch = {
-            ...patch, progress: 100, jobId: undefined, hasGraph: true, lastIndexed: 'Just now',
-            nodesCount: `${nodeCount} Nodes • ${job.summary?.functions ?? 0} Functions`,
-          };
-        } else if (job.status === 'failed' || job.status === 'cancelled') {
-          stop();
-          patch = { ...patch, progress: 0, jobId: undefined, errorMessage: job.error || 'Indexing did not finish.' };
-        } else {
-          let nodesCount = 'Reading repository…';
-          if (job.status === 'graph_built') nodesCount = `${job.summary?.total_components ?? 0} nodes parsed`;
-          if (job.status === 'enriching_commits') nodesCount = `${job.commitsProcessed ?? 0} commits fetched`;
-          if (job.status === 'analyzing') nodesCount = `${job.nodesAnalyzed ?? 0}/${job.summary?.total_components ?? 0} nodes analyzed`;
-          patch = { ...patch, progress: Math.max(15, Math.round((job.progress?.fraction ?? 0) * 100)), nodesCount };
-        }
-        setRepos(prev => prev.map(repo => repo.id === repoId && repo.jobId === jobId ? { ...repo, ...patch } : repo));
+        if (!streaming) applyJob(job);
       } catch {
         if (!isCurrent() || ++failures !== 5) return;
         setRepos(prev => prev.map(repo => repo.id === repoId && repo.jobId === jobId ? {
@@ -87,14 +131,11 @@ export function useIndexPolling(setRepos: React.Dispatch<React.SetStateAction<Re
         inFlight = false;
       }
     }, 2000);
-    pollIntervals.current.set(repoId, poll);
+    watchers.current.set(repoId, watcher);
   }, [setRepos, triggerToast]);
 
   async function startIndexingPipeline(repoId: string, repoUrl: string) {
-    const prior = pollIntervals.current.get(repoId);
-    if (prior) clearInterval(prior);
-    pollIntervals.current.delete(repoId);
-    pending.current.get(repoId)?.abort();
+    stopWatching(repoId);
     const controller = new AbortController();
     pending.current.set(repoId, controller);
     try {
@@ -115,12 +156,12 @@ export function useIndexPolling(setRepos: React.Dispatch<React.SetStateAction<Re
       if (controller.signal.aborted) return;
       const message = error instanceof Error ? error.message : 'Failed to connect to backend';
       setRepos(prev => prev.map(repo => repo.id === repoId ? {
-        ...repo, status: 'Failed', progress: 0, jobId: undefined, errorMessage: message,
+        ...repo, status: 'Failed', stageLabel: 'Failed', progress: 0, jobId: undefined, errorMessage: message,
       } : repo));
       triggerToast(`Indexing could not start. ${message}`);
     } finally {
       if (pending.current.get(repoId) === controller) pending.current.delete(repoId);
     }
   }
-  return { pollIntervals, startIndexingPipeline, watchIndexingJob };
+  return { startIndexingPipeline, watchIndexingJob, stopWatching };
 }

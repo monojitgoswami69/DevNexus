@@ -16,6 +16,7 @@ export interface RepoItem {
   nodesCount: string;
   visibility: 'Public' | 'Private';
   status: 'Ready' | 'Queued' | 'Parsing' | 'Analyzing' | 'Failed';
+  stageLabel?: string;
   progress?: number;
   errorMessage?: string | undefined;
   jobId?: string | undefined;
