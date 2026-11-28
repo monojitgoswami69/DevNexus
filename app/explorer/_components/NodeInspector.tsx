@@ -2,6 +2,7 @@ import { X, GitFork, FileCode, Clock, Sparkles, Cpu } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { AnalysisEvidence } from '@/lib/graph/types';
 import type { ExplorerModel } from '@/app/explorer/_hooks/useExplorerModel';
+import { GraphListPage } from './GraphListPage';
 
 function Evidence({ evidence }: { evidence: AnalysisEvidence | null }) {
   if (!evidence) return null;
@@ -11,8 +12,9 @@ function Evidence({ evidence }: { evidence: AnalysisEvidence | null }) {
   </div>;
 }
 
-export function NodeInspector({ setSelectedNodeId, selectedNode, directDependents, directDependencies, centerOnNode, popupScreenPosition, getBadgeColor }: Pick<ExplorerModel, 'setSelectedNodeId' | 'selectedNode' | 'directDependents' | 'directDependencies' | 'centerOnNode' | 'popupScreenPosition' | 'getBadgeColor'>) {
+export function NodeInspector({ setSelectedNodeId, selectedNode, directDependents, directDependencies, centerOnNode, popupScreenPosition, getBadgeColor, snapshot }: Pick<ExplorerModel, 'setSelectedNodeId' | 'selectedNode' | 'directDependents' | 'directDependencies' | 'centerOnNode' | 'popupScreenPosition' | 'getBadgeColor' | 'snapshot'>) {
   const analysis = selectedNode?.metadata?.ai_analysis;
+  const coverage = snapshot?.enrichment;
   return (<>
       {/* DOTTED CONNECTOR OVERLAY STARTING FROM NODE CENTER BEHIND NODE LAYER TO POPUP BORDER */}
       {selectedNode && (() => {
@@ -266,8 +268,14 @@ export function NodeInspector({ setSelectedNodeId, selectedNode, directDependent
                   <span>AI PURPOSE ANALYSIS</span>
                 </div>
                 <p className="text-xs font-sans text-black dark:text-[#CBD5E1] leading-relaxed break-words">
-                  {analysis?.summary || selectedNode.ai_analysis || 'AI analysis is unavailable for this node.'}
+                  {analysis?.summary || selectedNode.ai_analysis || 'This node has no saved AI summary. You can still ask the assistant about its graph connections.'}
                 </p>
+                {!analysis?.summary && !selectedNode.ai_analysis && coverage && (
+                  <p className="text-[11px] opacity-75">
+                    {coverage.analyzed.toLocaleString()} of {coverage.total.toLocaleString()} nodes analyzed.
+                    {coverage.reason && ` ${coverage.reason}.`}
+                  </p>
+                )}
                 {analysis && (analysis.findings.length > 0 || analysis.dependencies.length > 0) && (
                   <details className="text-xs">
                     <summary className="cursor-pointer py-1 font-bold">Findings and dependency usage</summary>
@@ -293,7 +301,7 @@ export function NodeInspector({ setSelectedNodeId, selectedNode, directDependent
 
                 <div className="space-y-1.5 max-h-36 overflow-y-auto p-1">
                   {directDependents.length > 0 ? (
-                    directDependents.map(dep => (
+                    <GraphListPage key={selectedNode.id} items={directDependents}>{page => page.map(dep => (
                       <div
                         key={dep.id}
                         onClick={() => centerOnNode(dep)}
@@ -302,7 +310,7 @@ export function NodeInspector({ setSelectedNodeId, selectedNode, directDependent
                         <span className="font-extrabold uppercase break-all pr-2 text-black dark:text-[#F8FAFC]">{dep.name}</span>
                         <span className="text-[8px] px-1 py-0.5 bg-[#4C566A] dark:bg-[#1E2536] text-white font-bold shrink-0 rounded">{dep.type}</span>
                       </div>
-                    ))
+                    ))}</GraphListPage>
                   ) : (
                     <span className="text-xs text-black dark:text-[#CBD5E1] italic text-[10px]">No direct upstream dependents.</span>
                   )}
@@ -318,7 +326,7 @@ export function NodeInspector({ setSelectedNodeId, selectedNode, directDependent
 
                 <div className="space-y-1.5 max-h-36 overflow-y-auto p-1">
                   {directDependencies.length > 0 ? (
-                    directDependencies.map(dep => (
+                    <GraphListPage key={selectedNode.id} items={directDependencies}>{page => page.map(dep => (
                       <div
                         key={dep.id}
                         onClick={() => centerOnNode(dep)}
@@ -327,7 +335,7 @@ export function NodeInspector({ setSelectedNodeId, selectedNode, directDependent
                         <span className="font-extrabold uppercase break-all pr-2">{dep.name}</span>
                         <span className="text-[8px] px-1 py-0.5 bg-[#4C566A] dark:bg-[#1E222A] text-white font-bold shrink-0 rounded">{dep.type}</span>
                       </div>
-                    ))
+                    ))}</GraphListPage>
                   ) : (
                     <span className="text-xs text-black dark:text-[#D8DEE9] italic text-[10px]">No downstream dependencies.</span>
                   )}
@@ -343,7 +351,7 @@ export function NodeInspector({ setSelectedNodeId, selectedNode, directDependent
 
                 <div className="space-y-2 p-1 max-h-48 overflow-y-auto">
                   {selectedNode.commit_history.length > 0 ? (
-                    selectedNode.commit_history.map(item => (
+                    <GraphListPage key={selectedNode.id} items={selectedNode.commit_history}>{page => page.map(item => (
                       <div key={item.sha} className="bg-[#E5E9F0] dark:bg-[#3B4252] border border-black p-2.5 space-y-1 drop-shadow-[2px_2px_0px_#000000] text-[11px] rounded-lg">
                         <div className="flex justify-between items-center text-[9px] text-black dark:text-[#D8DEE9] font-bold border-b border-black pb-0.5">
                           <span className="text-[#88C0D0] font-mono">{item.sha}</span>
@@ -358,7 +366,7 @@ export function NodeInspector({ setSelectedNodeId, selectedNode, directDependent
                           </p>
                         )}
                       </div>
-                    ))
+                    ))}</GraphListPage>
                   ) : (
                     <span className="text-xs text-black dark:text-[#D8DEE9] italic text-[10px]">No recent commit history associated.</span>
                   )}

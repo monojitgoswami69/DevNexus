@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { ExplorerModel } from '@/app/explorer/_hooks/useExplorerModel';
+import { EDGE_COLORS } from './graphDrawing';
 
 export function GraphLegend({ theme, isChatOpen, chatWidth, isLegendOpen, setIsLegendOpen }: Pick<ExplorerModel, 'theme' | 'isChatOpen' | 'chatWidth' | 'isLegendOpen' | 'setIsLegendOpen'>) {
   return (<>
@@ -182,135 +183,15 @@ export function GraphLegend({ theme, isChatOpen, chatWidth, isLegendOpen, setIsL
 
             </div>
 
-            {/* Relationship Lines (Matching exact canvas edge casing & strokeDasharray) */}
             <div className="flex flex-col gap-1.5 font-bold text-[10px]">
-
-              {/* CALLS */}
-              <div className="flex items-center gap-2.5">
-                <svg width="28" height="8" className="shrink-0">
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#000000" strokeWidth="5" strokeLinecap="round" />
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#88C0D0" strokeWidth="3" strokeLinecap="round" />
-                </svg>
-                <span>CALLS (Call Flow)</span>
-              </div>
-
-              {/* HANDLES */}
-              <div className="flex items-center gap-2.5">
-                <svg width="28" height="8" className="shrink-0">
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#000000" strokeWidth="5" strokeLinecap="round" />
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#EBCB8B" strokeWidth="3" strokeLinecap="round" />
-                </svg>
-                <span>HANDLES (API Linkage)</span>
-              </div>
-
-              {/* READ / WRITE */}
-              <div className="flex items-center gap-2.5">
-                <svg width="28" height="8" className="shrink-0">
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#000000" strokeWidth="5" strokeLinecap="round" />
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#A3BE8C" strokeWidth="3" strokeLinecap="round" />
-                </svg>
-                <span>READ / WRITE (Database)</span>
-              </div>
-
-              {/* HAS_METHOD */}
-              <div className="flex items-center gap-2.5">
-                <svg width="28" height="8" className="shrink-0">
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#000000" strokeWidth="5" strokeDasharray="2 4" strokeLinecap="round" />
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#D087A0" strokeWidth="3" strokeDasharray="2 4" strokeLinecap="round" />
-                </svg>
-                <span>HAS_METHOD (Class Member)</span>
-              </div>
-
-              {/* USES */}
-              <div className="flex items-center gap-2.5">
-                <svg width="28" height="8" className="shrink-0">
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#000000" strokeWidth="5" strokeDasharray="5 5" strokeLinecap="round" />
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#5E81AC" strokeWidth="3" strokeDasharray="5 5" strokeLinecap="round" />
-                </svg>
-                <span>USES (External Dependency)</span>
-              </div>
-
-              {/* CONTAINS */}
-              <div className="flex items-center gap-2.5">
-                <svg width="28" height="8" className="shrink-0">
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#000000" strokeWidth="5" strokeDasharray="1 3" strokeLinecap="round" />
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#4C566A" strokeWidth="3" strokeDasharray="1 3" strokeLinecap="round" />
-                </svg>
-                <span>CONTAINS (Structural)</span>
-              </div>
-
-              {/* IMPORTS */}
-              <div className="flex items-center gap-2.5">
-                <svg width="28" height="8" className="shrink-0">
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#000000" strokeWidth="5" strokeDasharray="4 4" strokeLinecap="round" />
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#81A1C1" strokeWidth="3" strokeDasharray="4 4" strokeLinecap="round" />
-                </svg>
-                <span>IMPORTS (Module Graph)</span>
-              </div>
-
-              {/* RENDERS */}
-              <div className="flex items-center gap-2.5">
-                <svg width="28" height="8" className="shrink-0">
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#000000" strokeWidth="5" strokeLinecap="round" />
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#D08770" strokeWidth="3" strokeLinecap="round" />
-                </svg>
-                <span>RENDERS (Composition)</span>
-              </div>
-
-              {/* EXTENDS */}
-              <div className="flex items-center gap-2.5">
-                <svg width="28" height="8" className="shrink-0">
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#000000" strokeWidth="5" strokeDasharray="6 3" strokeLinecap="round" />
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#8FBCBB" strokeWidth="3" strokeDasharray="6 3" strokeLinecap="round" />
-                </svg>
-                <span>EXTENDS (Inheritance)</span>
-              </div>
-
-              {/* GOVERNS */}
-              <div className="flex items-center gap-2.5">
-                <svg width="28" height="8" className="shrink-0">
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#000000" strokeWidth="5" strokeDasharray="2 4" strokeLinecap="round" />
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#BF616A" strokeWidth="3" strokeDasharray="2 4" strokeLinecap="round" />
-                </svg>
-                <span>GOVERNS (Decision)</span>
-              </div>
-
-              {/* AUTHORED */}
-              <div className="flex items-center gap-2.5">
-                <svg width="28" height="8" className="shrink-0">
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#000000" strokeWidth="5" strokeDasharray="1 5" strokeLinecap="round" />
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#D087A0" strokeWidth="3" strokeDasharray="1 5" strokeLinecap="round" />
-                </svg>
-                <span>AUTHORED (Ownership)</span>
-              </div>
-
-              {/* PART_OF */}
-              <div className="flex items-center gap-2.5">
-                <svg width="28" height="8" className="shrink-0">
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#000000" strokeWidth="5" strokeDasharray="1 4" strokeLinecap="round" />
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#4C566A" strokeWidth="3" strokeDasharray="1 4" strokeLinecap="round" />
-                </svg>
-                <span>PART_OF (Community)</span>
-              </div>
-
-              {/* RUNS */}
-              <div className="flex items-center gap-2.5">
-                <svg width="28" height="8" className="shrink-0">
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#000000" strokeWidth="5" strokeDasharray="7 4" strokeLinecap="round" />
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#EBCB8B" strokeWidth="3" strokeDasharray="7 4" strokeLinecap="round" />
-                </svg>
-                <span>RUNS (Entrypoint)</span>
-              </div>
-
-              {/* DEPLOYS / DEPENDS_ON */}
-              <div className="flex items-center gap-2.5">
-                <svg width="28" height="8" className="shrink-0">
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#000000" strokeWidth="5" strokeLinecap="round" />
-                  <line x1="0" y1="4" x2="28" y2="4" stroke="#8FBCBB" strokeWidth="3" strokeLinecap="round" />
-                </svg>
-                <span>DEPLOYS / DEPENDS_ON</span>
-              </div>
-
+              {Object.entries(EDGE_COLORS).map(([relation, color]) => (
+                <div className="flex items-center gap-2.5" key={relation}>
+                  <svg width="28" height="8" className="shrink-0" aria-hidden="true">
+                    <path d="M 1 6 Q 12 1 27 3" fill="none" stroke={color} strokeWidth="2" />
+                  </svg>
+                  <span>{relation}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>

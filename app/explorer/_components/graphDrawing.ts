@@ -1,0 +1,344 @@
+import { getTypeStyle } from '@/lib/graph/appearance';
+import type { GraphLayoutRegion } from '@/lib/graph/layout';
+import type { GraphEdge, GraphNode } from '@/lib/graph/types';
+
+type Point = { x: number; y: number };
+type Bounds = { left: number; top: number; right: number; bottom: number };
+type PlacedNode = {
+  node: GraphNode; position: Point; color: string; landmark: boolean;
+  index: number; degree: number;
+};
+type PlacedEdge = { from: PlacedNode; to: PlacedNode; lane: number; parallelCount?: number };
+type EdgeBatch = { color: string; structural: boolean; edges: PlacedEdge[] };
+export type DrawnNode = Pick<PlacedNode, 'node' | 'position' | 'color' | 'landmark'> & Point & { radius: number };
+export type GraphScene = {
+  tiles: Map<string, Set<PlacedNode>>;
+  placed: Map<string, PlacedNode>;
+  edgeBatches: EdgeBatch[];
+  edgeCount: number;
+};
+
+const TILE = 640;
+export const EDGE_COLORS: Record<GraphEdge['label'], string> = {
+  CALLS: '#56a5bd', HANDLES: '#c39347', READS_FROM: '#76a264', WRITES_TO: '#a4a956',
+  USES: '#8f95ab', HAS_METHOD: '#bd779d', CONTAINS: '#849bb4', IMPORTS: '#788dc6',
+  RENDERS: '#cb826e', EXTENDS: '#6facb2', GOVERNS: '#aa87ac', AUTHORED: '#a096a2',
+  PART_OF: '#78899e', RUNS: '#ad955d', DEPLOYS: '#ad806d', DEPENDS_ON: '#9a87c0',
+  DOCUMENTS: '#8a9b9e',
+};
+const STRUCTURAL = new Set<GraphEdge['label']>(['CONTAINS', 'PART_OF', 'AUTHORED', 'DOCUMENTS', 'GOVERNS', 'USES']);
+const REGION_TINTS = ['103,144,201', '166,124,190', '93,163,162', '181,143,86', '132,154,201', '142,166,113'];
+
+const tileKey = (x: number, y: number) => `${Math.floor(x / TILE)}:${Math.floor(y / TILE)}`;
+
+function addToTile(tiles: GraphScene['tiles'], key: string, item: PlacedNode) {
+  const tile = tiles.get(key);
+  if (tile) tile.add(item);
+  else tiles.set(key, new Set([item]));
+}
+
+export function makeGraphScene(nodes: Record<string, GraphNode>, positions: Record<string, Point>, edges: readonly GraphEdge[]): GraphScene {
+  const tiles: GraphScene['tiles'] = new Map();
+  const placed: GraphScene['placed'] = new Map();
+  for (const [id, node] of Object.entries(nodes)) {
+    const position = positions[id];
+    if (!position) continue;
+    const landmark = node.type === 'Subsystem' || node.type === 'Service' || node.type === 'APIEndpoint';
+    const item = { node, position, color: getTypeStyle(node.type)?.color ?? '#8092a9', landmark, index: placed.size, degree: 0 };
+    placed.set(id, item);
+    addToTile(tiles, tileKey(position.x, position.y), item);
+  }
+
+  const pairs = new Map<number, PlacedEdge>();
+  const batches = new Map<GraphEdge['label'], EdgeBatch>();
+  let edgeCount = 0;
+  for (const { source, target, label } of edges) {
+    const from = placed.get(source);
+    const to = placed.get(target);
+    if (!from || !to) continue;
+    let batch = batches.get(label);
+    if (!batch) {
+      batch = { color: EDGE_COLORS[label] ?? '#7a91a9', structural: STRUCTURAL.has(label), edges: [] };
+      batches.set(label, batch);
+    }
+    const item: PlacedEdge = { from, to, lane: 0 };
+    const pair = Math.min(from.index, to.index) * placed.size + Math.max(from.index, to.index);
+    const first = pairs.get(pair);
+    if (first) {
+      first.lane = 1;
+      first.parallelCount = (first.parallelCount ?? 1) + 1;
+      item.lane = first.parallelCount;
+    } else {
+      pairs.set(pair, item);
+    }
+    batch.edges.push(item);
+    from.degree++;
+    if (from !== to) to.degree++;
+    edgeCount++;
+  }
+  return { tiles, placed, edgeBatches: [...batches.values()], edgeCount };
+}
+
+export function moveGraphNode(scene: GraphScene, id: string, position: Point): boolean {
+  const item = scene.placed.get(id);
+  if (!item || !Number.isFinite(position.x) || !Number.isFinite(position.y)) return false;
+  const previous = tileKey(item.position.x, item.position.y);
+  const next = tileKey(position.x, position.y);
+  if (previous !== next) {
+    const tile = scene.tiles.get(previous);
+    tile?.delete(item);
+    if (!tile?.size) scene.tiles.delete(previous);
+    addToTile(scene.tiles, next, item);
+  }
+  item.position = position;
+  return true;
+}
+
+function visibleTiles(tiles: GraphScene['tiles'], bounds: Bounds): Iterable<Set<PlacedNode>> {
+  const x0 = Math.floor(bounds.left / TILE);
+  const x1 = Math.floor(bounds.right / TILE);
+  const y0 = Math.floor(bounds.top / TILE);
+  const y1 = Math.floor(bounds.bottom / TILE);
+  if ((x1 - x0 + 1) * (y1 - y0 + 1) >= tiles.size * 2) return tiles.values();
+  const visible: Set<PlacedNode>[] = [];
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+    const tile = tiles.get(`${x}:${y}`);
+    if (tile) visible.push(tile);
+  }
+  return visible;
+}
+
+function appendLine(ctx: CanvasRenderingContext2D, x: number, y: number, tx: number, ty: number, bounds: Bounds) {
+  const { left, right, top, bottom } = bounds;
+  if ((x < left && tx < left) || (x > right && tx > right) ||
+      (y < top && ty < top) || (y > bottom && ty > bottom)) return false;
+  if (x >= left && x <= right && tx >= left && tx <= right &&
+      y >= top && y <= bottom && ty >= top && ty <= bottom) {
+    ctx.moveTo(x, y);
+    ctx.lineTo(tx, ty);
+    return true;
+  }
+
+  // Keep a crossing segment even when both endpoints are outside the viewport.
+  const dx = tx - x;
+  const dy = ty - y;
+  const xEnter = dx === 0 ? 0 : ((dx > 0 ? left : right) - x) / dx;
+  const xLeave = dx === 0 ? 1 : ((dx > 0 ? right : left) - x) / dx;
+  const yEnter = dy === 0 ? 0 : ((dy > 0 ? top : bottom) - y) / dy;
+  const yLeave = dy === 0 ? 1 : ((dy > 0 ? bottom : top) - y) / dy;
+  const enter = Math.max(0, xEnter, yEnter);
+  const leave = Math.min(1, xLeave, yLeave);
+  if (enter > leave) return false;
+  ctx.moveTo(x + dx * enter, y + dy * enter);
+  ctx.lineTo(x + dx * leave, y + dy * leave);
+  return true;
+}
+
+function appendEdge(ctx: CanvasRenderingContext2D, edge: PlacedEdge, zoom: number, pan: Point, bounds: Bounds, straight: boolean) {
+  const { from, to, lane } = edge;
+  const x = from.position.x * zoom + pan.x;
+  const y = from.position.y * zoom + pan.y;
+  const tx = to.position.x * zoom + pan.x;
+  const ty = to.position.y * zoom + pan.y;
+  const dx = tx - x;
+  const dy = ty - y;
+  const extent = Math.max(Math.abs(dx), Math.abs(dy));
+  if (!extent) {
+    const radius = 22 + Math.min(15, zoom * 10) + lane * 4;
+    if (x + radius < bounds.left || x - radius > bounds.right || y < bounds.top || y - radius > bounds.bottom) return false;
+    ctx.moveTo(x, y);
+    ctx.bezierCurveTo(x + radius, y - radius, x - radius, y - radius, x, y);
+    return true;
+  }
+  if (!lane && straight) return appendLine(ctx, x, y, tx, ty, bounds);
+
+  const orientation = from.index < to.index ? 1 : -1;
+  const offset = lane % 2 ? (lane + 1) / 2 : -lane / 2;
+  const bend = lane ? Math.min(17, extent * 0.24) * offset * orientation : Math.min(72, extent * 0.16);
+  const cx = (x + tx) / 2 - dy / extent * bend;
+  const cy = (y + ty) / 2 + dx / extent * bend;
+  // A quadratic curve stays inside the convex hull of its endpoints and control point.
+  if (Math.max(x, tx, cx) < bounds.left || Math.min(x, tx, cx) > bounds.right ||
+      Math.max(y, ty, cy) < bounds.top || Math.min(y, ty, cy) > bounds.bottom) return false;
+  ctx.moveTo(x, y);
+  ctx.quadraticCurveTo(cx, cy, tx, ty);
+  return true;
+}
+
+function drawEdges(ctx: CanvasRenderingContext2D, scene: GraphScene, width: number, height: number,
+  zoom: number, pan: Point, focus: PlacedNode | undefined) {
+  const neighbors = new Set<string>();
+  const highlighted = new Map<EdgeBatch, PlacedEdge[]>();
+  const bounds = { left: -3, top: -3, right: width + 3, bottom: height + 3 };
+  const dense = scene.edgeCount > 7_000;
+  for (const batch of scene.edgeBatches) {
+    const selected: PlacedEdge[] = [];
+    ctx.strokeStyle = batch.color;
+    const detail = zoom / (zoom + 0.22);
+    ctx.globalAlpha = focus
+      ? (batch.structural ? 0.045 : 0.18)
+      : (batch.structural ? 0.10 + 0.13 * detail : 0.38 + 0.22 * detail);
+    ctx.lineWidth = dense || batch.structural ? 0.65 : 1.05;
+    ctx.beginPath();
+    let segments = 0;
+    for (const edge of batch.edges) {
+      if (focus && (edge.from === focus || edge.to === focus)) {
+        selected.push(edge);
+        neighbors.add((edge.from === focus ? edge.to : edge.from).node.id);
+      } else if (appendEdge(ctx, edge, zoom, pan, bounds, dense)) {
+        // Bound each native stroke path without reducing the number of edges.
+        if (++segments === 4096) {
+          ctx.stroke();
+          ctx.beginPath();
+          segments = 0;
+        }
+      }
+    }
+    if (segments) ctx.stroke();
+    if (selected.length) highlighted.set(batch, selected);
+  }
+
+  ctx.globalAlpha = 0.94;
+  ctx.lineWidth = 1.7;
+  for (const [batch, edges] of highlighted) {
+    ctx.strokeStyle = batch.color;
+    ctx.beginPath();
+    let segments = 0;
+    for (const edge of edges) {
+      if (appendEdge(ctx, edge, zoom, pan, bounds, dense) && ++segments === 4096) {
+        ctx.stroke();
+        ctx.beginPath();
+        segments = 0;
+      }
+    }
+    if (segments) ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  return neighbors;
+}
+
+function drawRegions(ctx: CanvasRenderingContext2D, regions: readonly GraphLayoutRegion[], width: number, height: number,
+  zoom: number, pan: Point, dark: boolean) {
+  const headers: { label: string; x: number; y: number; width: number }[] = [];
+  for (const [index, region] of regions.entries()) {
+    const w = region.width * zoom;
+    const h = region.height * zoom;
+    const x = region.x * zoom + pan.x;
+    const y = region.y * zoom + pan.y;
+    const centerX = x + w / 2;
+    const centerY = y + h / 2;
+    const rx = w * 0.66;
+    const ry = h * 0.68;
+    if (w < 9 || h < 9 || centerX + rx < 0 || centerX - rx > width || centerY + ry < 0 || centerY - ry > height) continue;
+    const tint = REGION_TINTS[index % REGION_TINTS.length];
+    ctx.save();
+    ctx.translate(centerX, centerY);
+    ctx.scale(rx, ry);
+    const gradient = ctx.createRadialGradient(0, 0, 0.12, 0, 0, 1);
+    gradient.addColorStop(0, `rgba(${tint},${dark ? 0.18 : 0.16})`);
+    gradient.addColorStop(0.52, `rgba(${tint},${dark ? 0.10 : 0.08})`);
+    gradient.addColorStop(1, `rgba(${tint},0)`);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+
+    const labelY = y + Math.min(26, h * 0.15);
+    if (w >= 104 && h >= 48 && centerX >= 0 && centerX <= width && labelY >= 0 && labelY <= height &&
+        (!region.anchorId || zoom < 0.56)) {
+      const label = region.label.length > 34 ? `…${region.label.slice(-33)}` : region.label;
+      headers.push({ label, x: centerX, y: labelY, width: Math.min(w - 24, 220) });
+    }
+  }
+  return headers;
+}
+
+export function drawGraph(
+  ctx: CanvasRenderingContext2D,
+  scene: GraphScene,
+  regions: readonly GraphLayoutRegion[],
+  { width, height, zoom, pan, selectedId, activeId, dark }: {
+    width: number; height: number; zoom: number; pan: Point; selectedId: string | null;
+    activeId?: string | null; dark: boolean;
+  },
+): DrawnNode[] {
+  ctx.clearRect(0, 0, width, height);
+  const focus = scene.placed.get(activeId ?? selectedId ?? '');
+  const headers = drawRegions(ctx, regions, width, height, zoom, pan, dark);
+  const neighbors = drawEdges(ctx, scene, width, height, zoom, pan, focus);
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  ctx.font = '600 11px ui-sans-serif, system-ui, sans-serif';
+  ctx.fillStyle = dark ? '#b5c4d9' : '#4f637d';
+  for (const { label, x, y, width: maxWidth } of headers) ctx.fillText(label, x, y, maxWidth);
+
+  const pad = 25;
+  const bounds = { left: (-pan.x - pad) / zoom, top: (-pan.y - pad) / zoom,
+    right: (width - pan.x + pad) / zoom, bottom: (height - pan.y + pad) / zoom };
+  const overview = scene.placed.size > 180 && zoom < 0.45;
+  // Only the node glyphs compete for screen space. The edge pass resolves all endpoints directly.
+  const cellSize = Math.max(overview ? 7 : 12, Math.ceil(Math.sqrt(width * height / 3200)));
+  const cells = new Map<number, { point: DrawnNode; priority: number }>();
+  const columns = Math.ceil((width + pad * 2) / cellSize) + 2;
+  const raised: DrawnNode[] = [];
+  for (const tile of visibleTiles(scene.tiles, bounds)) for (const item of tile) {
+    const { node, position, color, landmark, degree } = item;
+    const x = position.x * zoom + pan.x;
+    const y = position.y * zoom + pan.y;
+    if (x < -pad || x > width + pad || y < -pad || y > height + pad) continue;
+    const pinned = node.id === selectedId || node.id === activeId;
+    const key = Math.floor((y + pad) / cellSize) * columns + Math.floor((x + pad) / cellSize);
+    const priority = degree + Number(landmark) * 12 + Number(neighbors.has(node.id)) * 24;
+    if (!pinned && (cells.get(key)?.priority ?? -1) >= priority) continue;
+    const weight = Math.min(3.2, Math.log2(degree + 1) * 0.38);
+    const radius = pinned ? 10.5 : landmark ? Math.min(10, 3.6 + zoom * 3.2 + weight) :
+      Math.min(7, 1.8 + zoom * 2.9 + weight * (overview ? 0.64 : 1));
+    const point = { node, position, color, landmark, x, y, radius };
+    if (pinned) raised.push(point);
+    else cells.set(key, { point, priority });
+  }
+  raised.sort((a, b) => Number(a.node.id === activeId) - Number(b.node.id === activeId));
+  const shown = [...Array.from(cells.values(), ({ point }) => point), ...raised];
+  const labelSlot = ({ x, y, radius }: DrawnNode) => `${Math.floor(x / 126)}:${Math.floor((y + radius + 11) / 23)}`;
+  const labelSlots = new Set(raised.map(labelSlot));
+  let labels = 0;
+  for (const item of shown) {
+    const { x, y, radius, node, color, landmark } = item;
+    const pinned = node.id === selectedId || node.id === activeId;
+    const connected = neighbors.has(node.id);
+    ctx.globalAlpha = focus && !pinned && !connected ? 0.36 : 1;
+    ctx.beginPath();
+    if (node.type === 'APIEndpoint') {
+      ctx.moveTo(x, y - radius);
+      ctx.lineTo(x + radius, y);
+      ctx.lineTo(x, y + radius);
+      ctx.lineTo(x - radius, y);
+      ctx.closePath();
+    } else if (node.type === 'Module' || node.type === 'Class' || node.type === 'DBTable') {
+      ctx.roundRect(x - radius, y - radius, radius * 2, radius * 2, Math.min(3, radius / 2));
+    } else {
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+    }
+    ctx.fillStyle = node.type === 'Subsystem' && dark ? '#92a2bb' :
+      node.type === 'Document' && !dark ? '#a9b6c8' : color;
+    ctx.fill();
+    if (pinned) {
+      ctx.strokeStyle = dark ? '#eceff4' : '#283a55';
+      ctx.lineWidth = node.id === activeId ? 2.8 : 2;
+      ctx.stroke();
+    }
+    const slot = labelSlot(item);
+    const showLabel = zoom >= 0.56 || (landmark && zoom >= 0.3 && node.type !== 'Subsystem');
+    if (!pinned && ((!showLabel && !connected) || (focus && !connected) || labels >= 90 || labelSlots.has(slot))) continue;
+    labelSlots.add(slot);
+    labels++;
+    const label = node.name.length > 34 ? `${node.name.slice(0, 31)}…` : node.name;
+    const labelY = y + radius + 9;
+    ctx.strokeStyle = dark ? '#2e3440' : '#eceff4';
+    ctx.lineWidth = 3;
+    ctx.strokeText(label, x, labelY, 150);
+    ctx.fillStyle = dark ? '#eceff4' : '#22334b';
+    ctx.fillText(label, x, labelY, 150);
+  }
+  ctx.globalAlpha = 1;
+  return shown;
+}

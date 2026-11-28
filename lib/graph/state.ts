@@ -1,7 +1,6 @@
 import { parseGraphData } from '../graphValidation';
-import { computeLayout } from './layout';
+import { computeAtlasLayout, type GraphLayoutRegion } from './layout';
 import { _demoStore } from './demoNodes';
-import { _demoPositions } from './demoPositions';
 import { _allDemoEdges } from './demo';
 import type { GraphData, GraphEdge, GraphNode, NodeStore } from './types';
 
@@ -11,13 +10,19 @@ import type { GraphData, GraphEdge, GraphNode, NodeStore } from './types';
 let _nodeStore: NodeStore = {};
 let _edges: GraphEdge[] = [];
 let _positions: Record<string, { x: number; y: number }> = {};
+let _regions: GraphLayoutRegion[] = [];
 let _loaded = false;
 /** Bumped on every load/reset — chat payload caching is keyed on it. */
 let _graphVersion = 0;
+let _demoLayout: ReturnType<typeof computeAtlasLayout> | undefined;
+
+function demoLayout() {
+  return _demoLayout ??= computeAtlasLayout(Object.values(_demoStore), _allDemoEdges);
+}
 
 /**
  * Loads pipeline output into the graph store, replacing the demo data.
- * Derives edges from direct_dependencies and computes a layered layout.
+ * Derives edges from direct dependencies and computes the atlas layout.
  */
 export function loadGraphData(nodes: GraphNode[], suppliedEdges?: GraphEdge[]): void {
   const graph = suppliedEdges?.length
@@ -30,11 +35,12 @@ export function activateValidatedGraph(graph: GraphData): void {
   const store: NodeStore = Object.create(null);
   for (const n of graph.nodes) store[n.id] = n;
   const edges = graph.edges;
-  const positions = computeLayout(graph.nodes, edges);
+  const { positions, regions } = computeAtlasLayout(graph.nodes, edges);
 
   _nodeStore = store;
   _edges = edges;
   _positions = positions;
+  _regions = regions;
   _loaded = true;
   _graphVersion++;
 }
@@ -44,13 +50,15 @@ export function resetGraphData(): void {
   _nodeStore = {};
   _edges = [];
   _positions = {};
+  _regions = [];
   _graphVersion++;
 }
 
 export function isDemoGraphActive(): boolean { return !_loaded; }
 
 export const activeStore = () => _loaded ? _nodeStore : _demoStore;
-export const activePositions = () => _loaded ? _positions : _demoPositions;
+export const activePositions = () => _loaded ? _positions : demoLayout().positions;
+export const activeRegions = () => _loaded ? _regions : demoLayout().regions;
 /** Returns dynamic edges when loaded, otherwise the expanded demo edges. Works with Array methods. */
 export function getGraphEdges(): GraphEdge[] {
   return _loaded ? _edges : _allDemoEdges;

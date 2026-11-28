@@ -1,14 +1,109 @@
-import { nodeStore, initialGraphEdges, renderNodePositions } from '@/lib/graphStore';
+import { useMemo } from 'react';
+import { activePositions, activeStore, getGraphEdges } from '@/lib/graph/state';
+import type { GraphEdge, GraphNode, NodeStore } from '@/lib/graphStore';
+import type { ChangelogDiffData } from '@/lib/chatContract';
 import { ZoomIn, ZoomOut, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { ExplorerModel } from '@/app/explorer/_hooks/useExplorerModel';
 import { renderNodeBackdropMask, renderNodeShape } from '@/app/explorer/_components/NodeGlyph';
 
+const MAX_PREVIEW_NODES = 160;
+const MAX_PREVIEW_EDGES = 320;
+const MAX_BYPASS_EDGES = 96;
+
+function collectBypassEdges(edges: GraphEdge[], removed: Set<string>) {
+  const neighbors = new Map<string, { incoming: Set<string>; outgoing: Set<string> }>();
+  function neighborsFor(id: string) {
+    let entry = neighbors.get(id);
+    if (!entry) {
+      entry = { incoming: new Set(), outgoing: new Set() };
+      neighbors.set(id, entry);
+    }
+    return entry;
+  }
+
+  for (const { source, target } of edges) {
+    if (removed.has(target)) neighborsFor(target).incoming.add(source);
+    if (removed.has(source) && !removed.has(target)) neighborsFor(source).outgoing.add(target);
+  }
+
+  const bypassEdges = new Map<string, { id: string; source: string; target: string }>();
+  for (const { incoming, outgoing } of neighbors.values()) {
+    for (const source of incoming) {
+      for (const target of outgoing) {
+        if (source === target) continue;
+        const id = JSON.stringify([source, target]);
+        if (bypassEdges.has(id)) continue;
+        if (bypassEdges.size === MAX_BYPASS_EDGES) return { bypassEdges: [...bypassEdges.values()], bypassLimited: true };
+        bypassEdges.set(id, { id, source, target });
+      }
+    }
+  }
+  return { bypassEdges: [...bypassEdges.values()], bypassLimited: false };
+}
+
+function createComparisonPreview(diff: ChangelogDiffData, store: NodeStore, graphEdges: GraphEdge[], positions: ReturnType<typeof activePositions>) {
+  const removed = new Set(diff.removed_node_ids);
+  const impacted = new Set(diff.impacted_node_ids);
+  const modifiedIds = new Set(diff.added_or_modified_nodes.map(node => node.id));
+  const modifiedNames = new Set(diff.added_or_modified_nodes.map(node => node.name));
+  const isModified = (node: GraphNode) => modifiedIds.has(node.id) || modifiedNames.has(node.name);
+  let nodes = Object.values(store);
+  let edges = graphEdges;
+  const isScoped = nodes.length > MAX_PREVIEW_NODES || edges.length > MAX_PREVIEW_EDGES;
+
+  if (isScoped) {
+    const changed: string[] = [];
+    const impactedNodes: string[] = [];
+    for (const node of nodes) {
+      if (!positions[node.id]) continue;
+      if (removed.has(node.id) || isModified(node)) {
+        if (changed.length < MAX_PREVIEW_NODES) changed.push(node.id);
+      } else if (impacted.has(node.id) && impactedNodes.length < MAX_PREVIEW_NODES) {
+        impactedNodes.push(node.id);
+      }
+    }
+    const affected = new Set([...changed, ...impactedNodes].slice(0, MAX_PREVIEW_NODES));
+    if (!affected.size) return { nodes: [], edges: [], removed, impacted, isModified, isScoped, bypassEdges: [], bypassLimited: false };
+
+    const visible = new Set(affected);
+    for (const { source, target } of graphEdges) {
+      if (visible.size === MAX_PREVIEW_NODES) break;
+      if (affected.has(source) && positions[target]) visible.add(target);
+      else if (affected.has(target) && positions[source]) visible.add(source);
+    }
+    nodes = [...visible].map(id => store[id]).filter(node => node !== undefined);
+
+    const affectedEdges: GraphEdge[] = [];
+    const contextEdges: GraphEdge[] = [];
+    for (const edge of graphEdges) {
+      if (!visible.has(edge.source) || !visible.has(edge.target)) continue;
+      if (affected.has(edge.source) || affected.has(edge.target)) {
+        affectedEdges.push(edge);
+        if (affectedEdges.length === MAX_PREVIEW_EDGES) break;
+      } else if (contextEdges.length < MAX_PREVIEW_EDGES) {
+        contextEdges.push(edge);
+      }
+    }
+    edges = [...affectedEdges, ...contextEdges.slice(0, MAX_PREVIEW_EDGES - affectedEdges.length)];
+  } else {
+    nodes = nodes.filter(node => positions[node.id]);
+    edges = graphEdges.filter(edge => positions[edge.source] && positions[edge.target]);
+  }
+
+  return { nodes, edges, removed, impacted, isModified, isScoped, ...collectBypassEdges(edges, removed) };
+}
+
 export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChangelogDiff, diffPan, diffZoom, setDiffZoom, handleDiffMouseDown, handleDiffMouseMove, handleDiffMouseUp, handleDiffWheel, centerDiffView }: Pick<ExplorerModel, 'theme' | 'activeChangelogDiff' | 'setActiveChangelogDiff' | 'diffPan' | 'diffZoom' | 'setDiffZoom' | 'handleDiffMouseDown' | 'handleDiffMouseMove' | 'handleDiffMouseUp' | 'handleDiffWheel' | 'centerDiffView'>) {
+  const store = activeStore();
+  const graphEdges = getGraphEdges();
+  const positions = activePositions();
+  const preview = useMemo(() => activeChangelogDiff && createComparisonPreview(activeChangelogDiff, store, graphEdges, positions), [activeChangelogDiff, store, graphEdges, positions]);
+
   return (<>
       {/* SIDE-BY-SIDE GRAPH CHANGELOG PREDICTOR DIFF MODAL */}
       <AnimatePresence>
-        {activeChangelogDiff && (
+        {activeChangelogDiff && preview && (
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -82,6 +177,15 @@ export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChang
                 </div>
               </div>
 
+              {(preview.isScoped || preview.bypassLimited) && (
+                <p className="mt-2 text-xs font-bold text-[#4C566A] dark:text-[#D8DEE9]">
+                  {preview.isScoped && (preview.nodes.length
+                    ? `Changed neighborhood preview · ${preview.nodes.length} nodes · ${preview.edges.length} original connections.`
+                    : 'No existing graph nodes match the predicted changes.')}
+                  {preview.bypassLimited && ' Some re-routed connections are omitted.'}
+                </p>
+              )}
+
               {/* Side-by-Side Dual Viewport Canvases */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 mt-4 min-h-0">
                 {/* Left Panel: BEFORE CHANGE (Current Baseline Topology) */}
@@ -107,9 +211,9 @@ export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChang
                     >
                       <g transform={`translate(${diffPan.x}, ${diffPan.y}) scale(${diffZoom})`}>
                         {/* Connection Lines in Solid Black */}
-                        {initialGraphEdges.map(edge => {
-                          const s = renderNodePositions[edge.source];
-                          const t = renderNodePositions[edge.target];
+                        {preview.edges.map(edge => {
+                          const s = positions[edge.source];
+                          const t = positions[edge.target];
                           if (!s || !t) return null;
                           return (
                             <line
@@ -122,9 +226,8 @@ export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChang
                           );
                         })}
 
-                        {/* All Nodes at 100% Opacity */}
-                        {Object.values(nodeStore).map(node => {
-                          const pos = renderNodePositions[node.id];
+                        {preview.nodes.map(node => {
+                          const pos = positions[node.id];
                           if (!pos) return null;
                           return (
                             <g
@@ -168,11 +271,11 @@ export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChang
                     >
                       <g transform={`translate(${diffPan.x}, ${diffPan.y}) scale(${diffZoom})`}>
                         {/* 1. Remaining Edges + Color-Coded Connection Lines */}
-                        {initialGraphEdges.map(edge => {
-                          const isRemoved = activeChangelogDiff.removed_node_ids.includes(edge.source) || activeChangelogDiff.removed_node_ids.includes(edge.target);
-                          const isImpacted = activeChangelogDiff.impacted_node_ids.includes(edge.source) || activeChangelogDiff.impacted_node_ids.includes(edge.target);
-                          const s = renderNodePositions[edge.source];
-                          const t = renderNodePositions[edge.target];
+                        {preview.edges.map(edge => {
+                          const isRemoved = preview.removed.has(edge.source) || preview.removed.has(edge.target);
+                          const isImpacted = preview.impacted.has(edge.source) || preview.impacted.has(edge.target);
+                          const s = positions[edge.source];
+                          const t = positions[edge.target];
                           if (!s || !t) return null;
 
                           let strokeColor = "#000000";
@@ -201,44 +304,29 @@ export function ChangelogComparison({ theme, activeChangelogDiff, setActiveChang
                         })}
 
                         {/* 2. Resultant Re-routed Bypass Edges in Dark Green */}
-                        {(() => {
-                          const bypassEdges: { id: string; x1: number; y1: number; x2: number; y2: number }[] = [];
-                          activeChangelogDiff.removed_node_ids.forEach(removedId => {
-                            const incomingSources = initialGraphEdges.filter(e => e.target === removedId).map(e => e.source);
-                            const outgoingTargets = initialGraphEdges.filter(e => e.source === removedId).map(e => e.target);
-
-                            incomingSources.forEach(src => {
-                              outgoingTargets.forEach(tgt => {
-                                if (src !== tgt && !activeChangelogDiff.removed_node_ids.includes(tgt)) {
-                                  const s = renderNodePositions[src];
-                                  const t = renderNodePositions[tgt];
-                                  if (s && t) {
-                                    bypassEdges.push({ id: `bypass-${src}-${tgt}`, x1: s.x, y1: s.y, x2: t.x, y2: t.y });
-                                  }
-                                }
-                              });
-                            });
-                          });
-
-                          return bypassEdges.map(b => (
+                        {preview.bypassEdges.map(edge => {
+                          const s = positions[edge.source];
+                          const t = positions[edge.target];
+                          if (!s || !t) return null;
+                          return (
                             <line
-                              key={b.id}
-                              x1={b.x1} y1={b.y1} x2={b.x2} y2={b.y2}
+                              key={edge.id}
+                              x1={s.x} y1={s.y} x2={t.x} y2={t.y}
                               stroke="#15803D" // Dark Green for new bypass
                               strokeWidth="3.5"
                               strokeDasharray="6 6"
                               opacity={1}
                             />
-                          ));
-                        })()}
+                          );
+                        })}
 
-                        {/* 3. All Nodes at 100% Opacity with Color-Coded Circular Highlight Rings */}
-                        {Object.values(nodeStore).map(node => {
-                          const isRemoved = activeChangelogDiff.removed_node_ids.includes(node.id);
-                          const isModified = activeChangelogDiff.added_or_modified_nodes.some(n => n.id === node.id || n.name === node.name);
-                          const isImpacted = activeChangelogDiff.impacted_node_ids.includes(node.id);
+                        {/* 3. Nodes with Color-Coded Circular Highlight Rings */}
+                        {preview.nodes.map(node => {
+                          const isRemoved = preview.removed.has(node.id);
+                          const isModified = preview.isModified(node);
+                          const isImpacted = preview.impacted.has(node.id);
 
-                          const pos = renderNodePositions[node.id];
+                          const pos = positions[node.id];
                           if (!pos) return null;
 
                           return (

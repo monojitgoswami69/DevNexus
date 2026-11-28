@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { ChevronDown, FileCode, Folder, Map as MapIcon } from 'lucide-react';
 import { getDemoGraphData, type GraphNode } from '@/lib/graphStore';
 import type { ExplorerModel } from '../_hooks/useExplorerModel';
+import { GraphListPage } from './GraphListPage';
 
 interface Directory {
   folders: Map<string, Directory>;
@@ -34,11 +35,11 @@ function buildOutline(nodes: GraphNode[]) {
 }
 
 function NodeList({ nodes, select }: { nodes: GraphNode[]; select: (n: GraphNode) => void }) {
-  return <ul>{nodes.map(node => <li key={node.id}>
+  return <GraphListPage items={nodes}>{page => <ul>{page.map(node => <li key={node.id}>
     <button className="w-full px-2 py-1 text-left hover:underline break-words" onClick={() => select(node)}>
       {node.name} <span className="opacity-65 text-[10px]">{node.type}</span>
     </button>
-  </li>)}</ul>;
+  </li>)}</ul>}</GraphListPage>;
 }
 
 function OutlineBranch({ title, children }: { title: ReactNode; children: ReactNode }) {
@@ -50,16 +51,18 @@ function OutlineBranch({ title, children }: { title: ReactNode; children: ReactN
 }
 
 function FolderContents({ folder, select }: { folder: Directory; select: (node: GraphNode) => void }) {
-  return <>
-    {Array.from(folder.folders.keys()).sort().map(name => <OutlineBranch key={'d/' + name}
-      title={<><Folder className="mr-1 inline h-4 w-4" />{name}</>}>
+  const entries = useMemo(() => [
+    ...[...folder.folders.keys()].sort().map(name => ({ name, directory: true })),
+    ...[...folder.files.keys()].sort().map(name => ({ name, directory: false })),
+  ], [folder]);
+  return <GraphListPage items={entries}>{page => page.map(({ name, directory }) => directory
+    ? <OutlineBranch key={'d/' + name} title={<><Folder className="mr-1 inline h-4 w-4" />{name}</>}>
       <FolderContents folder={folder.folders.get(name)!} select={select} />
-    </OutlineBranch>)}
-    {Array.from(folder.files.keys()).sort().map(name => <OutlineBranch key={'f/' + name}
-      title={<><FileCode className="mr-1 inline h-4 w-4" />{name}</>}>
+    </OutlineBranch>
+    : <OutlineBranch key={'f/' + name} title={<><FileCode className="mr-1 inline h-4 w-4" />{name}</>}>
       <NodeList nodes={folder.files.get(name)!} select={select} />
-    </OutlineBranch>)}
-  </>;
+    </OutlineBranch>
+  )}</GraphListPage>;
 }
 
 export function RepositoryOutline({ snapshot, hideGraph, centerOnNode }: Pick<ExplorerModel, 'snapshot' | 'hideGraph' | 'centerOnNode'>) {

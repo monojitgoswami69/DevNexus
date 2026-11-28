@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { nodeStore, renderNodePositions } from '@/lib/graphStore';
+import { renderNodePositions } from '@/lib/graphStore';
 import type { ChangelogDiffData } from '@/lib/chatEngine';
 
 export function useDiffViewport() {
@@ -30,11 +30,17 @@ export function useDiffViewport() {
 
   const centerDiffView = useCallback((diff: ChangelogDiffData | null) => {
     if (!diff) return;
-    const targetIds = [...diff.impacted_node_ids, ...diff.removed_node_ids];
-    const targetPositions = Object.values(nodeStore)
-      .filter(n => targetIds.includes(n.id))
-      .map(n => renderNodePositions[n.id])
-      .filter(p => p !== undefined);
+    const targetIds = new Set([
+      ...diff.removed_node_ids,
+      ...diff.added_or_modified_nodes.map(node => node.id),
+      ...diff.impacted_node_ids,
+    ]);
+    const targetPositions = [];
+    for (const id of targetIds) {
+      const point = renderNodePositions[id];
+      if (point) targetPositions.push(point);
+      if (targetPositions.length === 160) break;
+    }
 
     let avgX = 450;
     let avgY = 300;

@@ -14,13 +14,10 @@ import { ChangelogComparison } from '@/app/explorer/_components/ChangelogCompari
 
 function ExplorerContent() {
   const model = useExplorerModel();
-  const { containerRef, handleMouseDown, handleMouseMove, handleMouseUp } = model;
+  const { containerRef } = model;
   return (
     <div
       ref={containerRef}
-      onMouseDown={handleMouseDown}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
       className="w-screen h-screen overflow-hidden bg-[#ECEFF4] dark:bg-[#2E3440] relative select-none text-[#2E3440] dark:text-[#ECEFF4] transition-colors duration-150"
     >
       <ExplorerToolbar {...model} />
