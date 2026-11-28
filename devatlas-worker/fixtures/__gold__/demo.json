@@ -1,0 +1,3128 @@
+{
+  "edges": [
+    {
+      "id": "e7",
+      "label": "HANDLES",
+      "source": "api-1",
+      "target": "fn-2"
+    },
+    {
+      "id": "e5",
+      "label": "HANDLES",
+      "source": "api-2",
+      "target": "fn-1"
+    },
+    {
+      "id": "e6",
+      "label": "HANDLES",
+      "source": "api-3",
+      "target": "fn-6"
+    },
+    {
+      "id": "e8",
+      "label": "HANDLES",
+      "source": "api-4",
+      "target": "fn-8"
+    },
+    {
+      "id": "e37",
+      "label": "HANDLES",
+      "source": "api-5",
+      "target": "fn-11"
+    },
+    {
+      "id": "e38",
+      "label": "HANDLES",
+      "source": "api-6",
+      "target": "fn-12"
+    },
+    {
+      "id": "e39",
+      "label": "HANDLES",
+      "source": "api-7",
+      "target": "fn-13"
+    },
+    {
+      "id": "e40",
+      "label": "HANDLES",
+      "source": "api-8",
+      "target": "fn-15"
+    },
+    {
+      "id": "e75",
+      "label": "AUTHORED",
+      "source": "auth-demo-alex",
+      "target": "mod-demo-utils"
+    },
+    {
+      "id": "e9",
+      "label": "HAS_METHOD",
+      "source": "cls-1",
+      "target": "fn-1"
+    },
+    {
+      "id": "e19",
+      "label": "HAS_METHOD",
+      "source": "cls-2",
+      "target": "fn-2"
+    },
+    {
+      "id": "e25",
+      "label": "HAS_METHOD",
+      "source": "cls-3",
+      "target": "fn-8"
+    },
+    {
+      "id": "e30",
+      "label": "HAS_METHOD",
+      "source": "cls-4",
+      "target": "fn-9"
+    },
+    {
+      "id": "e41",
+      "label": "HAS_METHOD",
+      "source": "cls-5",
+      "target": "fn-11"
+    },
+    {
+      "id": "e42",
+      "label": "HAS_METHOD",
+      "source": "cls-5",
+      "target": "fn-12"
+    },
+    {
+      "id": "e43",
+      "label": "HAS_METHOD",
+      "source": "cls-6",
+      "target": "fn-13"
+    },
+    {
+      "id": "e44",
+      "label": "HAS_METHOD",
+      "source": "cls-6",
+      "target": "fn-14"
+    },
+    {
+      "id": "e45",
+      "label": "HAS_METHOD",
+      "source": "cls-7",
+      "target": "fn-15"
+    },
+    {
+      "id": "e72",
+      "label": "RENDERS",
+      "source": "cmp-demo-card",
+      "target": "cmp-demo-button"
+    },
+    {
+      "id": "e74",
+      "label": "GOVERNS",
+      "source": "dec-demo-note",
+      "target": "fn-1"
+    },
+    {
+      "id": "e73",
+      "label": "DOCUMENTS",
+      "source": "doc-demo-readme",
+      "target": "srv-1"
+    },
+    {
+      "id": "e12",
+      "label": "CALLS",
+      "source": "fn-1",
+      "target": "fn-5"
+    },
+    {
+      "id": "e76",
+      "label": "PART_OF",
+      "source": "fn-1",
+      "target": "sub-demo-core"
+    },
+    {
+      "id": "e18",
+      "label": "WRITES_TO",
+      "source": "fn-10",
+      "target": "db-4"
+    },
+    {
+      "id": "e48",
+      "label": "READS_FROM",
+      "source": "fn-11",
+      "target": "db-7"
+    },
+    {
+      "id": "e49",
+      "label": "READS_FROM",
+      "source": "fn-11",
+      "target": "db-8"
+    },
+    {
+      "id": "e50",
+      "label": "USES",
+      "source": "fn-11",
+      "target": "pkg-9"
+    },
+    {
+      "id": "e51",
+      "label": "WRITES_TO",
+      "source": "fn-12",
+      "target": "db-8"
+    },
+    {
+      "id": "e52",
+      "label": "CALLS",
+      "source": "fn-12",
+      "target": "fn-16"
+    },
+    {
+      "id": "e53",
+      "label": "USES",
+      "source": "fn-12",
+      "target": "pkg-9"
+    },
+    {
+      "id": "e55",
+      "label": "READS_FROM",
+      "source": "fn-13",
+      "target": "db-9"
+    },
+    {
+      "id": "e54",
+      "label": "CALLS",
+      "source": "fn-13",
+      "target": "fn-14"
+    },
+    {
+      "id": "e56",
+      "label": "USES",
+      "source": "fn-13",
+      "target": "pkg-7"
+    },
+    {
+      "id": "e57",
+      "label": "USES",
+      "source": "fn-14",
+      "target": "pkg-6"
+    },
+    {
+      "id": "e60",
+      "label": "WRITES_TO",
+      "source": "fn-15",
+      "target": "db-11"
+    },
+    {
+      "id": "e61",
+      "label": "CALLS",
+      "source": "fn-15",
+      "target": "fn-16"
+    },
+    {
+      "id": "e62",
+      "label": "USES",
+      "source": "fn-15",
+      "target": "pkg-9"
+    },
+    {
+      "id": "e63",
+      "label": "WRITES_TO",
+      "source": "fn-16",
+      "target": "db-10"
+    },
+    {
+      "id": "e64",
+      "label": "USES",
+      "source": "fn-16",
+      "target": "pkg-8"
+    },
+    {
+      "id": "e67",
+      "label": "READS_FROM",
+      "source": "fn-17",
+      "target": "db-10"
+    },
+    {
+      "id": "e68",
+      "label": "CALLS",
+      "source": "fn-17",
+      "target": "fn-18"
+    },
+    {
+      "id": "e69",
+      "label": "WRITES_TO",
+      "source": "fn-18",
+      "target": "db-9"
+    },
+    {
+      "id": "e70",
+      "label": "USES",
+      "source": "fn-18",
+      "target": "pkg-7"
+    },
+    {
+      "id": "e22",
+      "label": "CALLS",
+      "source": "fn-2",
+      "target": "fn-3"
+    },
+    {
+      "id": "e21",
+      "label": "CALLS",
+      "source": "fn-2",
+      "target": "fn-4"
+    },
+    {
+      "id": "e23",
+      "label": "WRITES_TO",
+      "source": "fn-4",
+      "target": "db-2"
+    },
+    {
+      "id": "e24",
+      "label": "USES",
+      "source": "fn-4",
+      "target": "pkg-2"
+    },
+    {
+      "id": "e16",
+      "label": "READS_FROM",
+      "source": "fn-5",
+      "target": "db-1"
+    },
+    {
+      "id": "e17",
+      "label": "USES",
+      "source": "fn-5",
+      "target": "pkg-1"
+    },
+    {
+      "id": "e13",
+      "label": "CALLS",
+      "source": "fn-6",
+      "target": "fn-7"
+    },
+    {
+      "id": "e14",
+      "label": "WRITES_TO",
+      "source": "fn-7",
+      "target": "db-3"
+    },
+    {
+      "id": "e15",
+      "label": "USES",
+      "source": "fn-7",
+      "target": "pkg-5"
+    },
+    {
+      "id": "e27",
+      "label": "WRITES_TO",
+      "source": "fn-8",
+      "target": "db-5"
+    },
+    {
+      "id": "e28",
+      "label": "USES",
+      "source": "fn-8",
+      "target": "pkg-3"
+    },
+    {
+      "id": "e31",
+      "label": "READS_FROM",
+      "source": "fn-9",
+      "target": "db-6"
+    },
+    {
+      "id": "e32",
+      "label": "USES",
+      "source": "fn-9",
+      "target": "pkg-4"
+    },
+    {
+      "id": "e77",
+      "label": "RUNS",
+      "source": "job-demo-cron",
+      "target": "fn-8"
+    },
+    {
+      "id": "e71",
+      "label": "IMPORTS",
+      "source": "mod-demo-routes",
+      "target": "mod-demo-utils"
+    },
+    {
+      "id": "e1",
+      "label": "HANDLES",
+      "source": "srv-1",
+      "target": "api-1"
+    },
+    {
+      "id": "e2",
+      "label": "HANDLES",
+      "source": "srv-1",
+      "target": "api-2"
+    },
+    {
+      "id": "e3",
+      "label": "HANDLES",
+      "source": "srv-1",
+      "target": "api-3"
+    },
+    {
+      "id": "e4",
+      "label": "HANDLES",
+      "source": "srv-1",
+      "target": "api-4"
+    },
+    {
+      "id": "e33",
+      "label": "HANDLES",
+      "source": "srv-1",
+      "target": "api-5"
+    },
+    {
+      "id": "e34",
+      "label": "HANDLES",
+      "source": "srv-1",
+      "target": "api-6"
+    },
+    {
+      "id": "e35",
+      "label": "HANDLES",
+      "source": "srv-1",
+      "target": "api-7"
+    },
+    {
+      "id": "e36",
+      "label": "HANDLES",
+      "source": "srv-1",
+      "target": "api-8"
+    },
+    {
+      "id": "e86",
+      "label": "CONTAINS",
+      "source": "srv-1",
+      "target": "ass-demo-logo"
+    },
+    {
+      "id": "e87",
+      "label": "CONTAINS",
+      "source": "srv-1",
+      "target": "auth-demo-alex"
+    },
+    {
+      "id": "e83",
+      "label": "CONTAINS",
+      "source": "srv-1",
+      "target": "cmp-demo-button"
+    },
+    {
+      "id": "e82",
+      "label": "CONTAINS",
+      "source": "srv-1",
+      "target": "cmp-demo-card"
+    },
+    {
+      "id": "e85",
+      "label": "CONTAINS",
+      "source": "srv-1",
+      "target": "dec-demo-note"
+    },
+    {
+      "id": "e84",
+      "label": "CONTAINS",
+      "source": "srv-1",
+      "target": "doc-demo-readme"
+    },
+    {
+      "id": "e90",
+      "label": "CONTAINS",
+      "source": "srv-1",
+      "target": "inf-demo-compose"
+    },
+    {
+      "id": "e78",
+      "label": "DEPLOYS",
+      "source": "srv-1",
+      "target": "inf-demo-compose"
+    },
+    {
+      "id": "e89",
+      "label": "CONTAINS",
+      "source": "srv-1",
+      "target": "job-demo-cron"
+    },
+    {
+      "id": "e80",
+      "label": "CONTAINS",
+      "source": "srv-1",
+      "target": "mod-demo-routes"
+    },
+    {
+      "id": "e79",
+      "label": "CONTAINS",
+      "source": "srv-1",
+      "target": "mod-demo-utils"
+    },
+    {
+      "id": "e88",
+      "label": "CONTAINS",
+      "source": "srv-1",
+      "target": "sub-demo-core"
+    },
+    {
+      "id": "e81",
+      "label": "CONTAINS",
+      "source": "srv-1",
+      "target": "typ-demo-config"
+    },
+    {
+      "id": "e91",
+      "label": "CONTAINS",
+      "source": "srv-1",
+      "target": "wrk-demo-api"
+    },
+    {
+      "id": "e10",
+      "label": "CALLS",
+      "source": "srv-2",
+      "target": "fn-1"
+    },
+    {
+      "id": "e11",
+      "label": "CALLS",
+      "source": "srv-2",
+      "target": "fn-5"
+    },
+    {
+      "id": "e20",
+      "label": "CALLS",
+      "source": "srv-3",
+      "target": "fn-2"
+    },
+    {
+      "id": "e29",
+      "label": "CALLS",
+      "source": "srv-4",
+      "target": "fn-9"
+    },
+    {
+      "id": "e26",
+      "label": "CALLS",
+      "source": "srv-5",
+      "target": "fn-8"
+    },
+    {
+      "id": "e46",
+      "label": "CALLS",
+      "source": "srv-6",
+      "target": "fn-11"
+    },
+    {
+      "id": "e47",
+      "label": "CALLS",
+      "source": "srv-6",
+      "target": "fn-12"
+    },
+    {
+      "id": "e58",
+      "label": "CALLS",
+      "source": "srv-7",
+      "target": "fn-13"
+    },
+    {
+      "id": "e59",
+      "label": "CALLS",
+      "source": "srv-7",
+      "target": "fn-14"
+    },
+    {
+      "id": "e65",
+      "label": "CALLS",
+      "source": "srv-8",
+      "target": "fn-17"
+    },
+    {
+      "id": "e66",
+      "label": "CALLS",
+      "source": "srv-8",
+      "target": "fn-18"
+    }
+  ],
+  "nodes": [
+    {
+      "ai_analysis": "Primary customer checkout REST endpoint exposed on the API Gateway (/v1/checkout). Requires Bearer JWT authentication and JSON payload { order_id, amount_cents, card_token }. Validates input schema using OpenAPI v3 specs, verifies active user session claims, and delegates execution to processPaymentFlow in payment-service. Response returns 200 OK with payment_intent_id and order receipt confirmation.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-2",
+          "name": "processPaymentFlow",
+          "relationship": "HANDLES",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "HANDLES",
+          "type": "Service"
+        }
+      ],
+      "file_path": "cmd/gateway/routes.go",
+      "id": "api-1",
+      "line_range": {
+        "end": 60,
+        "start": 45
+      },
+      "method": "POST",
+      "name": "POST /v1/checkout",
+      "path": "/v1/checkout",
+      "type": "APIEndpoint"
+    },
+    {
+      "ai_analysis": "Public credential authentication endpoint exposed on /v1/auth/login. Accepts JSON payload containing { email, password }. Performs rate-limiting (max 10 attempts/15 min), invokes AuthHandler.authenticateRequest, verifies password hash via argon2id, generates RS256-signed JWT access token (1-hour expiry) and 64-character hex refresh token. Returns Set-Cookie HttpOnly secure session header.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-1",
+          "name": "authenticateRequest",
+          "relationship": "HANDLES",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "HANDLES",
+          "type": "Service"
+        }
+      ],
+      "file_path": "cmd/gateway/routes.go",
+      "id": "api-2",
+      "line_range": {
+        "end": 30,
+        "start": 15
+      },
+      "method": "POST",
+      "name": "POST /v1/auth/login",
+      "path": "/v1/auth/login",
+      "type": "APIEndpoint"
+    },
+    {
+      "ai_analysis": "Session extension endpoint exposed on /v1/auth/refresh. Accepts valid, unexpired refresh token payload or HttpOnly refresh cookie. Validates token signature against sessions_table in Redis, checks if user account is active, revokes previous refresh token string (rotation), and returns newly minted 1-hour access JWT token.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-6",
+          "name": "issueRefreshToken",
+          "relationship": "HANDLES",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "HANDLES",
+          "type": "Service"
+        }
+      ],
+      "file_path": "cmd/gateway/routes.go",
+      "id": "api-3",
+      "line_range": {
+        "end": 44,
+        "start": 32
+      },
+      "method": "POST",
+      "name": "POST /v1/auth/refresh",
+      "path": "/v1/auth/refresh",
+      "type": "APIEndpoint"
+    },
+    {
+      "ai_analysis": "Authenticated customer statement endpoint on /v2/billing/invoices. Accepts pagination params ?page=1&limit=20. Extracts user_id from JWT session claims, queries invoices_table in PostgreSQL, generates presigned S3 URLs for PDF invoice downloads, and returns JSON array of past billing records.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-8",
+          "name": "generateMonthlyInvoice",
+          "relationship": "HANDLES",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "HANDLES",
+          "type": "Service"
+        }
+      ],
+      "file_path": "cmd/gateway/routes.go",
+      "id": "api-4",
+      "line_range": {
+        "end": 78,
+        "start": 62
+      },
+      "method": "GET",
+      "name": "GET /v2/billing/invoices",
+      "path": "/v2/billing/invoices",
+      "type": "APIEndpoint"
+    },
+    {
+      "ai_analysis": "Authenticated profile read endpoint. Resolves the subject from gateway claims and returns the account profile with preference flags.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-11",
+          "name": "getCurrentProfile",
+          "relationship": "HANDLES",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "HANDLES",
+          "type": "Service"
+        }
+      ],
+      "file_path": "services/profile/routes.ts",
+      "id": "api-5",
+      "line_range": {
+        "end": 34,
+        "start": 18
+      },
+      "method": "GET",
+      "name": "GET /v1/profile/me",
+      "path": "/v1/profile/me",
+      "type": "APIEndpoint"
+    },
+    {
+      "ai_analysis": "Preference mutation endpoint. Validates a partial preference document, writes the user_preferences row, and publishes a profile.updated event.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-12",
+          "name": "updatePreferences",
+          "relationship": "HANDLES",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "HANDLES",
+          "type": "Service"
+        }
+      ],
+      "file_path": "services/profile/routes.ts",
+      "id": "api-6",
+      "line_range": {
+        "end": 58,
+        "start": 36
+      },
+      "method": "PATCH",
+      "name": "PATCH /v1/profile/preferences",
+      "path": "/v1/profile/preferences",
+      "type": "APIEndpoint"
+    },
+    {
+      "ai_analysis": "Tenant-scoped search endpoint. Parses query, filters unsafe operators, and delegates ranking to the search orchestration layer.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-13",
+          "name": "searchCatalog",
+          "relationship": "HANDLES",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "HANDLES",
+          "type": "Service"
+        }
+      ],
+      "file_path": "services/search/routes.py",
+      "id": "api-7",
+      "line_range": {
+        "end": 48,
+        "start": 22
+      },
+      "method": "GET",
+      "name": "GET /v1/search",
+      "path": "/v1/search",
+      "type": "APIEndpoint"
+    },
+    {
+      "ai_analysis": "Stripe webhook ingress. Verifies the signature, deduplicates event IDs, and emits payment lifecycle events for asynchronous consumers.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-15",
+          "name": "handleStripeWebhook",
+          "relationship": "HANDLES",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "HANDLES",
+          "type": "Service"
+        }
+      ],
+      "file_path": "services/payment/webhooks.ts",
+      "id": "api-8",
+      "line_range": {
+        "end": 104,
+        "start": 70
+      },
+      "method": "POST",
+      "name": "POST /v1/webhooks/stripe",
+      "path": "/v1/webhooks/stripe",
+      "type": "APIEndpoint"
+    },
+    {
+      "ai_analysis": "Branding asset referenced by the marketing pages and README.",
+      "assetKind": "image",
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "CONTAINS",
+          "type": "Service"
+        }
+      ],
+      "file_path": "assets/branding/devgraph-logo.png",
+      "id": "ass-demo-logo",
+      "line_range": null,
+      "name": "devgraph-logo.png",
+      "type": "Asset"
+    },
+    {
+      "ai_analysis": "Core contributor owning the auth helpers module and session revocation flow (42 commits on tracked files).",
+      "commitCount": 42,
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "mod-demo-utils",
+          "name": "helpers.ts",
+          "relationship": "AUTHORED",
+          "type": "Module"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "CONTAINS",
+          "type": "Service"
+        }
+      ],
+      "displayName": "dev_alex",
+      "file_path": null,
+      "id": "auth-demo-alex",
+      "line_range": null,
+      "name": "dev_alex",
+      "type": "Author"
+    },
+    {
+      "ai_analysis": "Go controller class (AuthHandler) handling HTTP transport parsing, payload deserialization, and error response formatting for authentication routes. Encapsulates session validation, header parsing (Authorization: Bearer), and claims context binding before delegating business logic to auth-service.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-1",
+          "name": "authenticateRequest",
+          "relationship": "HAS_METHOD",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [],
+      "extends": null,
+      "file_path": "src/controllers/auth_controller.go",
+      "id": "cls-1",
+      "line_range": {
+        "end": 110,
+        "start": 10
+      },
+      "name": "AuthHandler",
+      "type": "Class",
+      "visibility": "public"
+    },
+    {
+      "ai_analysis": "Python domain class (PaymentProcessor) wrapping transaction execution logic. Implements payment intent initialization, automatic retry strategies with exponential backoff for transient Stripe 5xx errors, database transaction scoping, and audit event dispatching.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-2",
+          "name": "processPaymentFlow",
+          "relationship": "HAS_METHOD",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [],
+      "extends": "BaseProcessor",
+      "file_path": "services/payment_service.py",
+      "id": "cls-2",
+      "line_range": {
+        "end": 220,
+        "start": 20
+      },
+      "name": "PaymentProcessor",
+      "type": "Class",
+      "visibility": "public"
+    },
+    {
+      "ai_analysis": "Python PDF rendering engine class (InvoiceBuilder). Loads Jinja2 HTML invoice templates, populates customer transaction line items from PostgreSQL, compiles CSS styles, and invokes pdfkit (wkhtmltopdf) to output binary PDF byte streams.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-8",
+          "name": "generateMonthlyInvoice",
+          "relationship": "HAS_METHOD",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [],
+      "extends": null,
+      "file_path": "services/billing/invoice_builder.py",
+      "id": "cls-3",
+      "line_range": {
+        "end": 140,
+        "start": 15
+      },
+      "name": "InvoiceBuilder",
+      "type": "Class",
+      "visibility": "public"
+    },
+    {
+      "ai_analysis": "Go notification routing class (NotificationRouter). Inspects user notification channel preferences (push notification vs email vs SMS), constructs protocol payloads, and dispatches tasks to FCM (sendPushNotification) or SendGrid APIs.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-9",
+          "name": "sendPushNotification",
+          "relationship": "HAS_METHOD",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [],
+      "extends": null,
+      "file_path": "services/notification/router.go",
+      "id": "cls-4",
+      "line_range": {
+        "end": 95,
+        "start": 8
+      },
+      "name": "NotificationRouter",
+      "type": "Class",
+      "visibility": "public"
+    },
+    {
+      "ai_analysis": "HTTP controller for profile reads and preference updates. Keeps transport validation separate from profile persistence and event publication.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-11",
+          "name": "getCurrentProfile",
+          "relationship": "HAS_METHOD",
+          "type": "Function"
+        },
+        {
+          "id": "fn-12",
+          "name": "updatePreferences",
+          "relationship": "HAS_METHOD",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [],
+      "extends": null,
+      "file_path": "services/profile/controller.ts",
+      "id": "cls-5",
+      "line_range": {
+        "end": 150,
+        "start": 12
+      },
+      "name": "ProfileController",
+      "type": "Class",
+      "visibility": "public"
+    },
+    {
+      "ai_analysis": "Coordinates query parsing, tenant filters, ranking, and result hydration for the search API.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-13",
+          "name": "searchCatalog",
+          "relationship": "HAS_METHOD",
+          "type": "Function"
+        },
+        {
+          "id": "fn-14",
+          "name": "rankSearchResults",
+          "relationship": "HAS_METHOD",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [],
+      "extends": "BaseSearchStrategy",
+      "file_path": "services/search/orchestrator.py",
+      "id": "cls-6",
+      "line_range": {
+        "end": 180,
+        "start": 10
+      },
+      "name": "SearchOrchestrator",
+      "type": "Class",
+      "visibility": "public"
+    },
+    {
+      "ai_analysis": "Webhook processor that verifies Stripe signatures, enforces idempotency, and translates provider payloads into internal domain events.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-15",
+          "name": "handleStripeWebhook",
+          "relationship": "HAS_METHOD",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [],
+      "extends": null,
+      "file_path": "services/payment/webhooks.ts",
+      "id": "cls-7",
+      "line_range": {
+        "end": 160,
+        "start": 18
+      },
+      "name": "WebhookProcessor",
+      "type": "Class",
+      "visibility": "public"
+    },
+    {
+      "ai_analysis": "Reusable status button component. Renders a color-coded pill for service health states.",
+      "commit_history": [],
+      "complexity": 3,
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "cmp-demo-card",
+          "name": "SummaryCard",
+          "relationship": "RENDERS",
+          "type": "Component"
+        },
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "CONTAINS",
+          "type": "Service"
+        }
+      ],
+      "exported": true,
+      "file_path": "components/StatusButton.tsx",
+      "framework": "react",
+      "id": "cmp-demo-button",
+      "line_range": {
+        "end": 34,
+        "start": 10
+      },
+      "name": "StatusButton",
+      "signature": "function StatusButton(props: StatusButtonProps): JSX.Element",
+      "type": "Component"
+    },
+    {
+      "ai_analysis": "React summary card component. Composes StatusButton and renders analytics chips; receives metric props from dashboard screens.",
+      "commit_history": [],
+      "complexity": 6,
+      "direct_dependencies": [
+        {
+          "id": "cmp-demo-button",
+          "name": "StatusButton",
+          "relationship": "RENDERS",
+          "type": "Component"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "CONTAINS",
+          "type": "Service"
+        }
+      ],
+      "exported": true,
+      "file_path": "components/SummaryCard.tsx",
+      "framework": "react",
+      "id": "cmp-demo-card",
+      "line_range": {
+        "end": 72,
+        "start": 18
+      },
+      "name": "SummaryCard",
+      "signature": "function SummaryCard(props: SummaryCardProps): JSX.Element",
+      "type": "Component"
+    },
+    {
+      "ai_analysis": "PostgreSQL database table storing primary user accounts. Columns: id (UUID PK), email (VARCHAR 255 UNIQUE), password_hash (VARCHAR 255), is_active (BOOLEAN), mfa_enabled (BOOLEAN), created_at (TIMESTAMP). Read-heavy workloads; indexed on email and id.",
+      "columns": [
+        {
+          "data_type": "uuid",
+          "name": "id"
+        },
+        {
+          "data_type": "varchar(255)",
+          "name": "email"
+        },
+        {
+          "data_type": "varchar(255)",
+          "name": "password_hash"
+        }
+      ],
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-5",
+          "name": "validateToken",
+          "relationship": "READS_FROM",
+          "type": "Function"
+        }
+      ],
+      "engine": "PostgreSQL",
+      "file_path": "migrations/001_create_users.sql",
+      "id": "db-1",
+      "line_range": {
+        "end": 35,
+        "start": 1
+      },
+      "name": "users_table",
+      "type": "DBTable"
+    },
+    {
+      "ai_analysis": "Durable outbox for replayable domain events. Stores publication state and correlation IDs for audit and incident recovery.",
+      "columns": [
+        {
+          "data_type": "uuid",
+          "name": "event_id"
+        },
+        {
+          "data_type": "varchar(80)",
+          "name": "aggregate_type"
+        },
+        {
+          "data_type": "jsonb",
+          "name": "payload"
+        }
+      ],
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-16",
+          "name": "publishDomainEvent",
+          "relationship": "WRITES_TO",
+          "type": "Function"
+        },
+        {
+          "id": "fn-17",
+          "name": "consumeOrderEvents",
+          "relationship": "READS_FROM",
+          "type": "Function"
+        }
+      ],
+      "engine": "PostgreSQL",
+      "file_path": "migrations/010_create_domain_events.sql",
+      "id": "db-10",
+      "line_range": {
+        "end": 60,
+        "start": 1
+      },
+      "name": "domain_events_table",
+      "type": "DBTable"
+    },
+    {
+      "ai_analysis": "Idempotency ledger for external payment webhooks. Prevents duplicate event processing during provider retries.",
+      "columns": [
+        {
+          "data_type": "varchar(255)",
+          "name": "provider_event_id"
+        },
+        {
+          "data_type": "varchar(40)",
+          "name": "provider"
+        },
+        {
+          "data_type": "timestamp",
+          "name": "processed_at"
+        }
+      ],
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-15",
+          "name": "handleStripeWebhook",
+          "relationship": "WRITES_TO",
+          "type": "Function"
+        }
+      ],
+      "engine": "PostgreSQL",
+      "file_path": "migrations/011_create_webhook_events.sql",
+      "id": "db-11",
+      "line_range": {
+        "end": 60,
+        "start": 1
+      },
+      "name": "webhook_events_table",
+      "type": "DBTable"
+    },
+    {
+      "ai_analysis": "PostgreSQL database table storing billing transactions and credit card charge logs. Columns: id (UUID PK), user_id (UUID FK -> users), stripe_intent_id (VARCHAR 255 UNIQUE), amount (BIGINT in cents), currency (VARCHAR 3), status (VARCHAR 50), created_at (TIMESTAMP).",
+      "columns": [
+        {
+          "data_type": "uuid",
+          "name": "id"
+        },
+        {
+          "data_type": "bigint",
+          "name": "amount"
+        }
+      ],
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-4",
+          "name": "chargeCreditCard",
+          "relationship": "WRITES_TO",
+          "type": "Function"
+        }
+      ],
+      "engine": "PostgreSQL",
+      "file_path": "migrations/002_create_transactions.sql",
+      "id": "db-2",
+      "line_range": {
+        "end": 45,
+        "start": 1
+      },
+      "name": "transactions_table",
+      "type": "DBTable"
+    },
+    {
+      "ai_analysis": "PostgreSQL / Redis hybrid table tracking active user refresh sessions. Columns: session_id (UUID PK), user_id (UUID FK -> users), token_hash (VARCHAR 255), expires_at (TIMESTAMP), ip_address (VARCHAR 45), is_revoked (BOOLEAN).",
+      "columns": [
+        {
+          "data_type": "uuid",
+          "name": "session_id"
+        },
+        {
+          "data_type": "timestamp",
+          "name": "expires_at"
+        }
+      ],
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-7",
+          "name": "revokeUserSession",
+          "relationship": "WRITES_TO",
+          "type": "Function"
+        }
+      ],
+      "engine": "PostgreSQL",
+      "file_path": "migrations/003_create_sessions.sql",
+      "id": "db-3",
+      "line_range": {
+        "end": 30,
+        "start": 1
+      },
+      "name": "sessions_table",
+      "type": "DBTable"
+    },
+    {
+      "ai_analysis": "Immutable PostgreSQL audit trail table recording security events, login attempts, password changes, and privilege escalations. Columns: event_id (UUID PK), user_id (UUID), ip_address (VARCHAR 45), action (VARCHAR 100), created_at (TIMESTAMP).",
+      "columns": [
+        {
+          "data_type": "uuid",
+          "name": "event_id"
+        },
+        {
+          "data_type": "varchar(45)",
+          "name": "ip_address"
+        }
+      ],
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-10",
+          "name": "auditSecurityEvent",
+          "relationship": "WRITES_TO",
+          "type": "Function"
+        }
+      ],
+      "engine": "PostgreSQL",
+      "file_path": "migrations/004_create_audit_logs.sql",
+      "id": "db-4",
+      "line_range": {
+        "end": 40,
+        "start": 1
+      },
+      "name": "audit_logs_table",
+      "type": "DBTable"
+    },
+    {
+      "ai_analysis": "PostgreSQL database table storing customer billing statements and PDF invoice references. Columns: invoice_id (UUID PK), user_id (UUID FK -> users), total_amount (BIGINT), pdf_url (TEXT), period_start (TIMESTAMP), period_end (TIMESTAMP).",
+      "columns": [
+        {
+          "data_type": "uuid",
+          "name": "invoice_id"
+        },
+        {
+          "data_type": "text",
+          "name": "pdf_url"
+        }
+      ],
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-8",
+          "name": "generateMonthlyInvoice",
+          "relationship": "WRITES_TO",
+          "type": "Function"
+        }
+      ],
+      "engine": "PostgreSQL",
+      "file_path": "migrations/005_create_invoices.sql",
+      "id": "db-5",
+      "line_range": {
+        "end": 35,
+        "start": 1
+      },
+      "name": "invoices_table",
+      "type": "DBTable"
+    },
+    {
+      "ai_analysis": "PostgreSQL database table mapping FCM push notification registration tokens to user accounts. Columns: token_id (UUID PK), user_id (UUID FK -> users), device_token (TEXT), platform (VARCHAR 20 - ios/android), updated_at (TIMESTAMP).",
+      "columns": [
+        {
+          "data_type": "uuid",
+          "name": "token_id"
+        },
+        {
+          "data_type": "text",
+          "name": "device_token"
+        }
+      ],
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-9",
+          "name": "sendPushNotification",
+          "relationship": "READS_FROM",
+          "type": "Function"
+        }
+      ],
+      "engine": "PostgreSQL",
+      "file_path": "migrations/006_create_push_tokens.sql",
+      "id": "db-6",
+      "line_range": {
+        "end": 25,
+        "start": 1
+      },
+      "name": "push_tokens_table",
+      "type": "DBTable"
+    },
+    {
+      "ai_analysis": "Profile projection table joined to users_table by user_id. Updated by profile-service and read by authenticated account endpoints.",
+      "columns": [
+        {
+          "data_type": "uuid",
+          "name": "profile_id"
+        },
+        {
+          "data_type": "uuid",
+          "name": "user_id"
+        },
+        {
+          "data_type": "varchar(120)",
+          "name": "display_name"
+        },
+        {
+          "data_type": "text",
+          "name": "avatar_url"
+        }
+      ],
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-11",
+          "name": "getCurrentProfile",
+          "relationship": "READS_FROM",
+          "type": "Function"
+        }
+      ],
+      "engine": "PostgreSQL",
+      "file_path": "migrations/007_create_profiles.sql",
+      "id": "db-7",
+      "line_range": {
+        "end": 60,
+        "start": 1
+      },
+      "name": "profiles_table",
+      "type": "DBTable"
+    },
+    {
+      "ai_analysis": "Per-user notification and locale preferences. Writes are guarded by account ownership and produce profile.updated events.",
+      "columns": [
+        {
+          "data_type": "uuid",
+          "name": "user_id"
+        },
+        {
+          "data_type": "boolean",
+          "name": "email_opt_in"
+        },
+        {
+          "data_type": "varchar(12)",
+          "name": "locale"
+        }
+      ],
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-11",
+          "name": "getCurrentProfile",
+          "relationship": "READS_FROM",
+          "type": "Function"
+        },
+        {
+          "id": "fn-12",
+          "name": "updatePreferences",
+          "relationship": "WRITES_TO",
+          "type": "Function"
+        }
+      ],
+      "engine": "PostgreSQL",
+      "file_path": "migrations/008_create_user_preferences.sql",
+      "id": "db-8",
+      "line_range": {
+        "end": 60,
+        "start": 1
+      },
+      "name": "user_preferences_table",
+      "type": "DBTable"
+    },
+    {
+      "ai_analysis": "Denormalized search projection and rebuild checkpoint. Maintained by event-worker and used as a local fallback when search is degraded.",
+      "columns": [
+        {
+          "data_type": "uuid",
+          "name": "document_id"
+        },
+        {
+          "data_type": "uuid",
+          "name": "tenant_id"
+        },
+        {
+          "data_type": "integer",
+          "name": "search_version"
+        }
+      ],
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-13",
+          "name": "searchCatalog",
+          "relationship": "READS_FROM",
+          "type": "Function"
+        },
+        {
+          "id": "fn-18",
+          "name": "rebuildSearchIndex",
+          "relationship": "WRITES_TO",
+          "type": "Function"
+        }
+      ],
+      "engine": "PostgreSQL",
+      "file_path": "migrations/009_create_search_documents.sql",
+      "id": "db-9",
+      "line_range": {
+        "end": 60,
+        "start": 1
+      },
+      "name": "search_documents_table",
+      "type": "DBTable"
+    },
+    {
+      "ai_analysis": "WHY: the auth flow is centralized in authenticateRequest so rate limiting and MFA stay consistent across endpoints.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-1",
+          "name": "authenticateRequest",
+          "relationship": "GOVERNS",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "CONTAINS",
+          "type": "Service"
+        }
+      ],
+      "file_path": "src/controllers/auth_controller.go",
+      "id": "dec-demo-note",
+      "line_range": {
+        "end": 24,
+        "start": 24
+      },
+      "name": "auth flow is centralized",
+      "source": "comment",
+      "title": "WHY: auth flow is centralized in authenticateRequest",
+      "type": "Decision"
+    },
+    {
+      "ai_analysis": "Repository overview document describing the platform, architecture, and contribution workflow.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "DOCUMENTS",
+          "type": "Service"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "CONTAINS",
+          "type": "Service"
+        }
+      ],
+      "docKind": "markdown",
+      "file_path": "README.md",
+      "id": "doc-demo-readme",
+      "line_range": {
+        "end": 58,
+        "start": 1
+      },
+      "name": "DevGraph Overview",
+      "title": "DevGraph Overview",
+      "type": "Document"
+    },
+    {
+      "ai_analysis": "Critical authentication middleware function in auth_controller.go. Intercepts incoming Echo context, parses Bearer token from Authorization header, verifies RSA256 digital signature using Auth Service public key, checks claim expiration (exp), and binds UserIdentity struct to context.",
+      "commit_history": [],
+      "complexity": 12,
+      "direct_dependencies": [
+        {
+          "id": "fn-5",
+          "name": "validateToken",
+          "relationship": "CALLS",
+          "type": "Function"
+        },
+        {
+          "id": "sub-demo-core",
+          "name": "services/core",
+          "relationship": "PART_OF",
+          "type": "Subsystem"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "api-2",
+          "name": "POST /v1/auth/login",
+          "relationship": "HANDLES",
+          "type": "APIEndpoint"
+        },
+        {
+          "id": "cls-1",
+          "name": "AuthHandler",
+          "relationship": "HAS_METHOD",
+          "type": "Class"
+        },
+        {
+          "id": "srv-2",
+          "name": "auth-service",
+          "relationship": "CALLS",
+          "type": "Service"
+        },
+        {
+          "id": "dec-demo-note",
+          "name": "auth flow is centralized",
+          "relationship": "GOVERNS",
+          "type": "Decision"
+        }
+      ],
+      "file_path": "src/controllers/auth_controller.go",
+      "id": "fn-1",
+      "line_range": {
+        "end": 78,
+        "start": 24
+      },
+      "name": "authenticateRequest",
+      "signature": "func authenticateRequest(ctx echo.Context) error",
+      "tested_by": [
+        "test_auth_controller.spec.ts"
+      ],
+      "type": "Function",
+      "visibility": "public"
+    },
+    {
+      "ai_analysis": "TypeScript security auditing utility auditSecurityEvent. Formats security audit log entry containing event_type, user_id, ip_address, user_agent, and timestamp, and asynchronously inserts row into PostgreSQL audit_logs_table.",
+      "commit_history": [],
+      "complexity": 3,
+      "direct_dependencies": [
+        {
+          "id": "db-4",
+          "name": "audit_logs_table",
+          "relationship": "WRITES_TO",
+          "type": "DBTable"
+        }
+      ],
+      "direct_dependents": [],
+      "file_path": "utils/audit.ts",
+      "id": "fn-10",
+      "line_range": {
+        "end": 35,
+        "start": 10
+      },
+      "name": "auditSecurityEvent",
+      "signature": "export function auditSecurityEvent(event: AuditPayload): void",
+      "tested_by": [],
+      "type": "Function",
+      "visibility": "public"
+    },
+    {
+      "ai_analysis": "Loads the authenticated profile and preference projection for the current subject. Reads profiles_table and user_preferences_table through the profile repository.",
+      "commit_history": [],
+      "complexity": 5,
+      "direct_dependencies": [
+        {
+          "id": "db-7",
+          "name": "profiles_table",
+          "relationship": "READS_FROM",
+          "type": "DBTable"
+        },
+        {
+          "id": "db-8",
+          "name": "user_preferences_table",
+          "relationship": "READS_FROM",
+          "type": "DBTable"
+        },
+        {
+          "id": "pkg-9",
+          "name": "zod_validation_pkg",
+          "relationship": "USES",
+          "type": "ExternalPackage"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "api-5",
+          "name": "GET /v1/profile/me",
+          "relationship": "HANDLES",
+          "type": "APIEndpoint"
+        },
+        {
+          "id": "cls-5",
+          "name": "ProfileController",
+          "relationship": "HAS_METHOD",
+          "type": "Class"
+        },
+        {
+          "id": "srv-6",
+          "name": "profile-service",
+          "relationship": "CALLS",
+          "type": "Service"
+        }
+      ],
+      "file_path": "services/profile/controller.ts",
+      "id": "fn-11",
+      "line_range": {
+        "end": 76,
+        "start": 42
+      },
+      "name": "getCurrentProfile",
+      "signature": "async function getCurrentProfile(ctx: RequestContext): Promise<Profile>",
+      "tested_by": [
+        "profile_controller.test.ts"
+      ],
+      "type": "Function",
+      "visibility": "public"
+    },
+    {
+      "ai_analysis": "Validates and persists preference changes, then publishes a profile.updated event so downstream projections converge asynchronously.",
+      "commit_history": [],
+      "complexity": 9,
+      "direct_dependencies": [
+        {
+          "id": "db-8",
+          "name": "user_preferences_table",
+          "relationship": "WRITES_TO",
+          "type": "DBTable"
+        },
+        {
+          "id": "fn-16",
+          "name": "publishDomainEvent",
+          "relationship": "CALLS",
+          "type": "Function"
+        },
+        {
+          "id": "pkg-9",
+          "name": "zod_validation_pkg",
+          "relationship": "USES",
+          "type": "ExternalPackage"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "api-6",
+          "name": "PATCH /v1/profile/preferences",
+          "relationship": "HANDLES",
+          "type": "APIEndpoint"
+        },
+        {
+          "id": "cls-5",
+          "name": "ProfileController",
+          "relationship": "HAS_METHOD",
+          "type": "Class"
+        },
+        {
+          "id": "srv-6",
+          "name": "profile-service",
+          "relationship": "CALLS",
+          "type": "Service"
+        }
+      ],
+      "file_path": "services/profile/controller.ts",
+      "id": "fn-12",
+      "line_range": {
+        "end": 134,
+        "start": 82
+      },
+      "name": "updatePreferences",
+      "signature": "async function updatePreferences(ctx: RequestContext, input: PreferencePatch): Promise<void>",
+      "tested_by": [
+        "profile_controller.test.ts"
+      ],
+      "type": "Function",
+      "visibility": "public"
+    },
+    {
+      "ai_analysis": "Builds a tenant-safe search request, reads search_documents_table for fallback metadata, and delegates scoring to rankSearchResults.",
+      "commit_history": [],
+      "complexity": 11,
+      "direct_dependencies": [
+        {
+          "id": "fn-14",
+          "name": "rankSearchResults",
+          "relationship": "CALLS",
+          "type": "Function"
+        },
+        {
+          "id": "db-9",
+          "name": "search_documents_table",
+          "relationship": "READS_FROM",
+          "type": "DBTable"
+        },
+        {
+          "id": "pkg-7",
+          "name": "elasticsearch_pkg",
+          "relationship": "USES",
+          "type": "ExternalPackage"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "api-7",
+          "name": "GET /v1/search",
+          "relationship": "HANDLES",
+          "type": "APIEndpoint"
+        },
+        {
+          "id": "cls-6",
+          "name": "SearchOrchestrator",
+          "relationship": "HAS_METHOD",
+          "type": "Class"
+        },
+        {
+          "id": "srv-7",
+          "name": "search-service",
+          "relationship": "CALLS",
+          "type": "Service"
+        }
+      ],
+      "file_path": "services/search/orchestrator.py",
+      "id": "fn-13",
+      "line_range": {
+        "end": 92,
+        "start": 38
+      },
+      "name": "searchCatalog",
+      "signature": "def search_catalog(query: SearchQuery, tenant_id: str) -> SearchPage",
+      "tested_by": [
+        "test_search.py"
+      ],
+      "type": "Function",
+      "visibility": "public"
+    },
+    {
+      "ai_analysis": "Applies business boosts, availability constraints, and deterministic tie-breaking to external search hits.",
+      "commit_history": [],
+      "complexity": 7,
+      "direct_dependencies": [
+        {
+          "id": "pkg-6",
+          "name": "opentelemetry_pkg",
+          "relationship": "USES",
+          "type": "ExternalPackage"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "cls-6",
+          "name": "SearchOrchestrator",
+          "relationship": "HAS_METHOD",
+          "type": "Class"
+        },
+        {
+          "id": "fn-13",
+          "name": "searchCatalog",
+          "relationship": "CALLS",
+          "type": "Function"
+        },
+        {
+          "id": "srv-7",
+          "name": "search-service",
+          "relationship": "CALLS",
+          "type": "Service"
+        }
+      ],
+      "file_path": "services/search/ranking.py",
+      "id": "fn-14",
+      "line_range": {
+        "end": 88,
+        "start": 20
+      },
+      "name": "rankSearchResults",
+      "signature": "def rank_search_results(query: str, hits: list[SearchHit]) -> list[SearchHit]",
+      "tested_by": [
+        "test_ranking.py"
+      ],
+      "type": "Function",
+      "visibility": "private"
+    },
+    {
+      "ai_analysis": "Verifies provider signatures, records webhook_events_table for idempotency, and emits payment events without performing customer-facing work inline.",
+      "commit_history": [],
+      "complexity": 13,
+      "direct_dependencies": [
+        {
+          "id": "db-11",
+          "name": "webhook_events_table",
+          "relationship": "WRITES_TO",
+          "type": "DBTable"
+        },
+        {
+          "id": "fn-16",
+          "name": "publishDomainEvent",
+          "relationship": "CALLS",
+          "type": "Function"
+        },
+        {
+          "id": "pkg-9",
+          "name": "zod_validation_pkg",
+          "relationship": "USES",
+          "type": "ExternalPackage"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "api-8",
+          "name": "POST /v1/webhooks/stripe",
+          "relationship": "HANDLES",
+          "type": "APIEndpoint"
+        },
+        {
+          "id": "cls-7",
+          "name": "WebhookProcessor",
+          "relationship": "HAS_METHOD",
+          "type": "Class"
+        }
+      ],
+      "file_path": "services/payment/webhooks.ts",
+      "id": "fn-15",
+      "line_range": {
+        "end": 118,
+        "start": 44
+      },
+      "name": "handleStripeWebhook",
+      "signature": "export async function handleStripeWebhook(request: Request): Promise<void>",
+      "tested_by": [
+        "webhooks.test.ts"
+      ],
+      "type": "Function",
+      "visibility": "public"
+    },
+    {
+      "ai_analysis": "Serializes a versioned domain event and publishes it to Kafka with a stable aggregate key for ordered consumption.",
+      "commit_history": [],
+      "complexity": 4,
+      "direct_dependencies": [
+        {
+          "id": "db-10",
+          "name": "domain_events_table",
+          "relationship": "WRITES_TO",
+          "type": "DBTable"
+        },
+        {
+          "id": "pkg-8",
+          "name": "kafka_client_pkg",
+          "relationship": "USES",
+          "type": "ExternalPackage"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "fn-12",
+          "name": "updatePreferences",
+          "relationship": "CALLS",
+          "type": "Function"
+        },
+        {
+          "id": "fn-15",
+          "name": "handleStripeWebhook",
+          "relationship": "CALLS",
+          "type": "Function"
+        }
+      ],
+      "file_path": "platform/events/publisher.ts",
+      "id": "fn-16",
+      "line_range": {
+        "end": 52,
+        "start": 12
+      },
+      "name": "publishDomainEvent",
+      "signature": "export async function publishDomainEvent(event: DomainEvent): Promise<void>",
+      "tested_by": [
+        "publisher.test.ts"
+      ],
+      "type": "Function",
+      "visibility": "public"
+    },
+    {
+      "ai_analysis": "Consumes order and payment lifecycle events, applies idempotency checks, and routes projection work to the appropriate handler.",
+      "commit_history": [],
+      "complexity": 10,
+      "direct_dependencies": [
+        {
+          "id": "db-10",
+          "name": "domain_events_table",
+          "relationship": "READS_FROM",
+          "type": "DBTable"
+        },
+        {
+          "id": "fn-18",
+          "name": "rebuildSearchIndex",
+          "relationship": "CALLS",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "srv-8",
+          "name": "event-worker",
+          "relationship": "CALLS",
+          "type": "Service"
+        }
+      ],
+      "file_path": "workers/events/consumer.ts",
+      "id": "fn-17",
+      "line_range": {
+        "end": 110,
+        "start": 30
+      },
+      "name": "consumeOrderEvents",
+      "signature": "async function consumeOrderEvents(message: KafkaMessage): Promise<void>",
+      "tested_by": [],
+      "type": "Function",
+      "visibility": "private"
+    },
+    {
+      "ai_analysis": "Refreshes the denormalized search document after profile changes and writes the projection checkpoint for replay safety.",
+      "commit_history": [],
+      "complexity": 8,
+      "direct_dependencies": [
+        {
+          "id": "db-9",
+          "name": "search_documents_table",
+          "relationship": "WRITES_TO",
+          "type": "DBTable"
+        },
+        {
+          "id": "pkg-7",
+          "name": "elasticsearch_pkg",
+          "relationship": "USES",
+          "type": "ExternalPackage"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "srv-8",
+          "name": "event-worker",
+          "relationship": "CALLS",
+          "type": "Service"
+        },
+        {
+          "id": "fn-17",
+          "name": "consumeOrderEvents",
+          "relationship": "CALLS",
+          "type": "Function"
+        }
+      ],
+      "file_path": "workers/search/rebuild.ts",
+      "id": "fn-18",
+      "line_range": {
+        "end": 96,
+        "start": 18
+      },
+      "name": "rebuildSearchIndex",
+      "signature": "async function rebuildSearchIndex(event: ProfileUpdatedEvent): Promise<void>",
+      "tested_by": [],
+      "type": "Function",
+      "visibility": "private"
+    },
+    {
+      "ai_analysis": "Core Python orchestration function executing checkout payments. Receives order_id, amount_cents, and card_token. Initiates Stripe PaymentIntent, writes transaction record to transactions_table within DB transaction block, calls dispatchReceiptEmail asynchronously, and handles card declination exceptions.",
+      "commit_history": [],
+      "complexity": 19,
+      "direct_dependencies": [
+        {
+          "id": "fn-4",
+          "name": "chargeCreditCard",
+          "relationship": "CALLS",
+          "type": "Function"
+        },
+        {
+          "id": "fn-3",
+          "name": "dispatchReceiptEmail",
+          "relationship": "CALLS",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "api-1",
+          "name": "POST /v1/checkout",
+          "relationship": "HANDLES",
+          "type": "APIEndpoint"
+        },
+        {
+          "id": "cls-2",
+          "name": "PaymentProcessor",
+          "relationship": "HAS_METHOD",
+          "type": "Class"
+        },
+        {
+          "id": "srv-3",
+          "name": "payment-service",
+          "relationship": "CALLS",
+          "type": "Service"
+        }
+      ],
+      "file_path": "services/payment_service.py",
+      "id": "fn-2",
+      "line_range": {
+        "end": 185,
+        "start": 110
+      },
+      "name": "processPaymentFlow",
+      "signature": "def process_payment_flow(order_id: str, amount: int) -> PaymentResult",
+      "tested_by": [
+        "test_payment_flow.py"
+      ],
+      "type": "Function",
+      "visibility": "public"
+    },
+    {
+      "ai_analysis": "Asynchronous Go worker helper function dispatchReceiptEmail. Formats HTML transactional receipt template using order details, attaches SendGrid API authorization header, and dispatches HTTP POST payload to SendGrid v3 mail API.",
+      "commit_history": [],
+      "complexity": 4,
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-2",
+          "name": "processPaymentFlow",
+          "relationship": "CALLS",
+          "type": "Function"
+        }
+      ],
+      "file_path": "workers/email_dispatcher.go",
+      "id": "fn-3",
+      "line_range": {
+        "end": 55,
+        "start": 12
+      },
+      "name": "dispatchReceiptEmail",
+      "signature": "func dispatchReceiptEmail(to string, txID string) error",
+      "tested_by": [
+        "test_email_worker.go"
+      ],
+      "type": "Function",
+      "visibility": "private"
+    },
+    {
+      "ai_analysis": "Python integration function wrapping the official Stripe SDK. Constructs stripe.PaymentIntent.create() request with idempotency key, handles card authentication (3D Secure), logs low-level API error codes (card_declined, insufficient_funds), and returns raw Stripe charge response object.",
+      "commit_history": [],
+      "complexity": 8,
+      "direct_dependencies": [
+        {
+          "id": "db-2",
+          "name": "transactions_table",
+          "relationship": "WRITES_TO",
+          "type": "DBTable"
+        },
+        {
+          "id": "pkg-2",
+          "name": "stripe_sdk_pkg",
+          "relationship": "USES",
+          "type": "ExternalPackage"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "fn-2",
+          "name": "processPaymentFlow",
+          "relationship": "CALLS",
+          "type": "Function"
+        }
+      ],
+      "file_path": "services/payment_service.py",
+      "id": "fn-4",
+      "line_range": {
+        "end": 92,
+        "start": 45
+      },
+      "name": "chargeCreditCard",
+      "signature": "def charge_credit_card(card_token: str, amount: int) -> StripeCharge",
+      "tested_by": [
+        "test_charge_card.py"
+      ],
+      "type": "Function",
+      "visibility": "private"
+    },
+    {
+      "ai_analysis": "TypeScript JWT validation function validateToken. Receives raw JWT token string, verifies signature against application secret key using jsonwebtoken library, queries PostgreSQL users_table to verify account status is active (not suspended/banned), and returns decoded claims object.",
+      "commit_history": [],
+      "complexity": 5,
+      "direct_dependencies": [
+        {
+          "id": "db-1",
+          "name": "users_table",
+          "relationship": "READS_FROM",
+          "type": "DBTable"
+        },
+        {
+          "id": "pkg-1",
+          "name": "jwt_helper_pkg",
+          "relationship": "USES",
+          "type": "ExternalPackage"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "srv-2",
+          "name": "auth-service",
+          "relationship": "CALLS",
+          "type": "Service"
+        },
+        {
+          "id": "fn-1",
+          "name": "authenticateRequest",
+          "relationship": "CALLS",
+          "type": "Function"
+        }
+      ],
+      "file_path": "utils/jwt_helper.ts",
+      "id": "fn-5",
+      "line_range": {
+        "end": 65,
+        "start": 30
+      },
+      "name": "validateToken",
+      "signature": "export function validateToken(token: string): UserClaim",
+      "tested_by": [
+        "test_jwt_validation.ts"
+      ],
+      "type": "Function",
+      "visibility": "public"
+    },
+    {
+      "ai_analysis": "TypeScript token issuance function issueRefreshToken. Generates 64-byte cryptographically secure random token string using crypto.randomBytes(32).toString(\"hex\"), computes SHA-256 hash, stores session record in Redis with 30-day TTL, and returns plaintext refresh token.",
+      "commit_history": [],
+      "complexity": 6,
+      "direct_dependencies": [
+        {
+          "id": "fn-7",
+          "name": "revokeUserSession",
+          "relationship": "CALLS",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "api-3",
+          "name": "POST /v1/auth/refresh",
+          "relationship": "HANDLES",
+          "type": "APIEndpoint"
+        }
+      ],
+      "file_path": "services/auth/tokens.ts",
+      "id": "fn-6",
+      "line_range": {
+        "end": 50,
+        "start": 10
+      },
+      "name": "issueRefreshToken",
+      "signature": "export function issueRefreshToken(userID: string): string",
+      "tested_by": [],
+      "type": "Function",
+      "visibility": "public"
+    },
+    {
+      "ai_analysis": "TypeScript session revocation function revokeUserSession. Deletes session key from Redis cache, records revocation timestamp in audit log, and invalidates active refresh token sequence to immediately terminate user sessions.",
+      "commit_history": [],
+      "complexity": 4,
+      "direct_dependencies": [
+        {
+          "id": "db-3",
+          "name": "sessions_table",
+          "relationship": "WRITES_TO",
+          "type": "DBTable"
+        },
+        {
+          "id": "pkg-5",
+          "name": "redis_client_pkg",
+          "relationship": "USES",
+          "type": "ExternalPackage"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "fn-6",
+          "name": "issueRefreshToken",
+          "relationship": "CALLS",
+          "type": "Function"
+        }
+      ],
+      "file_path": "services/auth/session.ts",
+      "id": "fn-7",
+      "line_range": {
+        "end": 85,
+        "start": 40
+      },
+      "name": "revokeUserSession",
+      "signature": "export function revokeUserSession(sessionID: string): void",
+      "tested_by": [],
+      "type": "Function",
+      "visibility": "private"
+    },
+    {
+      "ai_analysis": "Python invoice generation function generate_monthly_invoice. Queries PostgreSQL transactions_table for all customer charges in billing cycle, aggregates subtotal, applies regional tax rules, compiles PDF document via InvoiceBuilder, uploads PDF to S3, and returns public asset URL.",
+      "commit_history": [],
+      "complexity": 14,
+      "direct_dependencies": [
+        {
+          "id": "db-5",
+          "name": "invoices_table",
+          "relationship": "WRITES_TO",
+          "type": "DBTable"
+        },
+        {
+          "id": "pkg-3",
+          "name": "pdfkit_pkg",
+          "relationship": "USES",
+          "type": "ExternalPackage"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "api-4",
+          "name": "GET /v2/billing/invoices",
+          "relationship": "HANDLES",
+          "type": "APIEndpoint"
+        },
+        {
+          "id": "cls-3",
+          "name": "InvoiceBuilder",
+          "relationship": "HAS_METHOD",
+          "type": "Class"
+        },
+        {
+          "id": "srv-5",
+          "name": "billing-worker",
+          "relationship": "CALLS",
+          "type": "Service"
+        },
+        {
+          "id": "job-demo-cron",
+          "name": "cron 0 2 * * *",
+          "relationship": "RUNS",
+          "type": "Job"
+        }
+      ],
+      "file_path": "services/billing/invoice.py",
+      "id": "fn-8",
+      "line_range": {
+        "end": 140,
+        "start": 50
+      },
+      "name": "generateMonthlyInvoice",
+      "signature": "def generate_monthly_invoice(customer_id: str) -> PDFBuffer",
+      "tested_by": [],
+      "type": "Function",
+      "visibility": "public"
+    },
+    {
+      "ai_analysis": "Go notification function sendPushNotification. Fetches active FCM device tokens for target user_id from PostgreSQL push_tokens_table, constructs FCM message payload with title/body/data attributes, and dispatches HTTP/2 request to Firebase FCM endpoint.",
+      "commit_history": [],
+      "complexity": 7,
+      "direct_dependencies": [
+        {
+          "id": "db-6",
+          "name": "push_tokens_table",
+          "relationship": "READS_FROM",
+          "type": "DBTable"
+        },
+        {
+          "id": "pkg-4",
+          "name": "firebase_admin_pkg",
+          "relationship": "USES",
+          "type": "ExternalPackage"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "srv-4",
+          "name": "notification-service",
+          "relationship": "CALLS",
+          "type": "Service"
+        },
+        {
+          "id": "cls-4",
+          "name": "NotificationRouter",
+          "relationship": "HAS_METHOD",
+          "type": "Class"
+        }
+      ],
+      "file_path": "services/notification/fcm.go",
+      "id": "fn-9",
+      "line_range": {
+        "end": 75,
+        "start": 20
+      },
+      "name": "sendPushNotification",
+      "signature": "func sendPushNotification(userID string, payload FCMMessage) error",
+      "tested_by": [],
+      "type": "Function",
+      "visibility": "public"
+    },
+    {
+      "ai_analysis": "Compose stack provisioning the gateway, auth, payment, and telemetry containers with their network and volume wiring.",
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "DEPLOYS",
+          "type": "Service"
+        },
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "CONTAINS",
+          "type": "Service"
+        }
+      ],
+      "file_path": "docker-compose.yml",
+      "id": "inf-demo-compose",
+      "infraKind": "compose",
+      "line_range": null,
+      "name": "docker-compose.yml",
+      "resources": [
+        "service"
+      ],
+      "type": "Infra"
+    },
+    {
+      "ai_analysis": "Nightly cron entrypoint that triggers the monthly invoice generator at 02:00.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-8",
+          "name": "generateMonthlyInvoice",
+          "relationship": "RUNS",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "CONTAINS",
+          "type": "Service"
+        }
+      ],
+      "file_path": "services/billing/invoice.py",
+      "id": "job-demo-cron",
+      "jobKind": "cron",
+      "line_range": {
+        "end": 152,
+        "start": 140
+      },
+      "name": "cron 0 2 * * *",
+      "schedule": "0 2 * * *",
+      "type": "Job"
+    },
+    {
+      "ai_analysis": "Route registration module. Imports the shared helpers module and wires endpoint handlers onto the gateway router.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "mod-demo-utils",
+          "name": "helpers.ts",
+          "relationship": "IMPORTS",
+          "type": "Module"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "CONTAINS",
+          "type": "Service"
+        }
+      ],
+      "exportCount": 1,
+      "file_path": "api/routes.ts",
+      "id": "mod-demo-routes",
+      "importCount": 4,
+      "language": "TypeScript",
+      "line_range": {
+        "end": 48,
+        "start": 1
+      },
+      "name": "routes.ts",
+      "type": "Module"
+    },
+    {
+      "ai_analysis": "Shared TypeScript helpers module. Exports validation and formatting utilities consumed by auth and payment flows; three outbound imports to framework libraries.",
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "mod-demo-routes",
+          "name": "routes.ts",
+          "relationship": "IMPORTS",
+          "type": "Module"
+        },
+        {
+          "id": "auth-demo-alex",
+          "name": "dev_alex",
+          "relationship": "AUTHORED",
+          "type": "Author"
+        },
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "CONTAINS",
+          "type": "Service"
+        }
+      ],
+      "exportCount": 2,
+      "file_path": "utils/helpers.ts",
+      "id": "mod-demo-utils",
+      "importCount": 3,
+      "language": "TypeScript",
+      "line_range": {
+        "end": 64,
+        "start": 1
+      },
+      "name": "helpers.ts",
+      "type": "Module"
+    },
+    {
+      "ai_analysis": "External Go module golang.org/x/crypto. Provides cryptographic primitives, password hash comparison (bcrypt/argon2), and public key signature verification functions for authentication services.",
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-5",
+          "name": "validateToken",
+          "relationship": "USES",
+          "type": "Function"
+        }
+      ],
+      "file_path": null,
+      "id": "pkg-1",
+      "line_range": null,
+      "name": "jwt_helper_pkg",
+      "package_name": "golang.org/x/crypto",
+      "registry": "go modules",
+      "type": "ExternalPackage",
+      "version": "v2.4.1"
+    },
+    {
+      "ai_analysis": "Official PyPI package stripe-python (v11.2.0). Provides complete Python client bindings for Stripe REST APIs, including PaymentIntents, Webhook signatures, and customer charge management.",
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-4",
+          "name": "chargeCreditCard",
+          "relationship": "USES",
+          "type": "Function"
+        }
+      ],
+      "file_path": null,
+      "id": "pkg-2",
+      "line_range": null,
+      "name": "stripe_sdk_pkg",
+      "package_name": "stripe-python",
+      "registry": "pip",
+      "type": "ExternalPackage",
+      "version": "v11.2.0"
+    },
+    {
+      "ai_analysis": "PyPI package pdfkit (v0.6.1). Python wrapper for wkhtmltopdf command-line utility used by billing-worker to convert HTML/CSS templates into PDF invoice documents.",
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-8",
+          "name": "generateMonthlyInvoice",
+          "relationship": "USES",
+          "type": "Function"
+        }
+      ],
+      "file_path": null,
+      "id": "pkg-3",
+      "line_range": null,
+      "name": "pdfkit_pkg",
+      "package_name": "pdfkit",
+      "registry": "pip",
+      "type": "ExternalPackage",
+      "version": "v0.6.1"
+    },
+    {
+      "ai_analysis": "Official Go module firebase.google.com/go/v4. Firebase Admin SDK used by notification-service to authenticate and dispatch push notifications via FCM.",
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-9",
+          "name": "sendPushNotification",
+          "relationship": "USES",
+          "type": "Function"
+        }
+      ],
+      "file_path": null,
+      "id": "pkg-4",
+      "line_range": null,
+      "name": "firebase_admin_pkg",
+      "package_name": "firebase-admin-go",
+      "registry": "go modules",
+      "type": "ExternalPackage",
+      "version": "v4.12.0"
+    },
+    {
+      "ai_analysis": "npm package ioredis (v5.3.2). Robust, full-featured Redis client for Node.js supporting Sentinel, Cluster, Lua scripting, and pub/sub messaging used in auth-service.",
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-7",
+          "name": "revokeUserSession",
+          "relationship": "USES",
+          "type": "Function"
+        }
+      ],
+      "file_path": null,
+      "id": "pkg-5",
+      "line_range": null,
+      "name": "redis_client_pkg",
+      "package_name": "ioredis",
+      "registry": "npm",
+      "type": "ExternalPackage",
+      "version": "v5.3.2"
+    },
+    {
+      "ai_analysis": "Tracing and metrics API used to correlate gateway, profile, search, and event-worker operations.",
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-14",
+          "name": "rankSearchResults",
+          "relationship": "USES",
+          "type": "Function"
+        }
+      ],
+      "file_path": null,
+      "id": "pkg-6",
+      "line_range": null,
+      "name": "opentelemetry_pkg",
+      "package_name": "@opentelemetry/api",
+      "registry": "npm",
+      "type": "ExternalPackage",
+      "version": "1.9.0"
+    },
+    {
+      "ai_analysis": "Official Elasticsearch client used by search-service for indexed catalog queries and document refreshes.",
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-13",
+          "name": "searchCatalog",
+          "relationship": "USES",
+          "type": "Function"
+        },
+        {
+          "id": "fn-18",
+          "name": "rebuildSearchIndex",
+          "relationship": "USES",
+          "type": "Function"
+        }
+      ],
+      "file_path": null,
+      "id": "pkg-7",
+      "line_range": null,
+      "name": "elasticsearch_pkg",
+      "package_name": "elasticsearch",
+      "registry": "pip",
+      "type": "ExternalPackage",
+      "version": "8.15.0"
+    },
+    {
+      "ai_analysis": "Kafka client used by the domain-event publisher and worker consumer for ordered, replayable event delivery.",
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-16",
+          "name": "publishDomainEvent",
+          "relationship": "USES",
+          "type": "Function"
+        }
+      ],
+      "file_path": null,
+      "id": "pkg-8",
+      "line_range": null,
+      "name": "kafka_client_pkg",
+      "package_name": "kafkajs",
+      "registry": "npm",
+      "type": "ExternalPackage",
+      "version": "2.2.4"
+    },
+    {
+      "ai_analysis": "Runtime schema validation for profile patches, webhook envelopes, and API boundary payloads.",
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-11",
+          "name": "getCurrentProfile",
+          "relationship": "USES",
+          "type": "Function"
+        },
+        {
+          "id": "fn-12",
+          "name": "updatePreferences",
+          "relationship": "USES",
+          "type": "Function"
+        },
+        {
+          "id": "fn-15",
+          "name": "handleStripeWebhook",
+          "relationship": "USES",
+          "type": "Function"
+        }
+      ],
+      "file_path": null,
+      "id": "pkg-9",
+      "line_range": null,
+      "name": "zod_validation_pkg",
+      "package_name": "zod",
+      "registry": "npm",
+      "type": "ExternalPackage",
+      "version": "3.23.8"
+    },
+    {
+      "ai_analysis": "High-performance edge reverse proxy and API Gateway written in Go (Gin Framework). Serves as the primary entry point for all external client traffic. Handles TLS 1.3 termination, CORS validation, IP-based sliding-window rate limiting (via Redis cluster), and JWT bearer token extraction. Routes authenticated HTTP requests to downstream internal microservices: auth-service (port 4000), payment-service (port 5000), notification-service (port 6000), and billing-worker. Acts as the zero-trust security boundary for the entire microservices architecture.",
+      "commit_history": [
+        {
+          "ai_commit_analysis": "Upgraded network listener to enforce TLS 1.3 protocol and added sliding-window rate-limiting headers to prevent DDOS traffic.",
+          "author": "dev_alex",
+          "message": "Feat: Add TLS 1.3 listener to gateway",
+          "sha": "gw-9a8b",
+          "timestamp": "2026-07-22T10:00:00Z"
+        }
+      ],
+      "direct_dependencies": [
+        {
+          "id": "api-1",
+          "name": "POST /v1/checkout",
+          "relationship": "HANDLES",
+          "type": "APIEndpoint"
+        },
+        {
+          "id": "api-2",
+          "name": "POST /v1/auth/login",
+          "relationship": "HANDLES",
+          "type": "APIEndpoint"
+        },
+        {
+          "id": "api-3",
+          "name": "POST /v1/auth/refresh",
+          "relationship": "HANDLES",
+          "type": "APIEndpoint"
+        },
+        {
+          "id": "api-4",
+          "name": "GET /v2/billing/invoices",
+          "relationship": "HANDLES",
+          "type": "APIEndpoint"
+        },
+        {
+          "id": "api-5",
+          "name": "GET /v1/profile/me",
+          "relationship": "HANDLES",
+          "type": "APIEndpoint"
+        },
+        {
+          "id": "api-6",
+          "name": "PATCH /v1/profile/preferences",
+          "relationship": "HANDLES",
+          "type": "APIEndpoint"
+        },
+        {
+          "id": "api-7",
+          "name": "GET /v1/search",
+          "relationship": "HANDLES",
+          "type": "APIEndpoint"
+        },
+        {
+          "id": "api-8",
+          "name": "POST /v1/webhooks/stripe",
+          "relationship": "HANDLES",
+          "type": "APIEndpoint"
+        },
+        {
+          "id": "inf-demo-compose",
+          "name": "docker-compose.yml",
+          "relationship": "DEPLOYS",
+          "type": "Infra"
+        },
+        {
+          "id": "mod-demo-utils",
+          "name": "helpers.ts",
+          "relationship": "CONTAINS",
+          "type": "Module"
+        },
+        {
+          "id": "mod-demo-routes",
+          "name": "routes.ts",
+          "relationship": "CONTAINS",
+          "type": "Module"
+        },
+        {
+          "id": "typ-demo-config",
+          "name": "AppConfig",
+          "relationship": "CONTAINS",
+          "type": "Type"
+        },
+        {
+          "id": "cmp-demo-card",
+          "name": "SummaryCard",
+          "relationship": "CONTAINS",
+          "type": "Component"
+        },
+        {
+          "id": "cmp-demo-button",
+          "name": "StatusButton",
+          "relationship": "CONTAINS",
+          "type": "Component"
+        },
+        {
+          "id": "doc-demo-readme",
+          "name": "DevGraph Overview",
+          "relationship": "CONTAINS",
+          "type": "Document"
+        },
+        {
+          "id": "dec-demo-note",
+          "name": "auth flow is centralized",
+          "relationship": "CONTAINS",
+          "type": "Decision"
+        },
+        {
+          "id": "ass-demo-logo",
+          "name": "devgraph-logo.png",
+          "relationship": "CONTAINS",
+          "type": "Asset"
+        },
+        {
+          "id": "auth-demo-alex",
+          "name": "dev_alex",
+          "relationship": "CONTAINS",
+          "type": "Author"
+        },
+        {
+          "id": "sub-demo-core",
+          "name": "services/core",
+          "relationship": "CONTAINS",
+          "type": "Subsystem"
+        },
+        {
+          "id": "job-demo-cron",
+          "name": "cron 0 2 * * *",
+          "relationship": "CONTAINS",
+          "type": "Job"
+        },
+        {
+          "id": "inf-demo-compose",
+          "name": "docker-compose.yml",
+          "relationship": "CONTAINS",
+          "type": "Infra"
+        },
+        {
+          "id": "wrk-demo-api",
+          "name": "api-gateway",
+          "relationship": "CONTAINS",
+          "type": "Package"
+        }
+      ],
+      "direct_dependents": [
+        {
+          "id": "doc-demo-readme",
+          "name": "DevGraph Overview",
+          "relationship": "DOCUMENTS",
+          "type": "Document"
+        }
+      ],
+      "file_path": "cmd/gateway/main.go",
+      "git_repo": "https://github.com/org/gateway-api",
+      "id": "srv-1",
+      "language": "Go",
+      "line_range": {
+        "end": 145,
+        "start": 1
+      },
+      "name": "gateway-api",
+      "port": 8080,
+      "type": "Service"
+    },
+    {
+      "ai_analysis": "Centralized authentication and identity provider microservice implemented in Node.js/TypeScript (Express.js). Responsible for user credential verification (argon2id password hash verification), RS256/HS256 JWT access token generation, multi-factor authentication (TOTP/FCM push verification), and session lifecycle management. Interfaces directly with the PostgreSQL users_table for credentials and the Redis sessions_table cluster for real-time session revocation checks.",
+      "commit_history": [
+        {
+          "ai_commit_analysis": "Updated token validator to strictly reject unverified algorithms (\"none\" attack mitigation) and enforced HMAC-SHA256 signature verification.",
+          "author": "dev_alex",
+          "message": "Security: Enforce HS256 JWT verification",
+          "sha": "auth-3f4e",
+          "timestamp": "2026-07-20T14:30:00Z"
+        }
+      ],
+      "direct_dependencies": [
+        {
+          "id": "fn-1",
+          "name": "authenticateRequest",
+          "relationship": "CALLS",
+          "type": "Function"
+        },
+        {
+          "id": "fn-5",
+          "name": "validateToken",
+          "relationship": "CALLS",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [],
+      "file_path": "services/auth/server.ts",
+      "git_repo": "https://github.com/org/auth-service",
+      "id": "srv-2",
+      "language": "TypeScript",
+      "line_range": {
+        "end": 240,
+        "start": 1
+      },
+      "name": "auth-service",
+      "port": 4000,
+      "type": "Service"
+    },
+    {
+      "ai_analysis": "PCI-DSS compliant payment processing microservice written in Python (FastAPI/SQLAlchemy). Manages end-to-end checkout transactions, credit card tokenization via Stripe PaymentIntents API v14, double-entry financial ledger recording in PostgreSQL transactions_table, and asynchronous order completion event dispatching. Implements idempotency key verification to guarantee zero duplicate charges during network retries.",
+      "commit_history": [
+        {
+          "ai_commit_analysis": "Migrated deprecated legacy charge API to asynchronous PaymentIntent confirmation supporting 3D-Secure 2.0 authentication.",
+          "author": "mike_k",
+          "message": "Refactor: Migrate Stripe Charge to PaymentIntent API",
+          "sha": "pay-77b8",
+          "timestamp": "2026-07-21T09:15:00Z"
+        }
+      ],
+      "direct_dependencies": [
+        {
+          "id": "fn-2",
+          "name": "processPaymentFlow",
+          "relationship": "CALLS",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [],
+      "file_path": "services/payment/app.py",
+      "git_repo": "https://github.com/org/payment-service",
+      "id": "srv-3",
+      "language": "Python",
+      "line_range": {
+        "end": 310,
+        "start": 1
+      },
+      "name": "payment-service",
+      "port": 5000,
+      "type": "Service"
+    },
+    {
+      "ai_analysis": "High-throughput asynchronous push notification and messaging worker built in Go. Consumes message payloads from Redis Pub/Sub queues and dispatches multi-channel alerts (Firebase Cloud Messaging for iOS/Android push alerts, SendGrid for transactional emails, and Twilio for SMS). Queries PostgreSQL push_tokens_table for device token mappings and rate-limits notifications per user device.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-9",
+          "name": "sendPushNotification",
+          "relationship": "CALLS",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [],
+      "file_path": "services/notification/main.go",
+      "git_repo": "https://github.com/org/notification-service",
+      "id": "srv-4",
+      "language": "Go",
+      "line_range": {
+        "end": 180,
+        "start": 1
+      },
+      "name": "notification-service",
+      "port": 6000,
+      "type": "Service"
+    },
+    {
+      "ai_analysis": "Cron-driven background batch worker implemented in Python. Runs automated monthly billing runs, aggregates user API token consumption metrics, calculates tier pricing models, renders multi-page PDF invoices via InvoiceBuilder (pdfkit/wkhtmltopdf), uploads generated PDF assets to AWS S3 buckets, and updates PostgreSQL invoices_table.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-8",
+          "name": "generateMonthlyInvoice",
+          "relationship": "CALLS",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [],
+      "file_path": "workers/billing_worker.py",
+      "git_repo": "https://github.com/org/billing-worker",
+      "id": "srv-5",
+      "language": "Python",
+      "line_range": {
+        "end": 220,
+        "start": 1
+      },
+      "name": "billing-worker",
+      "port": null,
+      "type": "Service"
+    },
+    {
+      "ai_analysis": "Account profile and preference service. Applies authorization claims, validates profile mutations, and emits profile.updated events consumed by analytics and notification workflows.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-11",
+          "name": "getCurrentProfile",
+          "relationship": "CALLS",
+          "type": "Function"
+        },
+        {
+          "id": "fn-12",
+          "name": "updatePreferences",
+          "relationship": "CALLS",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [],
+      "file_path": "services/profile/server.ts",
+      "git_repo": "https://github.com/devgraph-ai/profile-service",
+      "id": "srv-6",
+      "language": "TypeScript",
+      "line_range": {
+        "end": 260,
+        "start": 1
+      },
+      "name": "profile-service",
+      "port": 4100,
+      "type": "Service"
+    },
+    {
+      "ai_analysis": "Catalog search service backed by Elasticsearch. Normalizes queries, applies tenant-aware filters, ranks documents, and exposes operational search metrics.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-13",
+          "name": "searchCatalog",
+          "relationship": "CALLS",
+          "type": "Function"
+        },
+        {
+          "id": "fn-14",
+          "name": "rankSearchResults",
+          "relationship": "CALLS",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [],
+      "file_path": "services/search/app.py",
+      "git_repo": "https://github.com/devgraph-ai/search-service",
+      "id": "srv-7",
+      "language": "Python",
+      "line_range": {
+        "end": 260,
+        "start": 1
+      },
+      "name": "search-service",
+      "port": 7000,
+      "type": "Service"
+    },
+    {
+      "ai_analysis": "Asynchronous domain-event consumer. Reads Kafka topics, dispatches idempotent handlers, rebuilds search projections, and records delivery attempts for replay.",
+      "commit_history": [],
+      "direct_dependencies": [
+        {
+          "id": "fn-17",
+          "name": "consumeOrderEvents",
+          "relationship": "CALLS",
+          "type": "Function"
+        },
+        {
+          "id": "fn-18",
+          "name": "rebuildSearchIndex",
+          "relationship": "CALLS",
+          "type": "Function"
+        }
+      ],
+      "direct_dependents": [],
+      "file_path": "workers/events/consumer.ts",
+      "git_repo": "https://github.com/devgraph-ai/event-worker",
+      "id": "srv-8",
+      "language": "Node.js",
+      "line_range": {
+        "end": 260,
+        "start": 1
+      },
+      "name": "event-worker",
+      "port": null,
+      "type": "Service"
+    },
+    {
+      "ai_analysis": "Community cluster of strongly-coupled nodes: the gateway, auth, and payment core services and their handlers.",
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "fn-1",
+          "name": "authenticateRequest",
+          "relationship": "PART_OF",
+          "type": "Function"
+        },
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "CONTAINS",
+          "type": "Service"
+        }
+      ],
+      "file_path": null,
+      "id": "sub-demo-core",
+      "label": "services/core",
+      "line_range": null,
+      "memberCount": 12,
+      "name": "services/core",
+      "type": "Subsystem"
+    },
+    {
+      "ai_analysis": "Application configuration contract. Strongly-typed interface describing gateway, service, and telemetry settings used across services.",
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "CONTAINS",
+          "type": "Service"
+        }
+      ],
+      "exported": true,
+      "extendsName": null,
+      "file_path": "shared/types.ts",
+      "id": "typ-demo-config",
+      "kind": "interface",
+      "line_range": {
+        "end": 31,
+        "start": 12
+      },
+      "name": "AppConfig",
+      "type": "Type"
+    },
+    {
+      "ai_analysis": "Internal npm workspace package for the gateway deployable, versioned and released independently.",
+      "commit_history": [],
+      "direct_dependencies": [],
+      "direct_dependents": [
+        {
+          "id": "srv-1",
+          "name": "gateway-api",
+          "relationship": "CONTAINS",
+          "type": "Service"
+        }
+      ],
+      "file_path": "packages/api-gateway/package.json",
+      "id": "wrk-demo-api",
+      "line_range": {
+        "end": 24,
+        "start": 1
+      },
+      "manager": "npm",
+      "name": "api-gateway",
+      "type": "Package",
+      "version": "1.0.0"
+    }
+  ]
+}

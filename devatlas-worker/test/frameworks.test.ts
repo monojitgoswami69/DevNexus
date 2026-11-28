@@ -18,7 +18,7 @@ const cases = [
 
 for (const { fixture, route, edge } of cases) {
   test(`worker extracts ${fixture} symbols and ${edge} relationships`, async () => {
-    const directory = fileURLToPath(new URL(`../../DevGraph_AI-backend/fixtures/${fixture}-app`, import.meta.url));
+    const directory = fileURLToPath(new URL(`../fixtures/${fixture}-app`, import.meta.url));
     const signal = new AbortController().signal;
     const source = await collectRepository(directory, signal);
     const graph = await buildStaticGraph(directory, source, directory, fixture, signal, () => {});

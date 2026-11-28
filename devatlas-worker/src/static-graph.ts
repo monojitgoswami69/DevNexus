@@ -1,10 +1,10 @@
 import { boundGraphDisplay } from "./graph-display";
-import { MAX_GRAPH_EDGES, MAX_GRAPH_NODES } from "./graph-limits";
-import { runStage1 } from "../../DevGraph_AI-backend/src/lib/pipeline/stage1-ast";
-import { runStage2 } from "../../DevGraph_AI-backend/src/lib/pipeline/stage2-classify";
-import { assertSchemaConformance, runStage3 } from "../../DevGraph_AI-backend/src/lib/pipeline/stage3-verify";
-import type { GraphEdge, PipelineResult } from "../../DevGraph_AI-backend/src/lib/pipeline/types";
-import type { StrictGraphNode } from "../../DevGraph_AI-backend/src/lib/types";
+import { MAX_GRAPH_EDGES, MAX_GRAPH_NODES } from "../../shared/graph-limits";
+import { runStage1 } from "./pipeline/stage1-ast";
+import { runStage2 } from "./pipeline/stage2-classify";
+import { assertSchemaConformance, runStage3 } from "./pipeline/stage3-verify";
+import type { GraphEdge, PipelineResult } from "./pipeline/types";
+import type { StrictGraphNode } from "../../shared/graph-types";
 import { collectRepository, maxSourceFiles, repositoryHistory, RepositoryError } from "./repository";
 
 function edgesFor(nodes: StrictGraphNode[]): GraphEdge[] {

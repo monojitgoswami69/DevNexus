@@ -3,8 +3,8 @@ import { constants } from "node:fs";
 import { open, opendir, realpath, stat } from "node:fs/promises";
 import { basename, extname, isAbsolute, join, parse, relative, sep } from "node:path";
 import { promisify, TextDecoder } from "node:util";
-import { languageForPath } from "../../DevGraph_AI-backend/src/lib/pipeline/ast-engine";
-import type { CommitDetail } from "../../DevGraph_AI-backend/src/lib/types";
+import { languageForPath } from "./pipeline/ast-engine";
+import type { CommitDetail } from "../../shared/graph-types";
 
 const exec = promisify(execFile);
 const maxFileBytes = 2_000_000;

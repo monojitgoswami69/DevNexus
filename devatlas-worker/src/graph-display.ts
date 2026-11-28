@@ -1,4 +1,4 @@
-import type { StrictGraphNode } from "../../DevGraph_AI-backend/src/lib/types";
+import type { StrictGraphNode } from "../../shared/graph-types";
 
 function clip(value: string, limit: number): string {
   if (value.length <= limit) return value;

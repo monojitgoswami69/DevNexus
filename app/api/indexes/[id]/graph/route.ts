@@ -1,4 +1,4 @@
-import { compactGraph } from '@/devatlas-worker/src/compact-graph';
+import { compactGraph } from '@/shared/compact-graph';
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/session';
 import { ensureAccount } from '@/lib/accounts';

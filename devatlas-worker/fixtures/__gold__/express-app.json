@@ -1,0 +1,5737 @@
+{
+  "stage1": {
+    "failures": [],
+    "parsed": [
+      {
+        "classes": [
+          {
+            "bases": [
+              "Object"
+            ],
+            "decorators": [],
+            "docstring": null,
+            "extends": "Object",
+            "fields": [],
+            "filePath": "db.js",
+            "isExported": false,
+            "methodNames": [
+              "constructor",
+              "findById"
+            ],
+            "name": "Repository",
+            "span": {
+              "end": 23,
+              "start": 20
+            },
+            "tableKeyword": false
+          }
+        ],
+        "components": [],
+        "exports": [
+          {
+            "filePath": "db.js",
+            "kind": "commonjs",
+            "line": 24,
+            "name": "getPool"
+          },
+          {
+            "filePath": "db.js",
+            "kind": "commonjs",
+            "line": 24,
+            "name": "SCHEMA"
+          },
+          {
+            "filePath": "db.js",
+            "kind": "commonjs",
+            "line": 24,
+            "name": "Repository"
+          }
+        ],
+        "file": {
+          "content": "const { Pool } = require('pg');\nlet pool;\nfunction getPool() {\n  if (!pool) pool = new Pool({ connectionString: process.env.DATABASE_URL });\n  return pool;\n}\nconst SCHEMA = `\nCREATE TABLE IF NOT EXISTS users (\n  id VARCHAR(64) PRIMARY KEY,\n  email VARCHAR(255) NOT NULL,\n  token TEXT,\n  created_at TIMESTAMP DEFAULT now()\n);\nCREATE TABLE orders (\n  id SERIAL PRIMARY KEY,\n  user_id VARCHAR(64) REFERENCES users(id),\n  total NUMERIC(10,2),\n  PRIMARY KEY (id)\n);`;\nclass Repository extends Object {\n  constructor(table) { super(); this.table = table; }\n  async findById(_id) { return getPool().query('SELECT * FROM ' + this.table); }\n}\nmodule.exports = { getPool, SCHEMA, Repository };\n",
+          "language": "javascript",
+          "lineCount": 25,
+          "path": "db.js"
+        },
+        "framework": "unknown",
+        "functions": [
+          {
+            "callees": [],
+            "className": null,
+            "cyclomatic": 2,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "db.js",
+            "isAsync": false,
+            "isExported": false,
+            "js": {
+              "calls": [],
+              "declaration": 42,
+              "exportedNames": [
+                "getPool"
+              ]
+            },
+            "jsScope": {
+              "isMethod": false,
+              "parentPath": [],
+              "path": [
+                "getPool@2:0"
+              ]
+            },
+            "name": "getPool",
+            "params": [],
+            "signature": "function getPool()",
+            "span": {
+              "end": 6,
+              "start": 3
+            }
+          },
+          {
+            "callees": [],
+            "className": "Repository",
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "db.js",
+            "isAsync": false,
+            "isExported": false,
+            "js": {
+              "calls": [],
+              "declaration": 499,
+              "exportedNames": []
+            },
+            "jsScope": {
+              "isMethod": true,
+              "parentPath": [],
+              "path": [
+                "constructor@20:2"
+              ]
+            },
+            "name": "constructor",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "table",
+                "typeAnnotation": null
+              }
+            ],
+            "signature": "constructor(table)",
+            "span": {
+              "end": 21,
+              "start": 21
+            }
+          },
+          {
+            "callees": [
+              "getPool().query",
+              "getPool"
+            ],
+            "className": "Repository",
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "db.js",
+            "isAsync": true,
+            "isExported": false,
+            "js": {
+              "calls": [
+                {
+                  "declaration": 42,
+                  "kind": "local"
+                }
+              ],
+              "declaration": 553,
+              "exportedNames": []
+            },
+            "jsScope": {
+              "isMethod": true,
+              "parentPath": [],
+              "path": [
+                "findById@21:2"
+              ]
+            },
+            "name": "findById",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "_id",
+                "typeAnnotation": null
+              }
+            ],
+            "signature": "async findById(_id)",
+            "span": {
+              "end": 22,
+              "start": 22
+            }
+          }
+        ],
+        "imports": [
+          {
+            "filePath": "db.js",
+            "isExternal": true,
+            "isRequire": true,
+            "names": [
+              "Pool"
+            ],
+            "source": "pg",
+            "span": {
+              "end": 1,
+              "start": 1
+            }
+          }
+        ],
+        "jobs": [],
+        "parseErrors": [],
+        "routes": [],
+        "tableAccesses": [],
+        "tableDefinitions": [
+          {
+            "columns": [
+              {
+                "data_type": "VARCHAR(64) PRIMARY KEY",
+                "name": "id"
+              },
+              {
+                "data_type": "VARCHAR(255) NOT NULL",
+                "name": "email"
+              },
+              {
+                "data_type": "TEXT",
+                "name": "token"
+              },
+              {
+                "data_type": "TIMESTAMP DEFAULT now()",
+                "name": "created_at"
+              }
+            ],
+            "engineHint": "SQL",
+            "filePath": "db.js",
+            "origin": "sql",
+            "span": {
+              "end": 19,
+              "start": 7
+            },
+            "tableName": "users"
+          },
+          {
+            "columns": [
+              {
+                "data_type": "SERIAL PRIMARY KEY",
+                "name": "id"
+              },
+              {
+                "data_type": "VARCHAR(64) REFERENCES users(id)",
+                "name": "user_id"
+              },
+              {
+                "data_type": "NUMERIC(10,2)",
+                "name": "total"
+              }
+            ],
+            "engineHint": "SQL",
+            "filePath": "db.js",
+            "origin": "sql",
+            "span": {
+              "end": 19,
+              "start": 7
+            },
+            "tableName": "orders"
+          }
+        ],
+        "types": []
+      },
+      {
+        "classes": [],
+        "components": [],
+        "exports": [
+          {
+            "filePath": "server.js",
+            "kind": "commonjs",
+            "line": 33,
+            "name": "app"
+          },
+          {
+            "filePath": "server.js",
+            "kind": "commonjs",
+            "line": 33,
+            "name": "authenticateRequest"
+          }
+        ],
+        "file": {
+          "content": "const express = require('express');\nconst { getPool } = require('./db');\nconst app = express();\napp.use(express.json());\n\n/** Authenticates the incoming request against the session store. */\nasync function authenticateRequest(req, res, next) {\n  const token = req.headers.authorization;\n  if (!token) { return res.status(401).json({ error: 'no token' }); }\n  const pool = getPool();\n  const result = await pool.query('SELECT id, email FROM users WHERE token = $1', [token]);\n  if (!result.rows.length) return res.status(401).end();\n  req.user = result.rows[0];\n  next();\n}\n\nconst listOrders = async (req, res) => {\n  const pool = getPool();\n  const rows = await pool.query('SELECT * FROM orders JOIN users ON orders.user_id = users.id');\n  res.json(rows);\n};\n\nfunction createOrder(req, res) {\n  const pool = getPool();\n  pool.query('INSERT INTO orders (user_id, total) VALUES ($1, $2)', [req.user.id, req.body.total]);\n  res.status(201).json({ ok: true });\n}\n\napp.get('/v1/orders', authenticateRequest, listOrders);\napp.post('/v1/orders', authenticateRequest, createOrder);\napp.delete('/v1/orders/:id', authenticateRequest, (req, res) => res.status(204).end());\n\nmodule.exports = { app, authenticateRequest };\n",
+          "language": "javascript",
+          "lineCount": 34,
+          "path": "server.js"
+        },
+        "framework": "unknown",
+        "functions": [
+          {
+            "callees": [
+              "res.status(401).json",
+              "res.status",
+              "getPool",
+              "pool.query",
+              "res.status(401).end",
+              "next"
+            ],
+            "className": null,
+            "cyclomatic": 3,
+            "decorators": [],
+            "docstring": "Authenticates the incoming request against the session store.",
+            "filePath": "server.js",
+            "isAsync": true,
+            "isExported": false,
+            "js": {
+              "calls": [
+                {
+                  "kind": "import",
+                  "member": "getPool",
+                  "source": "./db"
+                }
+              ],
+              "declaration": 191,
+              "exportedNames": [
+                "authenticateRequest"
+              ]
+            },
+            "jsScope": {
+              "isMethod": false,
+              "parentPath": [],
+              "path": [
+                "authenticateRequest@6:0"
+              ]
+            },
+            "name": "authenticateRequest",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "req",
+                "typeAnnotation": null
+              },
+              {
+                "defaultExpr": null,
+                "name": "res",
+                "typeAnnotation": null
+              },
+              {
+                "defaultExpr": null,
+                "name": "next",
+                "typeAnnotation": null
+              }
+            ],
+            "signature": "async function authenticateRequest(req, res, next)",
+            "span": {
+              "end": 15,
+              "start": 7
+            }
+          },
+          {
+            "callees": [
+              "getPool",
+              "pool.query",
+              "res.json"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "server.js",
+            "isAsync": true,
+            "isExported": false,
+            "js": {
+              "calls": [
+                {
+                  "kind": "import",
+                  "member": "getPool",
+                  "source": "./db"
+                }
+              ],
+              "declaration": 593,
+              "exportedNames": []
+            },
+            "jsScope": {
+              "isMethod": false,
+              "parentPath": [],
+              "path": [
+                "listOrders@16:19"
+              ]
+            },
+            "name": "listOrders",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "req",
+                "typeAnnotation": null
+              },
+              {
+                "defaultExpr": null,
+                "name": "res",
+                "typeAnnotation": null
+              }
+            ],
+            "signature": "listOrders = async (req, res) =>",
+            "span": {
+              "end": 21,
+              "start": 17
+            }
+          },
+          {
+            "callees": [
+              "getPool",
+              "pool.query",
+              "res.status(201).json",
+              "res.status"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "server.js",
+            "isAsync": false,
+            "isExported": false,
+            "js": {
+              "calls": [
+                {
+                  "kind": "import",
+                  "member": "getPool",
+                  "source": "./db"
+                }
+              ],
+              "declaration": 760,
+              "exportedNames": []
+            },
+            "jsScope": {
+              "isMethod": false,
+              "parentPath": [],
+              "path": [
+                "createOrder@22:0"
+              ]
+            },
+            "name": "createOrder",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "req",
+                "typeAnnotation": null
+              },
+              {
+                "defaultExpr": null,
+                "name": "res",
+                "typeAnnotation": null
+              }
+            ],
+            "signature": "function createOrder(req, res)",
+            "span": {
+              "end": 27,
+              "start": 23
+            }
+          }
+        ],
+        "imports": [
+          {
+            "filePath": "server.js",
+            "isExternal": true,
+            "isRequire": true,
+            "names": [
+              "express"
+            ],
+            "source": "express",
+            "span": {
+              "end": 1,
+              "start": 1
+            }
+          },
+          {
+            "filePath": "server.js",
+            "isExternal": false,
+            "isRequire": true,
+            "names": [
+              "getPool"
+            ],
+            "source": "./db",
+            "span": {
+              "end": 2,
+              "start": 2
+            }
+          }
+        ],
+        "jobs": [],
+        "parseErrors": [],
+        "routes": [
+          {
+            "decoratedFunctionName": null,
+            "filePath": "server.js",
+            "handlerNames": [
+              "authenticateRequest",
+              "listOrders"
+            ],
+            "hasInlineHandler": false,
+            "method": "GET",
+            "receiver": "app",
+            "routePath": "/v1/orders",
+            "span": {
+              "end": 29,
+              "start": 29
+            }
+          },
+          {
+            "decoratedFunctionName": null,
+            "filePath": "server.js",
+            "handlerNames": [
+              "authenticateRequest",
+              "createOrder"
+            ],
+            "hasInlineHandler": false,
+            "method": "POST",
+            "receiver": "app",
+            "routePath": "/v1/orders",
+            "span": {
+              "end": 30,
+              "start": 30
+            }
+          },
+          {
+            "decoratedFunctionName": null,
+            "filePath": "server.js",
+            "handlerNames": [
+              "authenticateRequest"
+            ],
+            "hasInlineHandler": true,
+            "method": "DELETE",
+            "receiver": "app",
+            "routePath": "/v1/orders/:id",
+            "span": {
+              "end": 31,
+              "start": 31
+            }
+          }
+        ],
+        "tableAccesses": [
+          {
+            "accessType": "READ",
+            "enclosingFunction": "authenticateRequest",
+            "filePath": "server.js",
+            "line": 11,
+            "tableName": "users"
+          },
+          {
+            "accessType": "READ",
+            "enclosingFunction": "listOrders",
+            "filePath": "server.js",
+            "line": 19,
+            "tableName": "orders"
+          },
+          {
+            "accessType": "READ",
+            "enclosingFunction": "listOrders",
+            "filePath": "server.js",
+            "line": 19,
+            "tableName": "users"
+          },
+          {
+            "accessType": "WRITE",
+            "enclosingFunction": "createOrder",
+            "filePath": "server.js",
+            "line": 25,
+            "tableName": "orders"
+          }
+        ],
+        "tableDefinitions": [],
+        "types": []
+      }
+    ],
+    "skipped": [
+      "package.json"
+    ]
+  },
+  "stage2": {
+    "frameworkByFile": {
+      "db.js": {
+        "confidence": 0.6,
+        "framework": "nodejs",
+        "signals": [
+          "3 module export(s)",
+          "defines functions without route registration"
+        ]
+      },
+      "server.js": {
+        "confidence": 1,
+        "framework": "express",
+        "signals": [
+          "imports 'express' (require)",
+          "3 app/router.<method>() registration(s)",
+          "constructs express()",
+          "2 route(s) with middleware chain",
+          "2 module export(s)",
+          "express present in package.json"
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-authenticaterequest-1rpj76",
+              "name": "authenticateRequest",
+              "relationship": "HANDLES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-inline-delete-v1-orders-id-1rpj76",
+              "name": "DELETE /v1/orders/:id (inline handler)",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "api-delete-v1-orders-id-1rpj76",
+          "line_range": {
+            "end": 31,
+            "start": 31
+          },
+          "method": "DELETE",
+          "name": "DELETE /v1/orders/:id",
+          "path": "/v1/orders/:id",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "app.delete('/v1/orders/:id', authenticateRequest, (req, res) => res.status(204).end());",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-authenticaterequest-1rpj76",
+              "name": "authenticateRequest",
+              "relationship": "HANDLES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-listorders-1rpj76",
+              "name": "listOrders",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "api-get-v1-orders-1rpj76",
+          "line_range": {
+            "end": 29,
+            "start": 29
+          },
+          "method": "GET",
+          "name": "GET /v1/orders",
+          "path": "/v1/orders",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "app.get('/v1/orders', authenticateRequest, listOrders);",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-authenticaterequest-1rpj76",
+              "name": "authenticateRequest",
+              "relationship": "HANDLES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-createorder-1rpj76",
+              "name": "createOrder",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "api-post-v1-orders-1rpj76",
+          "line_range": {
+            "end": 30,
+            "start": 30
+          },
+          "method": "POST",
+          "name": "POST /v1/orders",
+          "path": "/v1/orders",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "app.post('/v1/orders', authenticateRequest, createOrder);",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-repository-constructor-1n7zqz",
+              "name": "constructor",
+              "relationship": "HAS_METHOD",
+              "type": "Function"
+            },
+            {
+              "id": "fn-repository-findbyid-1n7zqz",
+              "name": "findById",
+              "relationship": "HAS_METHOD",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "Object",
+          "file_path": "db.js",
+          "id": "cls-repository-1n7zqz",
+          "line_range": {
+            "end": 23,
+            "start": 20
+          },
+          "name": "Repository",
+          "type": "Class",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "class Repository extends Object {\n  constructor(table) { super(); this.table = table; }\n  async findById(_id) { return getPool().query('SELECT * FROM ' + this.table); }\n}",
+        "sourceFile": "db.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "columns": [
+            {
+              "data_type": "SERIAL PRIMARY KEY",
+              "name": "id"
+            },
+            {
+              "data_type": "VARCHAR(64) REFERENCES users(id)",
+              "name": "user_id"
+            },
+            {
+              "data_type": "NUMERIC(10,2)",
+              "name": "total"
+            }
+          ],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-listorders-1rpj76",
+              "name": "listOrders",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            },
+            {
+              "id": "fn-createorder-1rpj76",
+              "name": "createOrder",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            }
+          ],
+          "engine": "PostgreSQL",
+          "file_path": "db.js",
+          "id": "db-orders",
+          "line_range": {
+            "end": 19,
+            "start": 7
+          },
+          "name": "orders",
+          "type": "DBTable"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "db.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "columns": [
+            {
+              "data_type": "VARCHAR(64) PRIMARY KEY",
+              "name": "id"
+            },
+            {
+              "data_type": "VARCHAR(255) NOT NULL",
+              "name": "email"
+            },
+            {
+              "data_type": "TEXT",
+              "name": "token"
+            },
+            {
+              "data_type": "TIMESTAMP DEFAULT now()",
+              "name": "created_at"
+            }
+          ],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-authenticaterequest-1rpj76",
+              "name": "authenticateRequest",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            },
+            {
+              "id": "fn-listorders-1rpj76",
+              "name": "listOrders",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            }
+          ],
+          "engine": "PostgreSQL",
+          "file_path": "db.js",
+          "id": "db-users",
+          "line_range": {
+            "end": 19,
+            "start": 7
+          },
+          "name": "users",
+          "type": "DBTable"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "db.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 3,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-getpool-1n7zqz",
+              "name": "getPool",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-v1-orders-1rpj76",
+              "name": "GET /v1/orders",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-post-v1-orders-1rpj76",
+              "name": "POST /v1/orders",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-delete-v1-orders-id-1rpj76",
+              "name": "DELETE /v1/orders/:id",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "fn-authenticaterequest-1rpj76",
+          "line_range": {
+            "end": 15,
+            "start": 7
+          },
+          "name": "authenticateRequest",
+          "signature": "async function authenticateRequest(req, res, next)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "async function authenticateRequest(req, res, next) {\n  const token = req.headers.authorization;\n  if (!token) { return res.status(401).json({ error: 'no token' }); }\n  const pool = getPool();\n  const result = await pool.query('SELECT id, email FROM users WHERE token = $1', [token]);\n  if (!result.rows.length) return res.status(401).end();\n  req.user = result.rows[0];\n  next();\n}",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-orders",
+              "name": "orders",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-getpool-1n7zqz",
+              "name": "getPool",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-post-v1-orders-1rpj76",
+              "name": "POST /v1/orders",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "fn-createorder-1rpj76",
+          "line_range": {
+            "end": 27,
+            "start": 23
+          },
+          "name": "createOrder",
+          "signature": "function createOrder(req, res)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "function createOrder(req, res) {\n  const pool = getPool();\n  pool.query('INSERT INTO orders (user_id, total) VALUES ($1, $2)', [req.user.id, req.body.total]);\n  res.status(201).json({ ok: true });\n}",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 2,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-repository-findbyid-1n7zqz",
+              "name": "findById",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-authenticaterequest-1rpj76",
+              "name": "authenticateRequest",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-listorders-1rpj76",
+              "name": "listOrders",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-createorder-1rpj76",
+              "name": "createOrder",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "db.js",
+          "id": "fn-getpool-1n7zqz",
+          "line_range": {
+            "end": 6,
+            "start": 3
+          },
+          "name": "getPool",
+          "signature": "function getPool()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "function getPool() {\n  if (!pool) pool = new Pool({ connectionString: process.env.DATABASE_URL });\n  return pool;\n}",
+        "sourceFile": "db.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-delete-v1-orders-id-1rpj76",
+              "name": "DELETE /v1/orders/:id",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "fn-inline-delete-v1-orders-id-1rpj76",
+          "line_range": {
+            "end": 31,
+            "start": 31
+          },
+          "name": "DELETE /v1/orders/:id (inline handler)",
+          "signature": "(inline handler for DELETE /v1/orders/:id)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "app.delete('/v1/orders/:id', authenticateRequest, (req, res) => res.status(204).end());",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-orders",
+              "name": "orders",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            },
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-getpool-1n7zqz",
+              "name": "getPool",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-v1-orders-1rpj76",
+              "name": "GET /v1/orders",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "fn-listorders-1rpj76",
+          "line_range": {
+            "end": 21,
+            "start": 17
+          },
+          "name": "listOrders",
+          "signature": "listOrders = async (req, res) =>",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "const listOrders = async (req, res) => {\n  const pool = getPool();\n  const rows = await pool.query('SELECT * FROM orders JOIN users ON orders.user_id = users.id');\n  res.json(rows);\n};",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "cls-repository-1n7zqz",
+              "name": "Repository",
+              "relationship": "HAS_METHOD",
+              "type": "Class"
+            }
+          ],
+          "file_path": "db.js",
+          "id": "fn-repository-constructor-1n7zqz",
+          "line_range": {
+            "end": 21,
+            "start": 21
+          },
+          "name": "constructor",
+          "signature": "constructor(table)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "  constructor(table) { super(); this.table = table; }",
+        "sourceFile": "db.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-getpool-1n7zqz",
+              "name": "getPool",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "cls-repository-1n7zqz",
+              "name": "Repository",
+              "relationship": "HAS_METHOD",
+              "type": "Class"
+            }
+          ],
+          "file_path": "db.js",
+          "id": "fn-repository-findbyid-1n7zqz",
+          "line_range": {
+            "end": 22,
+            "start": 22
+          },
+          "name": "findById",
+          "signature": "async findById(_id)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "  async findById(_id) { return getPool().query('SELECT * FROM ' + this.table); }",
+        "sourceFile": "db.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "mod-server-1rpj76",
+              "name": "server.js",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "exportCount": 3,
+          "file_path": "db.js",
+          "id": "mod-db-1n7zqz",
+          "importCount": 1,
+          "language": "JavaScript",
+          "line_range": {
+            "end": 25,
+            "start": 1
+          },
+          "name": "db.js",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "db.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "mod-db-1n7zqz",
+              "name": "db.js",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 2,
+          "file_path": "server.js",
+          "id": "mod-server-1rpj76",
+          "importCount": 2,
+          "language": "JavaScript",
+          "line_range": {
+            "end": 34,
+            "start": 1
+          },
+          "name": "server.js",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-express",
+          "line_range": null,
+          "name": "express",
+          "package_name": "express",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^4.18.2"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-pg",
+          "line_range": null,
+          "name": "pg",
+          "package_name": "pg",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^8.11.0"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-stripe",
+          "line_range": null,
+          "name": "stripe",
+          "package_name": "stripe",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "14.2.0"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "cls-repository-1n7zqz",
+              "name": "Repository",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "fn-getpool-1n7zqz",
+              "name": "getPool",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-repository-constructor-1n7zqz",
+              "name": "constructor",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-repository-findbyid-1n7zqz",
+              "name": "findById",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-authenticaterequest-1rpj76",
+              "name": "authenticateRequest",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-listorders-1rpj76",
+              "name": "listOrders",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-createorder-1rpj76",
+              "name": "createOrder",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "api-get-v1-orders-1rpj76",
+              "name": "GET /v1/orders",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-post-v1-orders-1rpj76",
+              "name": "POST /v1/orders",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-delete-v1-orders-id-1rpj76",
+              "name": "DELETE /v1/orders/:id",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "fn-inline-delete-v1-orders-id-1rpj76",
+              "name": "DELETE /v1/orders/:id (inline handler)",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "db-orders",
+              "name": "orders",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "pkg-express",
+              "name": "express",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-pg",
+              "name": "pg",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-stripe",
+              "name": "stripe",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-db-1n7zqz",
+              "name": "db.js",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-server-1rpj76",
+              "name": "server.js",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/express-app",
+          "id": "srv-express-app",
+          "language": "JavaScript",
+          "line_range": null,
+          "name": "express-app",
+          "port": null,
+          "type": "Service"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      }
+    ],
+    "repoFramework": {
+      "confidence": 1,
+      "framework": "express"
+    },
+    "truncations": []
+  },
+  "stage3": {
+    "nodes": [
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-authenticaterequest-1rpj76",
+              "name": "authenticateRequest",
+              "relationship": "HANDLES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-inline-delete-v1-orders-id-1rpj76",
+              "name": "DELETE /v1/orders/:id (inline handler)",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "api-delete-v1-orders-id-1rpj76",
+          "line_range": {
+            "end": 31,
+            "start": 31
+          },
+          "method": "DELETE",
+          "name": "DELETE /v1/orders/:id",
+          "path": "/v1/orders/:id",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "app.delete('/v1/orders/:id', authenticateRequest, (req, res) => res.status(204).end());",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-authenticaterequest-1rpj76",
+              "name": "authenticateRequest",
+              "relationship": "HANDLES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-listorders-1rpj76",
+              "name": "listOrders",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "api-get-v1-orders-1rpj76",
+          "line_range": {
+            "end": 29,
+            "start": 29
+          },
+          "method": "GET",
+          "name": "GET /v1/orders",
+          "path": "/v1/orders",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "app.get('/v1/orders', authenticateRequest, listOrders);",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-authenticaterequest-1rpj76",
+              "name": "authenticateRequest",
+              "relationship": "HANDLES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-createorder-1rpj76",
+              "name": "createOrder",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "api-post-v1-orders-1rpj76",
+          "line_range": {
+            "end": 30,
+            "start": 30
+          },
+          "method": "POST",
+          "name": "POST /v1/orders",
+          "path": "/v1/orders",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "app.post('/v1/orders', authenticateRequest, createOrder);",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-repository-constructor-1n7zqz",
+              "name": "constructor",
+              "relationship": "HAS_METHOD",
+              "type": "Function"
+            },
+            {
+              "id": "fn-repository-findbyid-1n7zqz",
+              "name": "findById",
+              "relationship": "HAS_METHOD",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "Object",
+          "file_path": "db.js",
+          "id": "cls-repository-1n7zqz",
+          "line_range": {
+            "end": 23,
+            "start": 20
+          },
+          "name": "Repository",
+          "type": "Class",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "class Repository extends Object {\n  constructor(table) { super(); this.table = table; }\n  async findById(_id) { return getPool().query('SELECT * FROM ' + this.table); }\n}",
+        "sourceFile": "db.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "columns": [
+            {
+              "data_type": "SERIAL PRIMARY KEY",
+              "name": "id"
+            },
+            {
+              "data_type": "VARCHAR(64) REFERENCES users(id)",
+              "name": "user_id"
+            },
+            {
+              "data_type": "NUMERIC(10,2)",
+              "name": "total"
+            }
+          ],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-listorders-1rpj76",
+              "name": "listOrders",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            },
+            {
+              "id": "fn-createorder-1rpj76",
+              "name": "createOrder",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            }
+          ],
+          "engine": "PostgreSQL",
+          "file_path": "db.js",
+          "id": "db-orders",
+          "line_range": {
+            "end": 19,
+            "start": 7
+          },
+          "name": "orders",
+          "type": "DBTable"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "db.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "columns": [
+            {
+              "data_type": "VARCHAR(64) PRIMARY KEY",
+              "name": "id"
+            },
+            {
+              "data_type": "VARCHAR(255) NOT NULL",
+              "name": "email"
+            },
+            {
+              "data_type": "TEXT",
+              "name": "token"
+            },
+            {
+              "data_type": "TIMESTAMP DEFAULT now()",
+              "name": "created_at"
+            }
+          ],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-authenticaterequest-1rpj76",
+              "name": "authenticateRequest",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            },
+            {
+              "id": "fn-listorders-1rpj76",
+              "name": "listOrders",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            }
+          ],
+          "engine": "PostgreSQL",
+          "file_path": "db.js",
+          "id": "db-users",
+          "line_range": {
+            "end": 19,
+            "start": 7
+          },
+          "name": "users",
+          "type": "DBTable"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "db.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 3,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-getpool-1n7zqz",
+              "name": "getPool",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-v1-orders-1rpj76",
+              "name": "GET /v1/orders",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-post-v1-orders-1rpj76",
+              "name": "POST /v1/orders",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-delete-v1-orders-id-1rpj76",
+              "name": "DELETE /v1/orders/:id",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "fn-authenticaterequest-1rpj76",
+          "line_range": {
+            "end": 15,
+            "start": 7
+          },
+          "name": "authenticateRequest",
+          "signature": "async function authenticateRequest(req, res, next)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "async function authenticateRequest(req, res, next) {\n  const token = req.headers.authorization;\n  if (!token) { return res.status(401).json({ error: 'no token' }); }\n  const pool = getPool();\n  const result = await pool.query('SELECT id, email FROM users WHERE token = $1', [token]);\n  if (!result.rows.length) return res.status(401).end();\n  req.user = result.rows[0];\n  next();\n}",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-orders",
+              "name": "orders",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-getpool-1n7zqz",
+              "name": "getPool",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-post-v1-orders-1rpj76",
+              "name": "POST /v1/orders",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "fn-createorder-1rpj76",
+          "line_range": {
+            "end": 27,
+            "start": 23
+          },
+          "name": "createOrder",
+          "signature": "function createOrder(req, res)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "function createOrder(req, res) {\n  const pool = getPool();\n  pool.query('INSERT INTO orders (user_id, total) VALUES ($1, $2)', [req.user.id, req.body.total]);\n  res.status(201).json({ ok: true });\n}",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 2,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-repository-findbyid-1n7zqz",
+              "name": "findById",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-authenticaterequest-1rpj76",
+              "name": "authenticateRequest",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-listorders-1rpj76",
+              "name": "listOrders",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-createorder-1rpj76",
+              "name": "createOrder",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "db.js",
+          "id": "fn-getpool-1n7zqz",
+          "line_range": {
+            "end": 6,
+            "start": 3
+          },
+          "name": "getPool",
+          "signature": "function getPool()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "function getPool() {\n  if (!pool) pool = new Pool({ connectionString: process.env.DATABASE_URL });\n  return pool;\n}",
+        "sourceFile": "db.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-delete-v1-orders-id-1rpj76",
+              "name": "DELETE /v1/orders/:id",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "fn-inline-delete-v1-orders-id-1rpj76",
+          "line_range": {
+            "end": 31,
+            "start": 31
+          },
+          "name": "DELETE /v1/orders/:id (inline handler)",
+          "signature": "(inline handler for DELETE /v1/orders/:id)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "app.delete('/v1/orders/:id', authenticateRequest, (req, res) => res.status(204).end());",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-orders",
+              "name": "orders",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            },
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-getpool-1n7zqz",
+              "name": "getPool",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-v1-orders-1rpj76",
+              "name": "GET /v1/orders",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "fn-listorders-1rpj76",
+          "line_range": {
+            "end": 21,
+            "start": 17
+          },
+          "name": "listOrders",
+          "signature": "listOrders = async (req, res) =>",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "const listOrders = async (req, res) => {\n  const pool = getPool();\n  const rows = await pool.query('SELECT * FROM orders JOIN users ON orders.user_id = users.id');\n  res.json(rows);\n};",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "cls-repository-1n7zqz",
+              "name": "Repository",
+              "relationship": "HAS_METHOD",
+              "type": "Class"
+            }
+          ],
+          "file_path": "db.js",
+          "id": "fn-repository-constructor-1n7zqz",
+          "line_range": {
+            "end": 21,
+            "start": 21
+          },
+          "name": "constructor",
+          "signature": "constructor(table)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "  constructor(table) { super(); this.table = table; }",
+        "sourceFile": "db.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-getpool-1n7zqz",
+              "name": "getPool",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "cls-repository-1n7zqz",
+              "name": "Repository",
+              "relationship": "HAS_METHOD",
+              "type": "Class"
+            }
+          ],
+          "file_path": "db.js",
+          "id": "fn-repository-findbyid-1n7zqz",
+          "line_range": {
+            "end": 22,
+            "start": 22
+          },
+          "name": "findById",
+          "signature": "async findById(_id)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "  async findById(_id) { return getPool().query('SELECT * FROM ' + this.table); }",
+        "sourceFile": "db.js"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "mod-server-1rpj76",
+              "name": "server.js",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "exportCount": 3,
+          "file_path": "db.js",
+          "id": "mod-db-1n7zqz",
+          "importCount": 1,
+          "language": "JavaScript",
+          "line_range": {
+            "end": 25,
+            "start": 1
+          },
+          "name": "db.js",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "db.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "mod-db-1n7zqz",
+              "name": "db.js",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 2,
+          "file_path": "server.js",
+          "id": "mod-server-1rpj76",
+          "importCount": 2,
+          "language": "JavaScript",
+          "line_range": {
+            "end": 34,
+            "start": 1
+          },
+          "name": "server.js",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-express",
+          "line_range": null,
+          "name": "express",
+          "package_name": "express",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^4.18.2"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-pg",
+          "line_range": null,
+          "name": "pg",
+          "package_name": "pg",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^8.11.0"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-stripe",
+          "line_range": null,
+          "name": "stripe",
+          "package_name": "stripe",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "14.2.0"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "cls-repository-1n7zqz",
+              "name": "Repository",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "fn-getpool-1n7zqz",
+              "name": "getPool",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-repository-constructor-1n7zqz",
+              "name": "constructor",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-repository-findbyid-1n7zqz",
+              "name": "findById",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-authenticaterequest-1rpj76",
+              "name": "authenticateRequest",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-listorders-1rpj76",
+              "name": "listOrders",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-createorder-1rpj76",
+              "name": "createOrder",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "api-get-v1-orders-1rpj76",
+              "name": "GET /v1/orders",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-post-v1-orders-1rpj76",
+              "name": "POST /v1/orders",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-delete-v1-orders-id-1rpj76",
+              "name": "DELETE /v1/orders/:id",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "fn-inline-delete-v1-orders-id-1rpj76",
+              "name": "DELETE /v1/orders/:id (inline handler)",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "db-orders",
+              "name": "orders",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "pkg-express",
+              "name": "express",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-pg",
+              "name": "pg",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-stripe",
+              "name": "stripe",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-db-1n7zqz",
+              "name": "db.js",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-server-1rpj76",
+              "name": "server.js",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/express-app",
+          "id": "srv-express-app",
+          "language": "JavaScript",
+          "line_range": null,
+          "name": "express-app",
+          "port": null,
+          "type": "Service"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      }
+    ],
+    "report": {
+      "checked": 19,
+      "counts": {},
+      "issues": [],
+      "passed": true,
+      "quarantinedIds": []
+    }
+  },
+  "staticResult": {
+    "commitsProcessed": 0,
+    "detected_framework": {
+      "confidence": 1,
+      "framework": "express"
+    },
+    "edges": [
+      {
+        "id": "e33",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-delete-v1-orders-id-1rpj76",
+        "target": "fn-authenticaterequest-1rpj76"
+      },
+      {
+        "id": "e34",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-delete-v1-orders-id-1rpj76",
+        "target": "fn-inline-delete-v1-orders-id-1rpj76"
+      },
+      {
+        "id": "e29",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-get-v1-orders-1rpj76",
+        "target": "fn-authenticaterequest-1rpj76"
+      },
+      {
+        "id": "e30",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-get-v1-orders-1rpj76",
+        "target": "fn-listorders-1rpj76"
+      },
+      {
+        "id": "e31",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-post-v1-orders-1rpj76",
+        "target": "fn-authenticaterequest-1rpj76"
+      },
+      {
+        "id": "e32",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-post-v1-orders-1rpj76",
+        "target": "fn-createorder-1rpj76"
+      },
+      {
+        "id": "e19",
+        "label": "HAS_METHOD",
+        "provenance": "extracted",
+        "source": "cls-repository-1n7zqz",
+        "target": "fn-repository-constructor-1n7zqz"
+      },
+      {
+        "id": "e20",
+        "label": "HAS_METHOD",
+        "provenance": "extracted",
+        "source": "cls-repository-1n7zqz",
+        "target": "fn-repository-findbyid-1n7zqz"
+      },
+      {
+        "id": "e22",
+        "label": "READS_FROM",
+        "provenance": "extracted",
+        "source": "fn-authenticaterequest-1rpj76",
+        "target": "db-users"
+      },
+      {
+        "id": "e23",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-authenticaterequest-1rpj76",
+        "target": "fn-getpool-1n7zqz"
+      },
+      {
+        "id": "e27",
+        "label": "WRITES_TO",
+        "provenance": "extracted",
+        "source": "fn-createorder-1rpj76",
+        "target": "db-orders"
+      },
+      {
+        "id": "e28",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-createorder-1rpj76",
+        "target": "fn-getpool-1n7zqz"
+      },
+      {
+        "id": "e24",
+        "label": "READS_FROM",
+        "provenance": "extracted",
+        "source": "fn-listorders-1rpj76",
+        "target": "db-orders"
+      },
+      {
+        "id": "e25",
+        "label": "READS_FROM",
+        "provenance": "extracted",
+        "source": "fn-listorders-1rpj76",
+        "target": "db-users"
+      },
+      {
+        "id": "e26",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-listorders-1rpj76",
+        "target": "fn-getpool-1n7zqz"
+      },
+      {
+        "id": "e21",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-repository-findbyid-1n7zqz",
+        "target": "fn-getpool-1n7zqz"
+      },
+      {
+        "id": "e35",
+        "label": "IMPORTS",
+        "provenance": "extracted",
+        "source": "mod-server-1rpj76",
+        "target": "mod-db-1n7zqz"
+      },
+      {
+        "id": "e10",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "api-delete-v1-orders-id-1rpj76"
+      },
+      {
+        "id": "e8",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "api-get-v1-orders-1rpj76"
+      },
+      {
+        "id": "e9",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "api-post-v1-orders-1rpj76"
+      },
+      {
+        "id": "e1",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "cls-repository-1n7zqz"
+      },
+      {
+        "id": "e13",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "db-orders"
+      },
+      {
+        "id": "e12",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "db-users"
+      },
+      {
+        "id": "e5",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "fn-authenticaterequest-1rpj76"
+      },
+      {
+        "id": "e7",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "fn-createorder-1rpj76"
+      },
+      {
+        "id": "e2",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "fn-getpool-1n7zqz"
+      },
+      {
+        "id": "e11",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "fn-inline-delete-v1-orders-id-1rpj76"
+      },
+      {
+        "id": "e6",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "fn-listorders-1rpj76"
+      },
+      {
+        "id": "e3",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "fn-repository-constructor-1n7zqz"
+      },
+      {
+        "id": "e4",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "fn-repository-findbyid-1n7zqz"
+      },
+      {
+        "id": "e17",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "mod-db-1n7zqz"
+      },
+      {
+        "id": "e18",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "mod-server-1rpj76"
+      },
+      {
+        "id": "e14",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "pkg-express"
+      },
+      {
+        "id": "e15",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "pkg-pg"
+      },
+      {
+        "id": "e16",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "pkg-stripe"
+      }
+    ],
+    "framework_by_file": {
+      "db.js": {
+        "confidence": 0.6,
+        "framework": "nodejs",
+        "signals": [
+          "3 module export(s)",
+          "defines functions without route registration"
+        ]
+      },
+      "server.js": {
+        "confidence": 1,
+        "framework": "express",
+        "signals": [
+          "imports 'express' (require)",
+          "3 app/router.<method>() registration(s)",
+          "constructs express()",
+          "2 route(s) with middleware chain",
+          "2 module export(s)",
+          "express present in package.json"
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-authenticaterequest-1rpj76",
+            "name": "authenticateRequest",
+            "relationship": "HANDLES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-inline-delete-v1-orders-id-1rpj76",
+            "name": "DELETE /v1/orders/:id (inline handler)",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "api-delete-v1-orders-id-1rpj76",
+        "line_range": {
+          "end": 31,
+          "start": 31
+        },
+        "method": "DELETE",
+        "name": "DELETE /v1/orders/:id",
+        "path": "/v1/orders/:id",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-authenticaterequest-1rpj76",
+            "name": "authenticateRequest",
+            "relationship": "HANDLES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-listorders-1rpj76",
+            "name": "listOrders",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "api-get-v1-orders-1rpj76",
+        "line_range": {
+          "end": 29,
+          "start": 29
+        },
+        "method": "GET",
+        "name": "GET /v1/orders",
+        "path": "/v1/orders",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-authenticaterequest-1rpj76",
+            "name": "authenticateRequest",
+            "relationship": "HANDLES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-createorder-1rpj76",
+            "name": "createOrder",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "api-post-v1-orders-1rpj76",
+        "line_range": {
+          "end": 30,
+          "start": 30
+        },
+        "method": "POST",
+        "name": "POST /v1/orders",
+        "path": "/v1/orders",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-repository-constructor-1n7zqz",
+            "name": "constructor",
+            "relationship": "HAS_METHOD",
+            "type": "Function"
+          },
+          {
+            "id": "fn-repository-findbyid-1n7zqz",
+            "name": "findById",
+            "relationship": "HAS_METHOD",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "extends": "Object",
+        "file_path": "db.js",
+        "id": "cls-repository-1n7zqz",
+        "line_range": {
+          "end": 23,
+          "start": 20
+        },
+        "name": "Repository",
+        "type": "Class",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "columns": [
+          {
+            "data_type": "SERIAL PRIMARY KEY",
+            "name": "id"
+          },
+          {
+            "data_type": "VARCHAR(64) REFERENCES users(id)",
+            "name": "user_id"
+          },
+          {
+            "data_type": "NUMERIC(10,2)",
+            "name": "total"
+          }
+        ],
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-listorders-1rpj76",
+            "name": "listOrders",
+            "relationship": "READS_FROM",
+            "type": "Function"
+          },
+          {
+            "id": "fn-createorder-1rpj76",
+            "name": "createOrder",
+            "relationship": "WRITES_TO",
+            "type": "Function"
+          }
+        ],
+        "engine": "PostgreSQL",
+        "file_path": "db.js",
+        "id": "db-orders",
+        "line_range": {
+          "end": 19,
+          "start": 7
+        },
+        "name": "orders",
+        "type": "DBTable"
+      },
+      {
+        "ai_analysis": "",
+        "columns": [
+          {
+            "data_type": "VARCHAR(64) PRIMARY KEY",
+            "name": "id"
+          },
+          {
+            "data_type": "VARCHAR(255) NOT NULL",
+            "name": "email"
+          },
+          {
+            "data_type": "TEXT",
+            "name": "token"
+          },
+          {
+            "data_type": "TIMESTAMP DEFAULT now()",
+            "name": "created_at"
+          }
+        ],
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-authenticaterequest-1rpj76",
+            "name": "authenticateRequest",
+            "relationship": "READS_FROM",
+            "type": "Function"
+          },
+          {
+            "id": "fn-listorders-1rpj76",
+            "name": "listOrders",
+            "relationship": "READS_FROM",
+            "type": "Function"
+          }
+        ],
+        "engine": "PostgreSQL",
+        "file_path": "db.js",
+        "id": "db-users",
+        "line_range": {
+          "end": 19,
+          "start": 7
+        },
+        "name": "users",
+        "type": "DBTable"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 3,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "READS_FROM",
+            "type": "DBTable"
+          },
+          {
+            "id": "fn-getpool-1n7zqz",
+            "name": "getPool",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-get-v1-orders-1rpj76",
+            "name": "GET /v1/orders",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-post-v1-orders-1rpj76",
+            "name": "POST /v1/orders",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-delete-v1-orders-id-1rpj76",
+            "name": "DELETE /v1/orders/:id",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "fn-authenticaterequest-1rpj76",
+        "line_range": {
+          "end": 15,
+          "start": 7
+        },
+        "name": "authenticateRequest",
+        "signature": "async function authenticateRequest(req, res, next)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-orders",
+            "name": "orders",
+            "relationship": "WRITES_TO",
+            "type": "DBTable"
+          },
+          {
+            "id": "fn-getpool-1n7zqz",
+            "name": "getPool",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-post-v1-orders-1rpj76",
+            "name": "POST /v1/orders",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "fn-createorder-1rpj76",
+        "line_range": {
+          "end": 27,
+          "start": 23
+        },
+        "name": "createOrder",
+        "signature": "function createOrder(req, res)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 2,
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-repository-findbyid-1n7zqz",
+            "name": "findById",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-authenticaterequest-1rpj76",
+            "name": "authenticateRequest",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-listorders-1rpj76",
+            "name": "listOrders",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-createorder-1rpj76",
+            "name": "createOrder",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "file_path": "db.js",
+        "id": "fn-getpool-1n7zqz",
+        "line_range": {
+          "end": 6,
+          "start": 3
+        },
+        "name": "getPool",
+        "signature": "function getPool()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-delete-v1-orders-id-1rpj76",
+            "name": "DELETE /v1/orders/:id",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "fn-inline-delete-v1-orders-id-1rpj76",
+        "line_range": {
+          "end": 31,
+          "start": 31
+        },
+        "name": "DELETE /v1/orders/:id (inline handler)",
+        "signature": "(inline handler for DELETE /v1/orders/:id)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-orders",
+            "name": "orders",
+            "relationship": "READS_FROM",
+            "type": "DBTable"
+          },
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "READS_FROM",
+            "type": "DBTable"
+          },
+          {
+            "id": "fn-getpool-1n7zqz",
+            "name": "getPool",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-get-v1-orders-1rpj76",
+            "name": "GET /v1/orders",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "fn-listorders-1rpj76",
+        "line_range": {
+          "end": 21,
+          "start": 17
+        },
+        "name": "listOrders",
+        "signature": "listOrders = async (req, res) =>",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "cls-repository-1n7zqz",
+            "name": "Repository",
+            "relationship": "HAS_METHOD",
+            "type": "Class"
+          }
+        ],
+        "file_path": "db.js",
+        "id": "fn-repository-constructor-1n7zqz",
+        "line_range": {
+          "end": 21,
+          "start": 21
+        },
+        "name": "constructor",
+        "signature": "constructor(table)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "fn-getpool-1n7zqz",
+            "name": "getPool",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "cls-repository-1n7zqz",
+            "name": "Repository",
+            "relationship": "HAS_METHOD",
+            "type": "Class"
+          }
+        ],
+        "file_path": "db.js",
+        "id": "fn-repository-findbyid-1n7zqz",
+        "line_range": {
+          "end": 22,
+          "start": 22
+        },
+        "name": "findById",
+        "signature": "async findById(_id)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "mod-server-1rpj76",
+            "name": "server.js",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "exportCount": 3,
+        "file_path": "db.js",
+        "id": "mod-db-1n7zqz",
+        "importCount": 1,
+        "language": "JavaScript",
+        "line_range": {
+          "end": 25,
+          "start": 1
+        },
+        "name": "db.js",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "mod-db-1n7zqz",
+            "name": "db.js",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "exportCount": 2,
+        "file_path": "server.js",
+        "id": "mod-server-1rpj76",
+        "importCount": 2,
+        "language": "JavaScript",
+        "line_range": {
+          "end": 34,
+          "start": 1
+        },
+        "name": "server.js",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-express",
+        "line_range": null,
+        "name": "express",
+        "package_name": "express",
+        "registry": "npm",
+        "type": "ExternalPackage",
+        "version": "^4.18.2"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-pg",
+        "line_range": null,
+        "name": "pg",
+        "package_name": "pg",
+        "registry": "npm",
+        "type": "ExternalPackage",
+        "version": "^8.11.0"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-stripe",
+        "line_range": null,
+        "name": "stripe",
+        "package_name": "stripe",
+        "registry": "npm",
+        "type": "ExternalPackage",
+        "version": "14.2.0"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "cls-repository-1n7zqz",
+            "name": "Repository",
+            "relationship": "CONTAINS",
+            "type": "Class"
+          },
+          {
+            "id": "fn-getpool-1n7zqz",
+            "name": "getPool",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-repository-constructor-1n7zqz",
+            "name": "constructor",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-repository-findbyid-1n7zqz",
+            "name": "findById",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-authenticaterequest-1rpj76",
+            "name": "authenticateRequest",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-listorders-1rpj76",
+            "name": "listOrders",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-createorder-1rpj76",
+            "name": "createOrder",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "api-get-v1-orders-1rpj76",
+            "name": "GET /v1/orders",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-post-v1-orders-1rpj76",
+            "name": "POST /v1/orders",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-delete-v1-orders-id-1rpj76",
+            "name": "DELETE /v1/orders/:id",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "fn-inline-delete-v1-orders-id-1rpj76",
+            "name": "DELETE /v1/orders/:id (inline handler)",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "CONTAINS",
+            "type": "DBTable"
+          },
+          {
+            "id": "db-orders",
+            "name": "orders",
+            "relationship": "CONTAINS",
+            "type": "DBTable"
+          },
+          {
+            "id": "pkg-express",
+            "name": "express",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-pg",
+            "name": "pg",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-stripe",
+            "name": "stripe",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "mod-db-1n7zqz",
+            "name": "db.js",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          },
+          {
+            "id": "mod-server-1rpj76",
+            "name": "server.js",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          }
+        ],
+        "direct_dependents": [],
+        "file_path": null,
+        "git_repo": "https://github.com/gold-fixtures/express-app",
+        "id": "srv-express-app",
+        "language": "JavaScript",
+        "line_range": null,
+        "name": "express-app",
+        "port": null,
+        "type": "Service"
+      }
+    ],
+    "reports": {
+      "verification": {
+        "checked": 19,
+        "counts": {},
+        "issues": [],
+        "passed": true,
+        "quarantinedIds": []
+      }
+    },
+    "summary": {
+      "classes": 1,
+      "db_tables": 2,
+      "dependencies": 3,
+      "endpoints": 3,
+      "functions": 7,
+      "modules": 2,
+      "services": 1,
+      "total_components": 19
+    },
+    "truncations": []
+  },
+  "worker": {
+    "commitsProcessed": 0,
+    "compatibility": {
+      "fraction": 1,
+      "source_files": 2,
+      "supported_files": 2,
+      "threshold": 0.5
+    },
+    "created_at": "<ISO timestamp>",
+    "detected_framework": {
+      "confidence": 1,
+      "framework": "express"
+    },
+    "edges": [
+      {
+        "id": "e33",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-delete-v1-orders-id-1rpj76",
+        "target": "fn-authenticaterequest-1rpj76"
+      },
+      {
+        "id": "e34",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-delete-v1-orders-id-1rpj76",
+        "target": "fn-inline-delete-v1-orders-id-1rpj76"
+      },
+      {
+        "id": "e29",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-get-v1-orders-1rpj76",
+        "target": "fn-authenticaterequest-1rpj76"
+      },
+      {
+        "id": "e30",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-get-v1-orders-1rpj76",
+        "target": "fn-listorders-1rpj76"
+      },
+      {
+        "id": "e31",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-post-v1-orders-1rpj76",
+        "target": "fn-authenticaterequest-1rpj76"
+      },
+      {
+        "id": "e32",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-post-v1-orders-1rpj76",
+        "target": "fn-createorder-1rpj76"
+      },
+      {
+        "id": "e19",
+        "label": "HAS_METHOD",
+        "provenance": "extracted",
+        "source": "cls-repository-1n7zqz",
+        "target": "fn-repository-constructor-1n7zqz"
+      },
+      {
+        "id": "e20",
+        "label": "HAS_METHOD",
+        "provenance": "extracted",
+        "source": "cls-repository-1n7zqz",
+        "target": "fn-repository-findbyid-1n7zqz"
+      },
+      {
+        "id": "e22",
+        "label": "READS_FROM",
+        "provenance": "extracted",
+        "source": "fn-authenticaterequest-1rpj76",
+        "target": "db-users"
+      },
+      {
+        "id": "e23",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-authenticaterequest-1rpj76",
+        "target": "fn-getpool-1n7zqz"
+      },
+      {
+        "id": "e27",
+        "label": "WRITES_TO",
+        "provenance": "extracted",
+        "source": "fn-createorder-1rpj76",
+        "target": "db-orders"
+      },
+      {
+        "id": "e28",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-createorder-1rpj76",
+        "target": "fn-getpool-1n7zqz"
+      },
+      {
+        "id": "e24",
+        "label": "READS_FROM",
+        "provenance": "extracted",
+        "source": "fn-listorders-1rpj76",
+        "target": "db-orders"
+      },
+      {
+        "id": "e25",
+        "label": "READS_FROM",
+        "provenance": "extracted",
+        "source": "fn-listorders-1rpj76",
+        "target": "db-users"
+      },
+      {
+        "id": "e26",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-listorders-1rpj76",
+        "target": "fn-getpool-1n7zqz"
+      },
+      {
+        "id": "e21",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-repository-findbyid-1n7zqz",
+        "target": "fn-getpool-1n7zqz"
+      },
+      {
+        "id": "e35",
+        "label": "IMPORTS",
+        "provenance": "extracted",
+        "source": "mod-server-1rpj76",
+        "target": "mod-db-1n7zqz"
+      },
+      {
+        "id": "e10",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "api-delete-v1-orders-id-1rpj76"
+      },
+      {
+        "id": "e8",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "api-get-v1-orders-1rpj76"
+      },
+      {
+        "id": "e9",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "api-post-v1-orders-1rpj76"
+      },
+      {
+        "id": "e1",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "cls-repository-1n7zqz"
+      },
+      {
+        "id": "e13",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "db-orders"
+      },
+      {
+        "id": "e12",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "db-users"
+      },
+      {
+        "id": "e5",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "fn-authenticaterequest-1rpj76"
+      },
+      {
+        "id": "e7",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "fn-createorder-1rpj76"
+      },
+      {
+        "id": "e2",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "fn-getpool-1n7zqz"
+      },
+      {
+        "id": "e11",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "fn-inline-delete-v1-orders-id-1rpj76"
+      },
+      {
+        "id": "e6",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "fn-listorders-1rpj76"
+      },
+      {
+        "id": "e3",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "fn-repository-constructor-1n7zqz"
+      },
+      {
+        "id": "e4",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "fn-repository-findbyid-1n7zqz"
+      },
+      {
+        "id": "e17",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "mod-db-1n7zqz"
+      },
+      {
+        "id": "e18",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "mod-server-1rpj76"
+      },
+      {
+        "id": "e14",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "pkg-express"
+      },
+      {
+        "id": "e15",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "pkg-pg"
+      },
+      {
+        "id": "e16",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-express-app",
+        "target": "pkg-stripe"
+      }
+    ],
+    "enrichedCoverage": {
+      "analyzed": 19,
+      "failed": 0,
+      "total": 19
+    },
+    "enrichedSample": {
+      "edges": [
+        {
+          "id": "e33",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-delete-v1-orders-id-1rpj76",
+          "target": "fn-authenticaterequest-1rpj76"
+        },
+        {
+          "id": "e34",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-delete-v1-orders-id-1rpj76",
+          "target": "fn-inline-delete-v1-orders-id-1rpj76"
+        },
+        {
+          "id": "e29",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-get-v1-orders-1rpj76",
+          "target": "fn-authenticaterequest-1rpj76"
+        },
+        {
+          "id": "e30",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-get-v1-orders-1rpj76",
+          "target": "fn-listorders-1rpj76"
+        },
+        {
+          "id": "e31",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-post-v1-orders-1rpj76",
+          "target": "fn-authenticaterequest-1rpj76"
+        },
+        {
+          "id": "e32",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-post-v1-orders-1rpj76",
+          "target": "fn-createorder-1rpj76"
+        },
+        {
+          "id": "e19",
+          "label": "HAS_METHOD",
+          "provenance": "extracted",
+          "source": "cls-repository-1n7zqz",
+          "target": "fn-repository-constructor-1n7zqz"
+        },
+        {
+          "id": "e20",
+          "label": "HAS_METHOD",
+          "provenance": "extracted",
+          "source": "cls-repository-1n7zqz",
+          "target": "fn-repository-findbyid-1n7zqz"
+        },
+        {
+          "id": "e22",
+          "label": "READS_FROM",
+          "provenance": "extracted",
+          "source": "fn-authenticaterequest-1rpj76",
+          "target": "db-users"
+        },
+        {
+          "id": "e23",
+          "label": "CALLS",
+          "provenance": "resolved",
+          "source": "fn-authenticaterequest-1rpj76",
+          "target": "fn-getpool-1n7zqz"
+        },
+        {
+          "id": "e27",
+          "label": "WRITES_TO",
+          "provenance": "extracted",
+          "source": "fn-createorder-1rpj76",
+          "target": "db-orders"
+        },
+        {
+          "id": "e28",
+          "label": "CALLS",
+          "provenance": "resolved",
+          "source": "fn-createorder-1rpj76",
+          "target": "fn-getpool-1n7zqz"
+        },
+        {
+          "id": "e24",
+          "label": "READS_FROM",
+          "provenance": "extracted",
+          "source": "fn-listorders-1rpj76",
+          "target": "db-orders"
+        },
+        {
+          "id": "e25",
+          "label": "READS_FROM",
+          "provenance": "extracted",
+          "source": "fn-listorders-1rpj76",
+          "target": "db-users"
+        },
+        {
+          "id": "e26",
+          "label": "CALLS",
+          "provenance": "resolved",
+          "source": "fn-listorders-1rpj76",
+          "target": "fn-getpool-1n7zqz"
+        },
+        {
+          "id": "e21",
+          "label": "CALLS",
+          "provenance": "resolved",
+          "source": "fn-repository-findbyid-1n7zqz",
+          "target": "fn-getpool-1n7zqz"
+        },
+        {
+          "id": "e35",
+          "label": "IMPORTS",
+          "provenance": "extracted",
+          "source": "mod-server-1rpj76",
+          "target": "mod-db-1n7zqz"
+        },
+        {
+          "id": "e10",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-express-app",
+          "target": "api-delete-v1-orders-id-1rpj76"
+        },
+        {
+          "id": "e8",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-express-app",
+          "target": "api-get-v1-orders-1rpj76"
+        },
+        {
+          "id": "e9",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-express-app",
+          "target": "api-post-v1-orders-1rpj76"
+        },
+        {
+          "id": "e1",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-express-app",
+          "target": "cls-repository-1n7zqz"
+        },
+        {
+          "id": "e13",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-express-app",
+          "target": "db-orders"
+        },
+        {
+          "id": "e12",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-express-app",
+          "target": "db-users"
+        },
+        {
+          "id": "e5",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-express-app",
+          "target": "fn-authenticaterequest-1rpj76"
+        },
+        {
+          "id": "e7",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-express-app",
+          "target": "fn-createorder-1rpj76"
+        },
+        {
+          "id": "e2",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-express-app",
+          "target": "fn-getpool-1n7zqz"
+        },
+        {
+          "id": "e11",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-express-app",
+          "target": "fn-inline-delete-v1-orders-id-1rpj76"
+        },
+        {
+          "id": "e6",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-express-app",
+          "target": "fn-listorders-1rpj76"
+        },
+        {
+          "id": "e3",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-express-app",
+          "target": "fn-repository-constructor-1n7zqz"
+        },
+        {
+          "id": "e4",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-express-app",
+          "target": "fn-repository-findbyid-1n7zqz"
+        },
+        {
+          "id": "e17",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-express-app",
+          "target": "mod-db-1n7zqz"
+        },
+        {
+          "id": "e18",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-express-app",
+          "target": "mod-server-1rpj76"
+        },
+        {
+          "id": "e14",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "srv-express-app",
+          "target": "pkg-express"
+        },
+        {
+          "id": "e15",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "srv-express-app",
+          "target": "pkg-pg"
+        },
+        {
+          "id": "e16",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "srv-express-app",
+          "target": "pkg-stripe"
+        }
+      ],
+      "nodes": [
+        {
+          "ai_analysis": "Fixture analysis 3669ea29bb173601",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-authenticaterequest-1rpj76",
+              "name": "authenticateRequest",
+              "relationship": "HANDLES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-inline-delete-v1-orders-id-1rpj76",
+              "name": "DELETE /v1/orders/:id (inline handler)",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "api-delete-v1-orders-id-1rpj76",
+          "line_range": {
+            "end": 31,
+            "start": 31
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 3669ea29bb173601"
+            }
+          },
+          "method": "DELETE",
+          "name": "DELETE /v1/orders/:id",
+          "path": "/v1/orders/:id",
+          "type": "APIEndpoint"
+        },
+        {
+          "ai_analysis": "Fixture analysis a2e1cab8805348ae",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-authenticaterequest-1rpj76",
+              "name": "authenticateRequest",
+              "relationship": "HANDLES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-listorders-1rpj76",
+              "name": "listOrders",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "api-get-v1-orders-1rpj76",
+          "line_range": {
+            "end": 29,
+            "start": 29
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis a2e1cab8805348ae"
+            }
+          },
+          "method": "GET",
+          "name": "GET /v1/orders",
+          "path": "/v1/orders",
+          "type": "APIEndpoint"
+        },
+        {
+          "ai_analysis": "Fixture analysis 3d0d135f5069a26a",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-authenticaterequest-1rpj76",
+              "name": "authenticateRequest",
+              "relationship": "HANDLES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-createorder-1rpj76",
+              "name": "createOrder",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "api-post-v1-orders-1rpj76",
+          "line_range": {
+            "end": 30,
+            "start": 30
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 3d0d135f5069a26a"
+            }
+          },
+          "method": "POST",
+          "name": "POST /v1/orders",
+          "path": "/v1/orders",
+          "type": "APIEndpoint"
+        },
+        {
+          "ai_analysis": "Fixture analysis 8d346e96c03a1945",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-repository-constructor-1n7zqz",
+              "name": "constructor",
+              "relationship": "HAS_METHOD",
+              "type": "Function"
+            },
+            {
+              "id": "fn-repository-findbyid-1n7zqz",
+              "name": "findById",
+              "relationship": "HAS_METHOD",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "Object",
+          "file_path": "db.js",
+          "id": "cls-repository-1n7zqz",
+          "line_range": {
+            "end": 23,
+            "start": 20
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 8d346e96c03a1945"
+            }
+          },
+          "name": "Repository",
+          "type": "Class",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis 996bd285a733e228",
+          "columns": [
+            {
+              "data_type": "SERIAL PRIMARY KEY",
+              "name": "id"
+            },
+            {
+              "data_type": "VARCHAR(64) REFERENCES users(id)",
+              "name": "user_id"
+            },
+            {
+              "data_type": "NUMERIC(10,2)",
+              "name": "total"
+            }
+          ],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-listorders-1rpj76",
+              "name": "listOrders",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            },
+            {
+              "id": "fn-createorder-1rpj76",
+              "name": "createOrder",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            }
+          ],
+          "engine": "PostgreSQL",
+          "file_path": "db.js",
+          "id": "db-orders",
+          "line_range": {
+            "end": 19,
+            "start": 7
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 996bd285a733e228"
+            }
+          },
+          "name": "orders",
+          "type": "DBTable"
+        },
+        {
+          "ai_analysis": "Fixture analysis a1268d3eefe532b5",
+          "columns": [
+            {
+              "data_type": "VARCHAR(64) PRIMARY KEY",
+              "name": "id"
+            },
+            {
+              "data_type": "VARCHAR(255) NOT NULL",
+              "name": "email"
+            },
+            {
+              "data_type": "TEXT",
+              "name": "token"
+            },
+            {
+              "data_type": "TIMESTAMP DEFAULT now()",
+              "name": "created_at"
+            }
+          ],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-authenticaterequest-1rpj76",
+              "name": "authenticateRequest",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            },
+            {
+              "id": "fn-listorders-1rpj76",
+              "name": "listOrders",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            }
+          ],
+          "engine": "PostgreSQL",
+          "file_path": "db.js",
+          "id": "db-users",
+          "line_range": {
+            "end": 19,
+            "start": 7
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis a1268d3eefe532b5"
+            }
+          },
+          "name": "users",
+          "type": "DBTable"
+        },
+        {
+          "ai_analysis": "Fixture analysis 2161dcfc80e91634",
+          "commit_history": [],
+          "complexity": 3,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-getpool-1n7zqz",
+              "name": "getPool",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-v1-orders-1rpj76",
+              "name": "GET /v1/orders",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-post-v1-orders-1rpj76",
+              "name": "POST /v1/orders",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-delete-v1-orders-id-1rpj76",
+              "name": "DELETE /v1/orders/:id",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "fn-authenticaterequest-1rpj76",
+          "line_range": {
+            "end": 15,
+            "start": 7
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 2161dcfc80e91634"
+            }
+          },
+          "name": "authenticateRequest",
+          "signature": "async function authenticateRequest(req, res, next)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        {
+          "ai_analysis": "Fixture analysis a432d8e8feb60a77",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-orders",
+              "name": "orders",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-getpool-1n7zqz",
+              "name": "getPool",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-post-v1-orders-1rpj76",
+              "name": "POST /v1/orders",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "fn-createorder-1rpj76",
+          "line_range": {
+            "end": 27,
+            "start": 23
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis a432d8e8feb60a77"
+            }
+          },
+          "name": "createOrder",
+          "signature": "function createOrder(req, res)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        {
+          "ai_analysis": "Fixture analysis 75a7d7d8869a455b",
+          "commit_history": [],
+          "complexity": 2,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-repository-findbyid-1n7zqz",
+              "name": "findById",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-authenticaterequest-1rpj76",
+              "name": "authenticateRequest",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-listorders-1rpj76",
+              "name": "listOrders",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-createorder-1rpj76",
+              "name": "createOrder",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "db.js",
+          "id": "fn-getpool-1n7zqz",
+          "line_range": {
+            "end": 6,
+            "start": 3
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 75a7d7d8869a455b"
+            }
+          },
+          "name": "getPool",
+          "signature": "function getPool()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        {
+          "ai_analysis": "Fixture analysis 1327bf67cb816bd8",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-delete-v1-orders-id-1rpj76",
+              "name": "DELETE /v1/orders/:id",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "fn-inline-delete-v1-orders-id-1rpj76",
+          "line_range": {
+            "end": 31,
+            "start": 31
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 1327bf67cb816bd8"
+            }
+          },
+          "name": "DELETE /v1/orders/:id (inline handler)",
+          "signature": "(inline handler for DELETE /v1/orders/:id)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        {
+          "ai_analysis": "Fixture analysis 3752379be40d5cc1",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-orders",
+              "name": "orders",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            },
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-getpool-1n7zqz",
+              "name": "getPool",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-v1-orders-1rpj76",
+              "name": "GET /v1/orders",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "fn-listorders-1rpj76",
+          "line_range": {
+            "end": 21,
+            "start": 17
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 3752379be40d5cc1"
+            }
+          },
+          "name": "listOrders",
+          "signature": "listOrders = async (req, res) =>",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        {
+          "ai_analysis": "Fixture analysis 0efce12050cb40f6",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "cls-repository-1n7zqz",
+              "name": "Repository",
+              "relationship": "HAS_METHOD",
+              "type": "Class"
+            }
+          ],
+          "file_path": "db.js",
+          "id": "fn-repository-constructor-1n7zqz",
+          "line_range": {
+            "end": 21,
+            "start": 21
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 0efce12050cb40f6"
+            }
+          },
+          "name": "constructor",
+          "signature": "constructor(table)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        {
+          "ai_analysis": "Fixture analysis 548b288f300826d1",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-getpool-1n7zqz",
+              "name": "getPool",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "cls-repository-1n7zqz",
+              "name": "Repository",
+              "relationship": "HAS_METHOD",
+              "type": "Class"
+            }
+          ],
+          "file_path": "db.js",
+          "id": "fn-repository-findbyid-1n7zqz",
+          "line_range": {
+            "end": 22,
+            "start": 22
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 548b288f300826d1"
+            }
+          },
+          "name": "findById",
+          "signature": "async findById(_id)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        {
+          "ai_analysis": "Fixture analysis 1600de68674448d7",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "mod-server-1rpj76",
+              "name": "server.js",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "exportCount": 3,
+          "file_path": "db.js",
+          "id": "mod-db-1n7zqz",
+          "importCount": 1,
+          "language": "JavaScript",
+          "line_range": {
+            "end": 25,
+            "start": 1
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 1600de68674448d7"
+            }
+          },
+          "name": "db.js",
+          "type": "Module"
+        },
+        {
+          "ai_analysis": "Fixture analysis 9f0254372dd33669",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "mod-db-1n7zqz",
+              "name": "db.js",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 2,
+          "file_path": "server.js",
+          "id": "mod-server-1rpj76",
+          "importCount": 2,
+          "language": "JavaScript",
+          "line_range": {
+            "end": 34,
+            "start": 1
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 9f0254372dd33669"
+            }
+          },
+          "name": "server.js",
+          "type": "Module"
+        },
+        {
+          "ai_analysis": "Fixture analysis 4d7797786e47bbe5",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-express",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 4d7797786e47bbe5"
+            }
+          },
+          "name": "express",
+          "package_name": "express",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^4.18.2"
+        },
+        {
+          "ai_analysis": "Fixture analysis f349da4e4a072e79",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-pg",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis f349da4e4a072e79"
+            }
+          },
+          "name": "pg",
+          "package_name": "pg",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^8.11.0"
+        },
+        {
+          "ai_analysis": "Fixture analysis 1dc8c5a37a0509fa",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-express-app",
+              "name": "express-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-stripe",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 1dc8c5a37a0509fa"
+            }
+          },
+          "name": "stripe",
+          "package_name": "stripe",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "14.2.0"
+        },
+        {
+          "ai_analysis": "Fixture analysis 5775741ce14c18dd",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "cls-repository-1n7zqz",
+              "name": "Repository",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "fn-getpool-1n7zqz",
+              "name": "getPool",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-repository-constructor-1n7zqz",
+              "name": "constructor",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-repository-findbyid-1n7zqz",
+              "name": "findById",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-authenticaterequest-1rpj76",
+              "name": "authenticateRequest",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-listorders-1rpj76",
+              "name": "listOrders",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-createorder-1rpj76",
+              "name": "createOrder",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "api-get-v1-orders-1rpj76",
+              "name": "GET /v1/orders",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-post-v1-orders-1rpj76",
+              "name": "POST /v1/orders",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-delete-v1-orders-id-1rpj76",
+              "name": "DELETE /v1/orders/:id",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "fn-inline-delete-v1-orders-id-1rpj76",
+              "name": "DELETE /v1/orders/:id (inline handler)",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "db-orders",
+              "name": "orders",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "pkg-express",
+              "name": "express",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-pg",
+              "name": "pg",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-stripe",
+              "name": "stripe",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-db-1n7zqz",
+              "name": "db.js",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-server-1rpj76",
+              "name": "server.js",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/express-app",
+          "id": "srv-express-app",
+          "language": "JavaScript",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 5775741ce14c18dd"
+            }
+          },
+          "name": "express-app",
+          "port": null,
+          "type": "Service"
+        }
+      ]
+    },
+    "enrichment": {
+      "analyzed": 0,
+      "failed": 19,
+      "reason": "Sarvam API key is missing",
+      "total": 19
+    },
+    "error": null,
+    "framework_by_file": {
+      "db.js": {
+        "confidence": 0.6,
+        "framework": "nodejs",
+        "signals": [
+          "3 module export(s)",
+          "defines functions without route registration"
+        ]
+      },
+      "server.js": {
+        "confidence": 1,
+        "framework": "express",
+        "signals": [
+          "imports 'express' (require)",
+          "3 app/router.<method>() registration(s)",
+          "constructs express()",
+          "2 route(s) with middleware chain",
+          "2 module export(s)",
+          "express present in package.json"
+        ]
+      }
+    },
+    "index_id": "fixture-index",
+    "job_id": "<job UUID>",
+    "nodes": [
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-authenticaterequest-1rpj76",
+            "name": "authenticateRequest",
+            "relationship": "HANDLES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-inline-delete-v1-orders-id-1rpj76",
+            "name": "DELETE /v1/orders/:id (inline handler)",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "api-delete-v1-orders-id-1rpj76",
+        "line_range": {
+          "end": 31,
+          "start": 31
+        },
+        "method": "DELETE",
+        "name": "DELETE /v1/orders/:id",
+        "path": "/v1/orders/:id",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-authenticaterequest-1rpj76",
+            "name": "authenticateRequest",
+            "relationship": "HANDLES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-listorders-1rpj76",
+            "name": "listOrders",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "api-get-v1-orders-1rpj76",
+        "line_range": {
+          "end": 29,
+          "start": 29
+        },
+        "method": "GET",
+        "name": "GET /v1/orders",
+        "path": "/v1/orders",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-authenticaterequest-1rpj76",
+            "name": "authenticateRequest",
+            "relationship": "HANDLES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-createorder-1rpj76",
+            "name": "createOrder",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "api-post-v1-orders-1rpj76",
+        "line_range": {
+          "end": 30,
+          "start": 30
+        },
+        "method": "POST",
+        "name": "POST /v1/orders",
+        "path": "/v1/orders",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-repository-constructor-1n7zqz",
+            "name": "constructor",
+            "relationship": "HAS_METHOD",
+            "type": "Function"
+          },
+          {
+            "id": "fn-repository-findbyid-1n7zqz",
+            "name": "findById",
+            "relationship": "HAS_METHOD",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "extends": "Object",
+        "file_path": "db.js",
+        "id": "cls-repository-1n7zqz",
+        "line_range": {
+          "end": 23,
+          "start": 20
+        },
+        "name": "Repository",
+        "type": "Class",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "columns": [
+          {
+            "data_type": "SERIAL PRIMARY KEY",
+            "name": "id"
+          },
+          {
+            "data_type": "VARCHAR(64) REFERENCES users(id)",
+            "name": "user_id"
+          },
+          {
+            "data_type": "NUMERIC(10,2)",
+            "name": "total"
+          }
+        ],
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-listorders-1rpj76",
+            "name": "listOrders",
+            "relationship": "READS_FROM",
+            "type": "Function"
+          },
+          {
+            "id": "fn-createorder-1rpj76",
+            "name": "createOrder",
+            "relationship": "WRITES_TO",
+            "type": "Function"
+          }
+        ],
+        "engine": "PostgreSQL",
+        "file_path": "db.js",
+        "id": "db-orders",
+        "line_range": {
+          "end": 19,
+          "start": 7
+        },
+        "name": "orders",
+        "type": "DBTable"
+      },
+      {
+        "ai_analysis": "",
+        "columns": [
+          {
+            "data_type": "VARCHAR(64) PRIMARY KEY",
+            "name": "id"
+          },
+          {
+            "data_type": "VARCHAR(255) NOT NULL",
+            "name": "email"
+          },
+          {
+            "data_type": "TEXT",
+            "name": "token"
+          },
+          {
+            "data_type": "TIMESTAMP DEFAULT now()",
+            "name": "created_at"
+          }
+        ],
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-authenticaterequest-1rpj76",
+            "name": "authenticateRequest",
+            "relationship": "READS_FROM",
+            "type": "Function"
+          },
+          {
+            "id": "fn-listorders-1rpj76",
+            "name": "listOrders",
+            "relationship": "READS_FROM",
+            "type": "Function"
+          }
+        ],
+        "engine": "PostgreSQL",
+        "file_path": "db.js",
+        "id": "db-users",
+        "line_range": {
+          "end": 19,
+          "start": 7
+        },
+        "name": "users",
+        "type": "DBTable"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 3,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "READS_FROM",
+            "type": "DBTable"
+          },
+          {
+            "id": "fn-getpool-1n7zqz",
+            "name": "getPool",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-get-v1-orders-1rpj76",
+            "name": "GET /v1/orders",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-post-v1-orders-1rpj76",
+            "name": "POST /v1/orders",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-delete-v1-orders-id-1rpj76",
+            "name": "DELETE /v1/orders/:id",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "fn-authenticaterequest-1rpj76",
+        "line_range": {
+          "end": 15,
+          "start": 7
+        },
+        "name": "authenticateRequest",
+        "signature": "async function authenticateRequest(req, res, next)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-orders",
+            "name": "orders",
+            "relationship": "WRITES_TO",
+            "type": "DBTable"
+          },
+          {
+            "id": "fn-getpool-1n7zqz",
+            "name": "getPool",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-post-v1-orders-1rpj76",
+            "name": "POST /v1/orders",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "fn-createorder-1rpj76",
+        "line_range": {
+          "end": 27,
+          "start": 23
+        },
+        "name": "createOrder",
+        "signature": "function createOrder(req, res)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 2,
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-repository-findbyid-1n7zqz",
+            "name": "findById",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-authenticaterequest-1rpj76",
+            "name": "authenticateRequest",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-listorders-1rpj76",
+            "name": "listOrders",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-createorder-1rpj76",
+            "name": "createOrder",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "file_path": "db.js",
+        "id": "fn-getpool-1n7zqz",
+        "line_range": {
+          "end": 6,
+          "start": 3
+        },
+        "name": "getPool",
+        "signature": "function getPool()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-delete-v1-orders-id-1rpj76",
+            "name": "DELETE /v1/orders/:id",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "fn-inline-delete-v1-orders-id-1rpj76",
+        "line_range": {
+          "end": 31,
+          "start": 31
+        },
+        "name": "DELETE /v1/orders/:id (inline handler)",
+        "signature": "(inline handler for DELETE /v1/orders/:id)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-orders",
+            "name": "orders",
+            "relationship": "READS_FROM",
+            "type": "DBTable"
+          },
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "READS_FROM",
+            "type": "DBTable"
+          },
+          {
+            "id": "fn-getpool-1n7zqz",
+            "name": "getPool",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-get-v1-orders-1rpj76",
+            "name": "GET /v1/orders",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "fn-listorders-1rpj76",
+        "line_range": {
+          "end": 21,
+          "start": 17
+        },
+        "name": "listOrders",
+        "signature": "listOrders = async (req, res) =>",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "cls-repository-1n7zqz",
+            "name": "Repository",
+            "relationship": "HAS_METHOD",
+            "type": "Class"
+          }
+        ],
+        "file_path": "db.js",
+        "id": "fn-repository-constructor-1n7zqz",
+        "line_range": {
+          "end": 21,
+          "start": 21
+        },
+        "name": "constructor",
+        "signature": "constructor(table)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "fn-getpool-1n7zqz",
+            "name": "getPool",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "cls-repository-1n7zqz",
+            "name": "Repository",
+            "relationship": "HAS_METHOD",
+            "type": "Class"
+          }
+        ],
+        "file_path": "db.js",
+        "id": "fn-repository-findbyid-1n7zqz",
+        "line_range": {
+          "end": 22,
+          "start": 22
+        },
+        "name": "findById",
+        "signature": "async findById(_id)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "mod-server-1rpj76",
+            "name": "server.js",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "exportCount": 3,
+        "file_path": "db.js",
+        "id": "mod-db-1n7zqz",
+        "importCount": 1,
+        "language": "JavaScript",
+        "line_range": {
+          "end": 25,
+          "start": 1
+        },
+        "name": "db.js",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "mod-db-1n7zqz",
+            "name": "db.js",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "exportCount": 2,
+        "file_path": "server.js",
+        "id": "mod-server-1rpj76",
+        "importCount": 2,
+        "language": "JavaScript",
+        "line_range": {
+          "end": 34,
+          "start": 1
+        },
+        "name": "server.js",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-express",
+        "line_range": null,
+        "name": "express",
+        "package_name": "express",
+        "registry": "npm",
+        "type": "ExternalPackage",
+        "version": "^4.18.2"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-pg",
+        "line_range": null,
+        "name": "pg",
+        "package_name": "pg",
+        "registry": "npm",
+        "type": "ExternalPackage",
+        "version": "^8.11.0"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-express-app",
+            "name": "express-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-stripe",
+        "line_range": null,
+        "name": "stripe",
+        "package_name": "stripe",
+        "registry": "npm",
+        "type": "ExternalPackage",
+        "version": "14.2.0"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "cls-repository-1n7zqz",
+            "name": "Repository",
+            "relationship": "CONTAINS",
+            "type": "Class"
+          },
+          {
+            "id": "fn-getpool-1n7zqz",
+            "name": "getPool",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-repository-constructor-1n7zqz",
+            "name": "constructor",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-repository-findbyid-1n7zqz",
+            "name": "findById",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-authenticaterequest-1rpj76",
+            "name": "authenticateRequest",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-listorders-1rpj76",
+            "name": "listOrders",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-createorder-1rpj76",
+            "name": "createOrder",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "api-get-v1-orders-1rpj76",
+            "name": "GET /v1/orders",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-post-v1-orders-1rpj76",
+            "name": "POST /v1/orders",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-delete-v1-orders-id-1rpj76",
+            "name": "DELETE /v1/orders/:id",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "fn-inline-delete-v1-orders-id-1rpj76",
+            "name": "DELETE /v1/orders/:id (inline handler)",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "CONTAINS",
+            "type": "DBTable"
+          },
+          {
+            "id": "db-orders",
+            "name": "orders",
+            "relationship": "CONTAINS",
+            "type": "DBTable"
+          },
+          {
+            "id": "pkg-express",
+            "name": "express",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-pg",
+            "name": "pg",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-stripe",
+            "name": "stripe",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "mod-db-1n7zqz",
+            "name": "db.js",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          },
+          {
+            "id": "mod-server-1rpj76",
+            "name": "server.js",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          }
+        ],
+        "direct_dependents": [],
+        "file_path": null,
+        "git_repo": "<fixture:express-app>",
+        "id": "srv-express-app",
+        "language": "JavaScript",
+        "line_range": null,
+        "name": "express-app",
+        "port": null,
+        "type": "Service"
+      }
+    ],
+    "nodesAnalyzed": 0,
+    "progress": {
+      "fraction": 1
+    },
+    "repo_url": "<fixture:express-app>",
+    "reports": {
+      "verification": {
+        "checked": 19,
+        "counts": {},
+        "issues": [],
+        "passed": true,
+        "quarantinedIds": []
+      }
+    },
+    "status": "completed",
+    "summary": {
+      "classes": 1,
+      "db_tables": 2,
+      "dependencies": 3,
+      "endpoints": 3,
+      "functions": 7,
+      "modules": 2,
+      "services": 1,
+      "total_components": 19
+    },
+    "truncations": [],
+    "updated_at": "<ISO timestamp>"
+  }
+}

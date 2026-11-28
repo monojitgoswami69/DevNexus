@@ -1,0 +1,1337 @@
+{
+  "stage1": {
+    "failures": [],
+    "parsed": [
+      {
+        "classes": [],
+        "components": [
+          {
+            "complexity": 1,
+            "exported": true,
+            "filePath": "view.tsx",
+            "name": "Card",
+            "referencedComponents": [],
+            "signature": "function Card()",
+            "span": {
+              "end": 3,
+              "start": 3
+            }
+          }
+        ],
+        "exports": [
+          {
+            "filePath": "view.tsx",
+            "kind": "named",
+            "line": 2,
+            "name": "PlainView"
+          },
+          {
+            "filePath": "view.tsx",
+            "kind": "named",
+            "line": 3,
+            "name": "Card"
+          }
+        ],
+        "file": {
+          "content": "function formatName() { return 'name'; }\nexport function PlainView() { return formatName(); }\nexport function Card() { return <div>{formatName()}</div>; }\n",
+          "language": "tsx",
+          "lineCount": 4,
+          "path": "view.tsx"
+        },
+        "framework": "unknown",
+        "functions": [
+          {
+            "callees": [],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "view.tsx",
+            "isAsync": false,
+            "isExported": false,
+            "js": {
+              "calls": [],
+              "declaration": 0,
+              "exportedNames": []
+            },
+            "jsScope": {
+              "isMethod": false,
+              "parentPath": [],
+              "path": [
+                "formatName@0:0"
+              ]
+            },
+            "name": "formatName",
+            "params": [],
+            "signature": "function formatName()",
+            "span": {
+              "end": 1,
+              "start": 1
+            }
+          },
+          {
+            "callees": [
+              "formatName"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "view.tsx",
+            "isAsync": false,
+            "isExported": true,
+            "js": {
+              "calls": [
+                {
+                  "declaration": 0,
+                  "kind": "local"
+                }
+              ],
+              "declaration": 48,
+              "exportedNames": [
+                "PlainView"
+              ]
+            },
+            "jsScope": {
+              "isMethod": false,
+              "parentPath": [],
+              "path": [
+                "PlainView@1:7"
+              ]
+            },
+            "name": "PlainView",
+            "params": [],
+            "signature": "function PlainView()",
+            "span": {
+              "end": 2,
+              "start": 2
+            }
+          },
+          {
+            "callees": [
+              "formatName"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "view.tsx",
+            "isAsync": false,
+            "isExported": true,
+            "js": {
+              "calls": [
+                {
+                  "declaration": 0,
+                  "kind": "local"
+                }
+              ],
+              "declaration": 101,
+              "exportedNames": [
+                "Card"
+              ]
+            },
+            "jsScope": {
+              "isMethod": false,
+              "parentPath": [],
+              "path": [
+                "Card@2:7"
+              ]
+            },
+            "name": "Card",
+            "params": [],
+            "signature": "function Card()",
+            "span": {
+              "end": 3,
+              "start": 3
+            }
+          }
+        ],
+        "imports": [],
+        "jobs": [],
+        "parseErrors": [],
+        "routes": [],
+        "tableAccesses": [],
+        "tableDefinitions": [],
+        "types": []
+      }
+    ],
+    "skipped": []
+  },
+  "stage2": {
+    "frameworkByFile": {
+      "view.tsx": {
+        "confidence": 0.6,
+        "framework": "nodejs",
+        "signals": [
+          "2 module export(s)",
+          "defines functions without route registration"
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-formatname-1smxt7",
+              "name": "formatName",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-jsx-calls",
+              "name": "jsx-calls",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exported": true,
+          "file_path": "view.tsx",
+          "framework": "react",
+          "id": "cmp-card-1smxt7",
+          "line_range": {
+            "end": 3,
+            "start": 3
+          },
+          "name": "Card",
+          "signature": "function Card()",
+          "type": "Component"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "view.tsx"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-jsx-calls",
+              "name": "jsx-calls",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-plainview-1smxt7",
+              "name": "PlainView",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "cmp-card-1smxt7",
+              "name": "Card",
+              "relationship": "CALLS",
+              "type": "Component"
+            }
+          ],
+          "file_path": "view.tsx",
+          "id": "fn-formatname-1smxt7",
+          "line_range": {
+            "end": 1,
+            "start": 1
+          },
+          "name": "formatName",
+          "signature": "function formatName()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "function formatName() { return 'name'; }",
+        "sourceFile": "view.tsx"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-formatname-1smxt7",
+              "name": "formatName",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-jsx-calls",
+              "name": "jsx-calls",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "view.tsx",
+          "id": "fn-plainview-1smxt7",
+          "line_range": {
+            "end": 2,
+            "start": 2
+          },
+          "name": "PlainView",
+          "signature": "function PlainView()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "export function PlainView() { return formatName(); }",
+        "sourceFile": "view.tsx"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-jsx-calls",
+              "name": "jsx-calls",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 2,
+          "file_path": "view.tsx",
+          "id": "mod-view-1smxt7",
+          "importCount": 0,
+          "language": "TSX",
+          "line_range": {
+            "end": 4,
+            "start": 1
+          },
+          "name": "view.tsx",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "view.tsx"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-formatname-1smxt7",
+              "name": "formatName",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-plainview-1smxt7",
+              "name": "PlainView",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "mod-view-1smxt7",
+              "name": "view.tsx",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "cmp-card-1smxt7",
+              "name": "Card",
+              "relationship": "CONTAINS",
+              "type": "Component"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/jsx-calls",
+          "id": "srv-jsx-calls",
+          "language": "TypeScript",
+          "line_range": null,
+          "name": "jsx-calls",
+          "port": null,
+          "type": "Service"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      }
+    ],
+    "repoFramework": {
+      "confidence": 0.6,
+      "framework": "nodejs"
+    },
+    "truncations": []
+  },
+  "stage3": {
+    "nodes": [
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-formatname-1smxt7",
+              "name": "formatName",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-jsx-calls",
+              "name": "jsx-calls",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exported": true,
+          "file_path": "view.tsx",
+          "framework": "react",
+          "id": "cmp-card-1smxt7",
+          "line_range": {
+            "end": 3,
+            "start": 3
+          },
+          "name": "Card",
+          "signature": "function Card()",
+          "type": "Component"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "view.tsx"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-jsx-calls",
+              "name": "jsx-calls",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-plainview-1smxt7",
+              "name": "PlainView",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "cmp-card-1smxt7",
+              "name": "Card",
+              "relationship": "CALLS",
+              "type": "Component"
+            }
+          ],
+          "file_path": "view.tsx",
+          "id": "fn-formatname-1smxt7",
+          "line_range": {
+            "end": 1,
+            "start": 1
+          },
+          "name": "formatName",
+          "signature": "function formatName()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "function formatName() { return 'name'; }",
+        "sourceFile": "view.tsx"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-formatname-1smxt7",
+              "name": "formatName",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-jsx-calls",
+              "name": "jsx-calls",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "view.tsx",
+          "id": "fn-plainview-1smxt7",
+          "line_range": {
+            "end": 2,
+            "start": 2
+          },
+          "name": "PlainView",
+          "signature": "function PlainView()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "export function PlainView() { return formatName(); }",
+        "sourceFile": "view.tsx"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-jsx-calls",
+              "name": "jsx-calls",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 2,
+          "file_path": "view.tsx",
+          "id": "mod-view-1smxt7",
+          "importCount": 0,
+          "language": "TSX",
+          "line_range": {
+            "end": 4,
+            "start": 1
+          },
+          "name": "view.tsx",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "view.tsx"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-formatname-1smxt7",
+              "name": "formatName",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-plainview-1smxt7",
+              "name": "PlainView",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "mod-view-1smxt7",
+              "name": "view.tsx",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "cmp-card-1smxt7",
+              "name": "Card",
+              "relationship": "CONTAINS",
+              "type": "Component"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/jsx-calls",
+          "id": "srv-jsx-calls",
+          "language": "TypeScript",
+          "line_range": null,
+          "name": "jsx-calls",
+          "port": null,
+          "type": "Service"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      }
+    ],
+    "report": {
+      "checked": 5,
+      "counts": {},
+      "issues": [],
+      "passed": true,
+      "quarantinedIds": []
+    }
+  },
+  "staticResult": {
+    "commitsProcessed": 0,
+    "detected_framework": {
+      "confidence": 0.6,
+      "framework": "nodejs"
+    },
+    "edges": [
+      {
+        "id": "e6",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "cmp-card-1smxt7",
+        "target": "fn-formatname-1smxt7"
+      },
+      {
+        "id": "e5",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-plainview-1smxt7",
+        "target": "fn-formatname-1smxt7"
+      },
+      {
+        "id": "e4",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-jsx-calls",
+        "target": "cmp-card-1smxt7"
+      },
+      {
+        "id": "e1",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-jsx-calls",
+        "target": "fn-formatname-1smxt7"
+      },
+      {
+        "id": "e2",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-jsx-calls",
+        "target": "fn-plainview-1smxt7"
+      },
+      {
+        "id": "e3",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-jsx-calls",
+        "target": "mod-view-1smxt7"
+      }
+    ],
+    "framework_by_file": {
+      "view.tsx": {
+        "confidence": 0.6,
+        "framework": "nodejs",
+        "signals": [
+          "2 module export(s)",
+          "defines functions without route registration"
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "fn-formatname-1smxt7",
+            "name": "formatName",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-jsx-calls",
+            "name": "jsx-calls",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "exported": true,
+        "file_path": "view.tsx",
+        "framework": "react",
+        "id": "cmp-card-1smxt7",
+        "line_range": {
+          "end": 3,
+          "start": 3
+        },
+        "name": "Card",
+        "signature": "function Card()",
+        "type": "Component"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-jsx-calls",
+            "name": "jsx-calls",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-plainview-1smxt7",
+            "name": "PlainView",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "cmp-card-1smxt7",
+            "name": "Card",
+            "relationship": "CALLS",
+            "type": "Component"
+          }
+        ],
+        "file_path": "view.tsx",
+        "id": "fn-formatname-1smxt7",
+        "line_range": {
+          "end": 1,
+          "start": 1
+        },
+        "name": "formatName",
+        "signature": "function formatName()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "fn-formatname-1smxt7",
+            "name": "formatName",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-jsx-calls",
+            "name": "jsx-calls",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "view.tsx",
+        "id": "fn-plainview-1smxt7",
+        "line_range": {
+          "end": 2,
+          "start": 2
+        },
+        "name": "PlainView",
+        "signature": "function PlainView()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-jsx-calls",
+            "name": "jsx-calls",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "exportCount": 2,
+        "file_path": "view.tsx",
+        "id": "mod-view-1smxt7",
+        "importCount": 0,
+        "language": "TSX",
+        "line_range": {
+          "end": 4,
+          "start": 1
+        },
+        "name": "view.tsx",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-formatname-1smxt7",
+            "name": "formatName",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-plainview-1smxt7",
+            "name": "PlainView",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "mod-view-1smxt7",
+            "name": "view.tsx",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          },
+          {
+            "id": "cmp-card-1smxt7",
+            "name": "Card",
+            "relationship": "CONTAINS",
+            "type": "Component"
+          }
+        ],
+        "direct_dependents": [],
+        "file_path": null,
+        "git_repo": "https://github.com/gold-fixtures/jsx-calls",
+        "id": "srv-jsx-calls",
+        "language": "TypeScript",
+        "line_range": null,
+        "name": "jsx-calls",
+        "port": null,
+        "type": "Service"
+      }
+    ],
+    "reports": {
+      "verification": {
+        "checked": 5,
+        "counts": {},
+        "issues": [],
+        "passed": true,
+        "quarantinedIds": []
+      }
+    },
+    "summary": {
+      "classes": 0,
+      "db_tables": 0,
+      "dependencies": 0,
+      "endpoints": 0,
+      "functions": 2,
+      "modules": 1,
+      "services": 1,
+      "total_components": 5
+    },
+    "truncations": []
+  },
+  "worker": {
+    "commitsProcessed": 0,
+    "compatibility": {
+      "fraction": 1,
+      "source_files": 1,
+      "supported_files": 1,
+      "threshold": 0.5
+    },
+    "created_at": "<ISO timestamp>",
+    "detected_framework": {
+      "confidence": 0.6,
+      "framework": "nodejs"
+    },
+    "edges": [
+      {
+        "id": "e6",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "cmp-card-1smxt7",
+        "target": "fn-formatname-1smxt7"
+      },
+      {
+        "id": "e5",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-plainview-1smxt7",
+        "target": "fn-formatname-1smxt7"
+      },
+      {
+        "id": "e4",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-jsx-calls",
+        "target": "cmp-card-1smxt7"
+      },
+      {
+        "id": "e1",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-jsx-calls",
+        "target": "fn-formatname-1smxt7"
+      },
+      {
+        "id": "e2",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-jsx-calls",
+        "target": "fn-plainview-1smxt7"
+      },
+      {
+        "id": "e3",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-jsx-calls",
+        "target": "mod-view-1smxt7"
+      }
+    ],
+    "enrichedCoverage": {
+      "analyzed": 5,
+      "failed": 0,
+      "total": 5
+    },
+    "enrichedSample": {
+      "edges": [
+        {
+          "id": "e6",
+          "label": "CALLS",
+          "provenance": "resolved",
+          "source": "cmp-card-1smxt7",
+          "target": "fn-formatname-1smxt7"
+        },
+        {
+          "id": "e5",
+          "label": "CALLS",
+          "provenance": "resolved",
+          "source": "fn-plainview-1smxt7",
+          "target": "fn-formatname-1smxt7"
+        },
+        {
+          "id": "e4",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-jsx-calls",
+          "target": "cmp-card-1smxt7"
+        },
+        {
+          "id": "e1",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-jsx-calls",
+          "target": "fn-formatname-1smxt7"
+        },
+        {
+          "id": "e2",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-jsx-calls",
+          "target": "fn-plainview-1smxt7"
+        },
+        {
+          "id": "e3",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-jsx-calls",
+          "target": "mod-view-1smxt7"
+        }
+      ],
+      "nodes": [
+        {
+          "ai_analysis": "Fixture analysis cbc1a44f7f2e0e40",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-formatname-1smxt7",
+              "name": "formatName",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-jsx-calls",
+              "name": "jsx-calls",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exported": true,
+          "file_path": "view.tsx",
+          "framework": "react",
+          "id": "cmp-card-1smxt7",
+          "line_range": {
+            "end": 3,
+            "start": 3
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis cbc1a44f7f2e0e40"
+            }
+          },
+          "name": "Card",
+          "signature": "function Card()",
+          "type": "Component"
+        },
+        {
+          "ai_analysis": "Fixture analysis 09506bb06f6d2738",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-jsx-calls",
+              "name": "jsx-calls",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-plainview-1smxt7",
+              "name": "PlainView",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "cmp-card-1smxt7",
+              "name": "Card",
+              "relationship": "CALLS",
+              "type": "Component"
+            }
+          ],
+          "file_path": "view.tsx",
+          "id": "fn-formatname-1smxt7",
+          "line_range": {
+            "end": 1,
+            "start": 1
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 09506bb06f6d2738"
+            }
+          },
+          "name": "formatName",
+          "signature": "function formatName()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        {
+          "ai_analysis": "Fixture analysis 854d8394e3ca652e",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-formatname-1smxt7",
+              "name": "formatName",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-jsx-calls",
+              "name": "jsx-calls",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "view.tsx",
+          "id": "fn-plainview-1smxt7",
+          "line_range": {
+            "end": 2,
+            "start": 2
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 854d8394e3ca652e"
+            }
+          },
+          "name": "PlainView",
+          "signature": "function PlainView()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis 0ee9551ccd1edb88",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-jsx-calls",
+              "name": "jsx-calls",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 2,
+          "file_path": "view.tsx",
+          "id": "mod-view-1smxt7",
+          "importCount": 0,
+          "language": "TSX",
+          "line_range": {
+            "end": 4,
+            "start": 1
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 0ee9551ccd1edb88"
+            }
+          },
+          "name": "view.tsx",
+          "type": "Module"
+        },
+        {
+          "ai_analysis": "Fixture analysis b1758f475d2a508a",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-formatname-1smxt7",
+              "name": "formatName",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-plainview-1smxt7",
+              "name": "PlainView",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "mod-view-1smxt7",
+              "name": "view.tsx",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "cmp-card-1smxt7",
+              "name": "Card",
+              "relationship": "CONTAINS",
+              "type": "Component"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/jsx-calls",
+          "id": "srv-jsx-calls",
+          "language": "TypeScript",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis b1758f475d2a508a"
+            }
+          },
+          "name": "jsx-calls",
+          "port": null,
+          "type": "Service"
+        }
+      ]
+    },
+    "enrichment": {
+      "analyzed": 0,
+      "failed": 5,
+      "reason": "Sarvam API key is missing",
+      "total": 5
+    },
+    "error": null,
+    "framework_by_file": {
+      "view.tsx": {
+        "confidence": 0.6,
+        "framework": "nodejs",
+        "signals": [
+          "2 module export(s)",
+          "defines functions without route registration"
+        ]
+      }
+    },
+    "index_id": "fixture-index",
+    "job_id": "<job UUID>",
+    "nodes": [
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "fn-formatname-1smxt7",
+            "name": "formatName",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-jsx-calls",
+            "name": "jsx-calls",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "exported": true,
+        "file_path": "view.tsx",
+        "framework": "react",
+        "id": "cmp-card-1smxt7",
+        "line_range": {
+          "end": 3,
+          "start": 3
+        },
+        "name": "Card",
+        "signature": "function Card()",
+        "type": "Component"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-jsx-calls",
+            "name": "jsx-calls",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-plainview-1smxt7",
+            "name": "PlainView",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "cmp-card-1smxt7",
+            "name": "Card",
+            "relationship": "CALLS",
+            "type": "Component"
+          }
+        ],
+        "file_path": "view.tsx",
+        "id": "fn-formatname-1smxt7",
+        "line_range": {
+          "end": 1,
+          "start": 1
+        },
+        "name": "formatName",
+        "signature": "function formatName()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "fn-formatname-1smxt7",
+            "name": "formatName",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-jsx-calls",
+            "name": "jsx-calls",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "view.tsx",
+        "id": "fn-plainview-1smxt7",
+        "line_range": {
+          "end": 2,
+          "start": 2
+        },
+        "name": "PlainView",
+        "signature": "function PlainView()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-jsx-calls",
+            "name": "jsx-calls",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "exportCount": 2,
+        "file_path": "view.tsx",
+        "id": "mod-view-1smxt7",
+        "importCount": 0,
+        "language": "TSX",
+        "line_range": {
+          "end": 4,
+          "start": 1
+        },
+        "name": "view.tsx",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-formatname-1smxt7",
+            "name": "formatName",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-plainview-1smxt7",
+            "name": "PlainView",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "mod-view-1smxt7",
+            "name": "view.tsx",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          },
+          {
+            "id": "cmp-card-1smxt7",
+            "name": "Card",
+            "relationship": "CONTAINS",
+            "type": "Component"
+          }
+        ],
+        "direct_dependents": [],
+        "file_path": null,
+        "git_repo": "<fixture:jsx-calls>",
+        "id": "srv-jsx-calls",
+        "language": "TypeScript",
+        "line_range": null,
+        "name": "jsx-calls",
+        "port": null,
+        "type": "Service"
+      }
+    ],
+    "nodesAnalyzed": 0,
+    "progress": {
+      "fraction": 1
+    },
+    "repo_url": "<fixture:jsx-calls>",
+    "reports": {
+      "verification": {
+        "checked": 5,
+        "counts": {},
+        "issues": [],
+        "passed": true,
+        "quarantinedIds": []
+      }
+    },
+    "status": "completed",
+    "summary": {
+      "classes": 0,
+      "db_tables": 0,
+      "dependencies": 0,
+      "endpoints": 0,
+      "functions": 2,
+      "modules": 1,
+      "services": 1,
+      "total_components": 5
+    },
+    "truncations": [],
+    "updated_at": "<ISO timestamp>"
+  }
+}

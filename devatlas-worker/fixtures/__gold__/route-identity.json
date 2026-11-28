@@ -1,0 +1,1658 @@
+{
+  "stage1": {
+    "failures": [],
+    "parsed": [
+      {
+        "classes": [],
+        "components": [],
+        "exports": [],
+        "file": {
+          "content": "const express = require('express');\nconst app = express();\nfunction flat() {}\nfunction nested() {}\napp.get('/foo-bar', flat);\napp.get('/foo/bar', nested);\n",
+          "language": "javascript",
+          "lineCount": 7,
+          "path": "server.js"
+        },
+        "framework": "unknown",
+        "functions": [
+          {
+            "callees": [],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "server.js",
+            "isAsync": false,
+            "isExported": false,
+            "js": {
+              "calls": [],
+              "declaration": 59,
+              "exportedNames": []
+            },
+            "jsScope": {
+              "isMethod": false,
+              "parentPath": [],
+              "path": [
+                "flat@2:0"
+              ]
+            },
+            "name": "flat",
+            "params": [],
+            "signature": "function flat()",
+            "span": {
+              "end": 3,
+              "start": 3
+            }
+          },
+          {
+            "callees": [],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "server.js",
+            "isAsync": false,
+            "isExported": false,
+            "js": {
+              "calls": [],
+              "declaration": 78,
+              "exportedNames": []
+            },
+            "jsScope": {
+              "isMethod": false,
+              "parentPath": [],
+              "path": [
+                "nested@3:0"
+              ]
+            },
+            "name": "nested",
+            "params": [],
+            "signature": "function nested()",
+            "span": {
+              "end": 4,
+              "start": 4
+            }
+          }
+        ],
+        "imports": [
+          {
+            "filePath": "server.js",
+            "isExternal": true,
+            "isRequire": true,
+            "names": [
+              "express"
+            ],
+            "source": "express",
+            "span": {
+              "end": 1,
+              "start": 1
+            }
+          }
+        ],
+        "jobs": [],
+        "parseErrors": [],
+        "routes": [
+          {
+            "decoratedFunctionName": null,
+            "filePath": "server.js",
+            "handlerNames": [
+              "flat"
+            ],
+            "hasInlineHandler": false,
+            "method": "GET",
+            "receiver": "app",
+            "routePath": "/foo-bar",
+            "span": {
+              "end": 5,
+              "start": 5
+            }
+          },
+          {
+            "decoratedFunctionName": null,
+            "filePath": "server.js",
+            "handlerNames": [
+              "nested"
+            ],
+            "hasInlineHandler": false,
+            "method": "GET",
+            "receiver": "app",
+            "routePath": "/foo/bar",
+            "span": {
+              "end": 6,
+              "start": 6
+            }
+          }
+        ],
+        "tableAccesses": [],
+        "tableDefinitions": [],
+        "types": []
+      }
+    ],
+    "skipped": []
+  },
+  "stage2": {
+    "frameworkByFile": {
+      "server.js": {
+        "confidence": 1,
+        "framework": "express",
+        "signals": [
+          "imports 'express' (require)",
+          "2 app/router.<method>() registration(s)",
+          "constructs express()"
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-flat-1rpj76",
+              "name": "flat",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-route-identity",
+              "name": "route-identity",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "api-get-foo-bar-1rpj76",
+          "line_range": {
+            "end": 5,
+            "start": 5
+          },
+          "method": "GET",
+          "name": "GET /foo-bar",
+          "path": "/foo-bar",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "app.get('/foo-bar', flat);",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-nested-1rpj76",
+              "name": "nested",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-route-identity",
+              "name": "route-identity",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "api-get-foo-bar-1rpj76--2",
+          "line_range": {
+            "end": 6,
+            "start": 6
+          },
+          "method": "GET",
+          "name": "GET /foo/bar",
+          "path": "/foo/bar",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "app.get('/foo/bar', nested);",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-route-identity",
+              "name": "route-identity",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-foo-bar-1rpj76",
+              "name": "GET /foo-bar",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "fn-flat-1rpj76",
+          "line_range": {
+            "end": 3,
+            "start": 3
+          },
+          "name": "flat",
+          "signature": "function flat()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "function flat() {}",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-route-identity",
+              "name": "route-identity",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-foo-bar-1rpj76--2",
+              "name": "GET /foo/bar",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "fn-nested-1rpj76",
+          "line_range": {
+            "end": 4,
+            "start": 4
+          },
+          "name": "nested",
+          "signature": "function nested()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "function nested() {}",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-route-identity",
+              "name": "route-identity",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "server.js",
+          "id": "mod-server-1rpj76",
+          "importCount": 1,
+          "language": "JavaScript",
+          "line_range": {
+            "end": 7,
+            "start": 1
+          },
+          "name": "server.js",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-route-identity",
+              "name": "route-identity",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-express",
+          "line_range": null,
+          "name": "express",
+          "package_name": "express",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "unspecified"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-flat-1rpj76",
+              "name": "flat",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-nested-1rpj76",
+              "name": "nested",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "api-get-foo-bar-1rpj76",
+              "name": "GET /foo-bar",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-get-foo-bar-1rpj76--2",
+              "name": "GET /foo/bar",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "pkg-express",
+              "name": "express",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-server-1rpj76",
+              "name": "server.js",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/route-identity",
+          "id": "srv-route-identity",
+          "language": "JavaScript",
+          "line_range": null,
+          "name": "route-identity",
+          "port": null,
+          "type": "Service"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      }
+    ],
+    "repoFramework": {
+      "confidence": 1,
+      "framework": "express"
+    },
+    "truncations": []
+  },
+  "stage3": {
+    "nodes": [
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-flat-1rpj76",
+              "name": "flat",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-route-identity",
+              "name": "route-identity",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "api-get-foo-bar-1rpj76",
+          "line_range": {
+            "end": 5,
+            "start": 5
+          },
+          "method": "GET",
+          "name": "GET /foo-bar",
+          "path": "/foo-bar",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "app.get('/foo-bar', flat);",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-nested-1rpj76",
+              "name": "nested",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-route-identity",
+              "name": "route-identity",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "api-get-foo-bar-1rpj76--2",
+          "line_range": {
+            "end": 6,
+            "start": 6
+          },
+          "method": "GET",
+          "name": "GET /foo/bar",
+          "path": "/foo/bar",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "app.get('/foo/bar', nested);",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-route-identity",
+              "name": "route-identity",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-foo-bar-1rpj76",
+              "name": "GET /foo-bar",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "fn-flat-1rpj76",
+          "line_range": {
+            "end": 3,
+            "start": 3
+          },
+          "name": "flat",
+          "signature": "function flat()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "function flat() {}",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-route-identity",
+              "name": "route-identity",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-foo-bar-1rpj76--2",
+              "name": "GET /foo/bar",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "fn-nested-1rpj76",
+          "line_range": {
+            "end": 4,
+            "start": 4
+          },
+          "name": "nested",
+          "signature": "function nested()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "function nested() {}",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-route-identity",
+              "name": "route-identity",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "server.js",
+          "id": "mod-server-1rpj76",
+          "importCount": 1,
+          "language": "JavaScript",
+          "line_range": {
+            "end": 7,
+            "start": 1
+          },
+          "name": "server.js",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "server.js"
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-route-identity",
+              "name": "route-identity",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-express",
+          "line_range": null,
+          "name": "express",
+          "package_name": "express",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "unspecified"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "express",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-flat-1rpj76",
+              "name": "flat",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-nested-1rpj76",
+              "name": "nested",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "api-get-foo-bar-1rpj76",
+              "name": "GET /foo-bar",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-get-foo-bar-1rpj76--2",
+              "name": "GET /foo/bar",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "pkg-express",
+              "name": "express",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-server-1rpj76",
+              "name": "server.js",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/route-identity",
+          "id": "srv-route-identity",
+          "language": "JavaScript",
+          "line_range": null,
+          "name": "route-identity",
+          "port": null,
+          "type": "Service"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      }
+    ],
+    "report": {
+      "checked": 7,
+      "counts": {},
+      "issues": [],
+      "passed": true,
+      "quarantinedIds": []
+    }
+  },
+  "staticResult": {
+    "commitsProcessed": 0,
+    "detected_framework": {
+      "confidence": 1,
+      "framework": "express"
+    },
+    "edges": [
+      {
+        "id": "e7",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-get-foo-bar-1rpj76",
+        "target": "fn-flat-1rpj76"
+      },
+      {
+        "id": "e8",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-get-foo-bar-1rpj76--2",
+        "target": "fn-nested-1rpj76"
+      },
+      {
+        "id": "e3",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-route-identity",
+        "target": "api-get-foo-bar-1rpj76"
+      },
+      {
+        "id": "e4",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-route-identity",
+        "target": "api-get-foo-bar-1rpj76--2"
+      },
+      {
+        "id": "e1",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-route-identity",
+        "target": "fn-flat-1rpj76"
+      },
+      {
+        "id": "e2",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-route-identity",
+        "target": "fn-nested-1rpj76"
+      },
+      {
+        "id": "e6",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-route-identity",
+        "target": "mod-server-1rpj76"
+      },
+      {
+        "id": "e5",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-route-identity",
+        "target": "pkg-express"
+      }
+    ],
+    "framework_by_file": {
+      "server.js": {
+        "confidence": 1,
+        "framework": "express",
+        "signals": [
+          "imports 'express' (require)",
+          "2 app/router.<method>() registration(s)",
+          "constructs express()"
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-flat-1rpj76",
+            "name": "flat",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-route-identity",
+            "name": "route-identity",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "api-get-foo-bar-1rpj76",
+        "line_range": {
+          "end": 5,
+          "start": 5
+        },
+        "method": "GET",
+        "name": "GET /foo-bar",
+        "path": "/foo-bar",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-nested-1rpj76",
+            "name": "nested",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-route-identity",
+            "name": "route-identity",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "api-get-foo-bar-1rpj76--2",
+        "line_range": {
+          "end": 6,
+          "start": 6
+        },
+        "method": "GET",
+        "name": "GET /foo/bar",
+        "path": "/foo/bar",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-route-identity",
+            "name": "route-identity",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-get-foo-bar-1rpj76",
+            "name": "GET /foo-bar",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "fn-flat-1rpj76",
+        "line_range": {
+          "end": 3,
+          "start": 3
+        },
+        "name": "flat",
+        "signature": "function flat()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-route-identity",
+            "name": "route-identity",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-get-foo-bar-1rpj76--2",
+            "name": "GET /foo/bar",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "fn-nested-1rpj76",
+        "line_range": {
+          "end": 4,
+          "start": 4
+        },
+        "name": "nested",
+        "signature": "function nested()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-route-identity",
+            "name": "route-identity",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "exportCount": 0,
+        "file_path": "server.js",
+        "id": "mod-server-1rpj76",
+        "importCount": 1,
+        "language": "JavaScript",
+        "line_range": {
+          "end": 7,
+          "start": 1
+        },
+        "name": "server.js",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-route-identity",
+            "name": "route-identity",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-express",
+        "line_range": null,
+        "name": "express",
+        "package_name": "express",
+        "registry": "npm",
+        "type": "ExternalPackage",
+        "version": "unspecified"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-flat-1rpj76",
+            "name": "flat",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-nested-1rpj76",
+            "name": "nested",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "api-get-foo-bar-1rpj76",
+            "name": "GET /foo-bar",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-get-foo-bar-1rpj76--2",
+            "name": "GET /foo/bar",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "pkg-express",
+            "name": "express",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "mod-server-1rpj76",
+            "name": "server.js",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          }
+        ],
+        "direct_dependents": [],
+        "file_path": null,
+        "git_repo": "https://github.com/gold-fixtures/route-identity",
+        "id": "srv-route-identity",
+        "language": "JavaScript",
+        "line_range": null,
+        "name": "route-identity",
+        "port": null,
+        "type": "Service"
+      }
+    ],
+    "reports": {
+      "verification": {
+        "checked": 7,
+        "counts": {},
+        "issues": [],
+        "passed": true,
+        "quarantinedIds": []
+      }
+    },
+    "summary": {
+      "classes": 0,
+      "db_tables": 0,
+      "dependencies": 1,
+      "endpoints": 2,
+      "functions": 2,
+      "modules": 1,
+      "services": 1,
+      "total_components": 7
+    },
+    "truncations": []
+  },
+  "worker": {
+    "commitsProcessed": 0,
+    "compatibility": {
+      "fraction": 1,
+      "source_files": 1,
+      "supported_files": 1,
+      "threshold": 0.5
+    },
+    "created_at": "<ISO timestamp>",
+    "detected_framework": {
+      "confidence": 1,
+      "framework": "express"
+    },
+    "edges": [
+      {
+        "id": "e7",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-get-foo-bar-1rpj76",
+        "target": "fn-flat-1rpj76"
+      },
+      {
+        "id": "e8",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-get-foo-bar-1rpj76--2",
+        "target": "fn-nested-1rpj76"
+      },
+      {
+        "id": "e3",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-route-identity",
+        "target": "api-get-foo-bar-1rpj76"
+      },
+      {
+        "id": "e4",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-route-identity",
+        "target": "api-get-foo-bar-1rpj76--2"
+      },
+      {
+        "id": "e1",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-route-identity",
+        "target": "fn-flat-1rpj76"
+      },
+      {
+        "id": "e2",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-route-identity",
+        "target": "fn-nested-1rpj76"
+      },
+      {
+        "id": "e6",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-route-identity",
+        "target": "mod-server-1rpj76"
+      },
+      {
+        "id": "e5",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-route-identity",
+        "target": "pkg-express"
+      }
+    ],
+    "enrichedCoverage": {
+      "analyzed": 7,
+      "failed": 0,
+      "total": 7
+    },
+    "enrichedSample": {
+      "edges": [
+        {
+          "id": "e7",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-get-foo-bar-1rpj76",
+          "target": "fn-flat-1rpj76"
+        },
+        {
+          "id": "e8",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-get-foo-bar-1rpj76--2",
+          "target": "fn-nested-1rpj76"
+        },
+        {
+          "id": "e3",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-route-identity",
+          "target": "api-get-foo-bar-1rpj76"
+        },
+        {
+          "id": "e4",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-route-identity",
+          "target": "api-get-foo-bar-1rpj76--2"
+        },
+        {
+          "id": "e1",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-route-identity",
+          "target": "fn-flat-1rpj76"
+        },
+        {
+          "id": "e2",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-route-identity",
+          "target": "fn-nested-1rpj76"
+        },
+        {
+          "id": "e6",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-route-identity",
+          "target": "mod-server-1rpj76"
+        },
+        {
+          "id": "e5",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "srv-route-identity",
+          "target": "pkg-express"
+        }
+      ],
+      "nodes": [
+        {
+          "ai_analysis": "Fixture analysis 52a17178d2007da5",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-flat-1rpj76",
+              "name": "flat",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-route-identity",
+              "name": "route-identity",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "api-get-foo-bar-1rpj76",
+          "line_range": {
+            "end": 5,
+            "start": 5
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 52a17178d2007da5"
+            }
+          },
+          "method": "GET",
+          "name": "GET /foo-bar",
+          "path": "/foo-bar",
+          "type": "APIEndpoint"
+        },
+        {
+          "ai_analysis": "Fixture analysis 92bd0f6e7ae54a03",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-nested-1rpj76",
+              "name": "nested",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-route-identity",
+              "name": "route-identity",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "api-get-foo-bar-1rpj76--2",
+          "line_range": {
+            "end": 6,
+            "start": 6
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 92bd0f6e7ae54a03"
+            }
+          },
+          "method": "GET",
+          "name": "GET /foo/bar",
+          "path": "/foo/bar",
+          "type": "APIEndpoint"
+        },
+        {
+          "ai_analysis": "Fixture analysis df3c67131234d22b",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-route-identity",
+              "name": "route-identity",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-foo-bar-1rpj76",
+              "name": "GET /foo-bar",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "fn-flat-1rpj76",
+          "line_range": {
+            "end": 3,
+            "start": 3
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis df3c67131234d22b"
+            }
+          },
+          "name": "flat",
+          "signature": "function flat()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        {
+          "ai_analysis": "Fixture analysis 899ca4661851ae60",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-route-identity",
+              "name": "route-identity",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-foo-bar-1rpj76--2",
+              "name": "GET /foo/bar",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "server.js",
+          "id": "fn-nested-1rpj76",
+          "line_range": {
+            "end": 4,
+            "start": 4
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 899ca4661851ae60"
+            }
+          },
+          "name": "nested",
+          "signature": "function nested()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        {
+          "ai_analysis": "Fixture analysis 6de146e7938ac940",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-route-identity",
+              "name": "route-identity",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "server.js",
+          "id": "mod-server-1rpj76",
+          "importCount": 1,
+          "language": "JavaScript",
+          "line_range": {
+            "end": 7,
+            "start": 1
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 6de146e7938ac940"
+            }
+          },
+          "name": "server.js",
+          "type": "Module"
+        },
+        {
+          "ai_analysis": "Fixture analysis 3af9cd16410e08ef",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-route-identity",
+              "name": "route-identity",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-express",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 3af9cd16410e08ef"
+            }
+          },
+          "name": "express",
+          "package_name": "express",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "unspecified"
+        },
+        {
+          "ai_analysis": "Fixture analysis 98157719026f40cc",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-flat-1rpj76",
+              "name": "flat",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-nested-1rpj76",
+              "name": "nested",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "api-get-foo-bar-1rpj76",
+              "name": "GET /foo-bar",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-get-foo-bar-1rpj76--2",
+              "name": "GET /foo/bar",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "pkg-express",
+              "name": "express",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-server-1rpj76",
+              "name": "server.js",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/route-identity",
+          "id": "srv-route-identity",
+          "language": "JavaScript",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 98157719026f40cc"
+            }
+          },
+          "name": "route-identity",
+          "port": null,
+          "type": "Service"
+        }
+      ]
+    },
+    "enrichment": {
+      "analyzed": 0,
+      "failed": 7,
+      "reason": "Sarvam API key is missing",
+      "total": 7
+    },
+    "error": null,
+    "framework_by_file": {
+      "server.js": {
+        "confidence": 1,
+        "framework": "express",
+        "signals": [
+          "imports 'express' (require)",
+          "2 app/router.<method>() registration(s)",
+          "constructs express()"
+        ]
+      }
+    },
+    "index_id": "fixture-index",
+    "job_id": "<job UUID>",
+    "nodes": [
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-flat-1rpj76",
+            "name": "flat",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-route-identity",
+            "name": "route-identity",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "api-get-foo-bar-1rpj76",
+        "line_range": {
+          "end": 5,
+          "start": 5
+        },
+        "method": "GET",
+        "name": "GET /foo-bar",
+        "path": "/foo-bar",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-nested-1rpj76",
+            "name": "nested",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-route-identity",
+            "name": "route-identity",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "api-get-foo-bar-1rpj76--2",
+        "line_range": {
+          "end": 6,
+          "start": 6
+        },
+        "method": "GET",
+        "name": "GET /foo/bar",
+        "path": "/foo/bar",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-route-identity",
+            "name": "route-identity",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-get-foo-bar-1rpj76",
+            "name": "GET /foo-bar",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "fn-flat-1rpj76",
+        "line_range": {
+          "end": 3,
+          "start": 3
+        },
+        "name": "flat",
+        "signature": "function flat()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-route-identity",
+            "name": "route-identity",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-get-foo-bar-1rpj76--2",
+            "name": "GET /foo/bar",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "server.js",
+        "id": "fn-nested-1rpj76",
+        "line_range": {
+          "end": 4,
+          "start": 4
+        },
+        "name": "nested",
+        "signature": "function nested()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-route-identity",
+            "name": "route-identity",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "exportCount": 0,
+        "file_path": "server.js",
+        "id": "mod-server-1rpj76",
+        "importCount": 1,
+        "language": "JavaScript",
+        "line_range": {
+          "end": 7,
+          "start": 1
+        },
+        "name": "server.js",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-route-identity",
+            "name": "route-identity",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-express",
+        "line_range": null,
+        "name": "express",
+        "package_name": "express",
+        "registry": "npm",
+        "type": "ExternalPackage",
+        "version": "unspecified"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-flat-1rpj76",
+            "name": "flat",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-nested-1rpj76",
+            "name": "nested",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "api-get-foo-bar-1rpj76",
+            "name": "GET /foo-bar",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-get-foo-bar-1rpj76--2",
+            "name": "GET /foo/bar",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "pkg-express",
+            "name": "express",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "mod-server-1rpj76",
+            "name": "server.js",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          }
+        ],
+        "direct_dependents": [],
+        "file_path": null,
+        "git_repo": "<fixture:route-identity>",
+        "id": "srv-route-identity",
+        "language": "JavaScript",
+        "line_range": null,
+        "name": "route-identity",
+        "port": null,
+        "type": "Service"
+      }
+    ],
+    "nodesAnalyzed": 0,
+    "progress": {
+      "fraction": 1
+    },
+    "repo_url": "<fixture:route-identity>",
+    "reports": {
+      "verification": {
+        "checked": 7,
+        "counts": {},
+        "issues": [],
+        "passed": true,
+        "quarantinedIds": []
+      }
+    },
+    "status": "completed",
+    "summary": {
+      "classes": 0,
+      "db_tables": 0,
+      "dependencies": 1,
+      "endpoints": 2,
+      "functions": 2,
+      "modules": 1,
+      "services": 1,
+      "total_components": 7
+    },
+    "truncations": [],
+    "updated_at": "<ISO timestamp>"
+  }
+}

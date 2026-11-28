@@ -1,5 +1,5 @@
 import { createRequire } from "node:module";
-import type { GraphData } from "../../../lib/graph/types";
+import type { GraphData } from "../../../shared/graph-types";
 
 const require = createRequire(import.meta.url);
 const { processQuery } = require("../../../lib/chatEngine.ts") as typeof import("../../../lib/chatEngine");

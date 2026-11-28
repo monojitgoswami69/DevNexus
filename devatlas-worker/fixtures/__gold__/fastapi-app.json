@@ -1,0 +1,6219 @@
+{
+  "stage1": {
+    "failures": [],
+    "parsed": [
+      {
+        "classes": [],
+        "components": [],
+        "djangoViewAliases": {},
+        "exports": [],
+        "file": {
+          "content": "from sqlalchemy.orm import declarative_base\nBase = declarative_base()\ndef get_db():\n    \"\"\"Yields a database session.\"\"\"\n    db = SessionLocal()\n    try:\n        yield db\n    finally:\n        db.close()\n",
+          "language": "python",
+          "lineCount": 10,
+          "path": "database.py"
+        },
+        "framework": "unknown",
+        "functions": [
+          {
+            "callees": [
+              "SessionLocal"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": "Yields a database session.",
+            "filePath": "database.py",
+            "isAsync": false,
+            "isExported": true,
+            "name": "get_db",
+            "params": [],
+            "pythonScope": {
+              "kind": "module",
+              "receiver": null
+            },
+            "pythonScopeId": "3:0",
+            "signature": "def get_db()",
+            "span": {
+              "end": 9,
+              "start": 3
+            }
+          }
+        ],
+        "imports": [
+          {
+            "filePath": "database.py",
+            "isExternal": true,
+            "isRequire": false,
+            "names": [
+              "declarative_base"
+            ],
+            "pythonBindings": [
+              {
+                "local": "declarative_base",
+                "member": "declarative_base"
+              }
+            ],
+            "source": "sqlalchemy.orm",
+            "span": {
+              "end": 1,
+              "start": 1
+            }
+          }
+        ],
+        "jobs": [],
+        "parseErrors": [],
+        "routes": [],
+        "tableAccesses": [],
+        "tableDefinitions": [],
+        "types": []
+      },
+      {
+        "classes": [
+          {
+            "bases": [
+              "BaseModel"
+            ],
+            "decorators": [],
+            "docstring": "Payload for creating a user.",
+            "extends": "BaseModel",
+            "fields": [
+              {
+                "defaultExpr": null,
+                "line": 11,
+                "name": "email",
+                "typeAnnotation": "str"
+              },
+              {
+                "defaultExpr": null,
+                "line": 12,
+                "name": "password",
+                "typeAnnotation": "str"
+              },
+              {
+                "defaultExpr": "0",
+                "line": 13,
+                "name": "age",
+                "typeAnnotation": "int"
+              }
+            ],
+            "filePath": "main.py",
+            "isExported": true,
+            "methodNames": [],
+            "name": "UserCreate",
+            "pythonModuleLevel": true,
+            "span": {
+              "end": 13,
+              "start": 9
+            },
+            "tableKeyword": false
+          },
+          {
+            "bases": [
+              "Base"
+            ],
+            "decorators": [],
+            "docstring": null,
+            "extends": "Base",
+            "fields": [
+              {
+                "defaultExpr": "\"users\"",
+                "line": 16,
+                "name": "__tablename__",
+                "typeAnnotation": null
+              },
+              {
+                "defaultExpr": "Column(String(64), primary_key=True)",
+                "line": 17,
+                "name": "id",
+                "typeAnnotation": null
+              },
+              {
+                "defaultExpr": "Column(String(255))",
+                "line": 18,
+                "name": "email",
+                "typeAnnotation": null
+              },
+              {
+                "defaultExpr": "Column(Integer)",
+                "line": 19,
+                "name": "age",
+                "typeAnnotation": null
+              }
+            ],
+            "filePath": "main.py",
+            "isExported": true,
+            "methodNames": [],
+            "name": "User",
+            "pythonModuleLevel": true,
+            "span": {
+              "end": 19,
+              "start": 15
+            },
+            "tableKeyword": false
+          },
+          {
+            "bases": [
+              "SQLModel"
+            ],
+            "decorators": [],
+            "docstring": "Request/response schema — must NOT become a DBTable.",
+            "extends": "SQLModel",
+            "fields": [
+              {
+                "defaultExpr": null,
+                "line": 48,
+                "name": "name",
+                "typeAnnotation": "str"
+              },
+              {
+                "defaultExpr": null,
+                "line": 49,
+                "name": "secret_name",
+                "typeAnnotation": "str"
+              }
+            ],
+            "filePath": "main.py",
+            "isExported": true,
+            "methodNames": [],
+            "name": "HeroBase",
+            "pythonModuleLevel": true,
+            "span": {
+              "end": 49,
+              "start": 46
+            },
+            "tableKeyword": false
+          },
+          {
+            "bases": [
+              "HeroBase"
+            ],
+            "decorators": [],
+            "docstring": "Real SQLModel table — must become a DBTable.",
+            "extends": "HeroBase",
+            "fields": [
+              {
+                "defaultExpr": "Field(default=None, primary_key=True)",
+                "line": 53,
+                "name": "id",
+                "typeAnnotation": "int | None"
+              }
+            ],
+            "filePath": "main.py",
+            "isExported": true,
+            "methodNames": [],
+            "name": "Hero",
+            "pythonModuleLevel": true,
+            "span": {
+              "end": 53,
+              "start": 51
+            },
+            "tableKeyword": true
+          },
+          {
+            "bases": [
+              "HeroBase"
+            ],
+            "decorators": [],
+            "docstring": "Schema-only subclass — must NOT become a DBTable.",
+            "extends": "HeroBase",
+            "fields": [],
+            "filePath": "main.py",
+            "isExported": true,
+            "methodNames": [],
+            "name": "HeroCreate",
+            "pythonModuleLevel": true,
+            "span": {
+              "end": 56,
+              "start": 55
+            },
+            "tableKeyword": false
+          }
+        ],
+        "components": [],
+        "djangoViewAliases": {},
+        "exports": [],
+        "file": {
+          "content": "from fastapi import FastAPI, Depends, HTTPException\nfrom pydantic import BaseModel\nfrom sqlalchemy import Column, String, Integer\nfrom .database import Base, get_db\n\napp = FastAPI()\nrouter = FastAPI()\n\nclass UserCreate(BaseModel):\n    \"\"\"Payload for creating a user.\"\"\"\n    email: str\n    password: str\n    age: int = 0\n\nclass User(Base):\n    __tablename__ = \"users\"\n    id = Column(String(64), primary_key=True)\n    email = Column(String(255))\n    age = Column(Integer)\n\ndef _hash_password(raw: str) -> str:\n    \"\"\"Hashes a plaintext password.\"\"\"\n    return raw[::-1]\n\n@app.post(\"/v1/users\")\nasync def create_user(payload: UserCreate, db = Depends(get_db)):\n    \"\"\"Creates a new user record.\"\"\"\n    hashed = _hash_password(payload.password)\n    db.execute(\"INSERT INTO users (email, password) VALUES (:e, :p)\")\n    return {\"email\": payload.email}\n\n@app.get(\"/v1/users/{user_id}\")\nasync def read_user(user_id: str, db = Depends(get_db)):\n    row = db.execute(\"SELECT id, email FROM users WHERE id = :id\")\n    if row is None:\n        raise HTTPException(status_code=404)\n    return row\n\n@router.delete(\"/v1/users/{user_id}\")\ndef delete_user(user_id: str, db = Depends(get_db)):\n    db.execute(\"DELETE FROM users WHERE id = :id\")\n    return {\"ok\": True}\n\nfrom sqlmodel import SQLModel, Field\n\nclass HeroBase(SQLModel):\n    \"\"\"Request/response schema — must NOT become a DBTable.\"\"\"\n    name: str\n    secret_name: str\n\nclass Hero(HeroBase, table=True):\n    \"\"\"Real SQLModel table — must become a DBTable.\"\"\"\n    id: int | None = Field(default=None, primary_key=True)\n\nclass HeroCreate(HeroBase):\n    \"\"\"Schema-only subclass — must NOT become a DBTable.\"\"\"\n",
+          "language": "python",
+          "lineCount": 57,
+          "path": "main.py"
+        },
+        "framework": "unknown",
+        "functions": [
+          {
+            "callees": [],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": "Hashes a plaintext password.",
+            "filePath": "main.py",
+            "isAsync": false,
+            "isExported": false,
+            "name": "_hash_password",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "raw",
+                "typeAnnotation": "str"
+              }
+            ],
+            "pythonScope": {
+              "kind": "module",
+              "receiver": null
+            },
+            "pythonScopeId": "21:0",
+            "signature": "def _hash_password(raw: str) -> str",
+            "span": {
+              "end": 23,
+              "start": 21
+            }
+          },
+          {
+            "callees": [
+              "_hash_password"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [
+              "@app.post(\"/v1/users\")"
+            ],
+            "docstring": "Creates a new user record.",
+            "filePath": "main.py",
+            "isAsync": true,
+            "isExported": true,
+            "name": "create_user",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "payload",
+                "typeAnnotation": "UserCreate"
+              },
+              {
+                "defaultExpr": "Depends(get_db)",
+                "name": "db",
+                "typeAnnotation": null
+              }
+            ],
+            "pythonScope": {
+              "kind": "module",
+              "receiver": null
+            },
+            "pythonScopeId": "26:0",
+            "signature": "async def create_user(payload: UserCreate, db = Depends(get_db))",
+            "span": {
+              "end": 30,
+              "start": 25
+            }
+          },
+          {
+            "callees": [
+              "HTTPException"
+            ],
+            "className": null,
+            "cyclomatic": 2,
+            "decorators": [
+              "@app.get(\"/v1/users/{user_id}\")"
+            ],
+            "docstring": null,
+            "filePath": "main.py",
+            "isAsync": true,
+            "isExported": true,
+            "name": "read_user",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "user_id",
+                "typeAnnotation": "str"
+              },
+              {
+                "defaultExpr": "Depends(get_db)",
+                "name": "db",
+                "typeAnnotation": null
+              }
+            ],
+            "pythonScope": {
+              "kind": "module",
+              "receiver": null
+            },
+            "pythonScopeId": "33:0",
+            "signature": "async def read_user(user_id: str, db = Depends(get_db))",
+            "span": {
+              "end": 37,
+              "start": 32
+            }
+          },
+          {
+            "callees": [],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [
+              "@router.delete(\"/v1/users/{user_id}\")"
+            ],
+            "docstring": null,
+            "filePath": "main.py",
+            "isAsync": false,
+            "isExported": true,
+            "name": "delete_user",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "user_id",
+                "typeAnnotation": "str"
+              },
+              {
+                "defaultExpr": "Depends(get_db)",
+                "name": "db",
+                "typeAnnotation": null
+              }
+            ],
+            "pythonScope": {
+              "kind": "module",
+              "receiver": null
+            },
+            "pythonScopeId": "40:0",
+            "signature": "def delete_user(user_id: str, db = Depends(get_db))",
+            "span": {
+              "end": 42,
+              "start": 39
+            }
+          }
+        ],
+        "imports": [
+          {
+            "filePath": "main.py",
+            "isExternal": true,
+            "isRequire": false,
+            "names": [
+              "FastAPI",
+              "Depends",
+              "HTTPException"
+            ],
+            "pythonBindings": [
+              {
+                "local": "FastAPI",
+                "member": "FastAPI"
+              },
+              {
+                "local": "Depends",
+                "member": "Depends"
+              },
+              {
+                "local": "HTTPException",
+                "member": "HTTPException"
+              }
+            ],
+            "source": "fastapi",
+            "span": {
+              "end": 1,
+              "start": 1
+            }
+          },
+          {
+            "filePath": "main.py",
+            "isExternal": true,
+            "isRequire": false,
+            "names": [
+              "BaseModel"
+            ],
+            "pythonBindings": [
+              {
+                "local": "BaseModel",
+                "member": "BaseModel"
+              }
+            ],
+            "source": "pydantic",
+            "span": {
+              "end": 2,
+              "start": 2
+            }
+          },
+          {
+            "filePath": "main.py",
+            "isExternal": true,
+            "isRequire": false,
+            "names": [
+              "Column",
+              "String",
+              "Integer"
+            ],
+            "pythonBindings": [
+              {
+                "local": "Column",
+                "member": "Column"
+              },
+              {
+                "local": "String",
+                "member": "String"
+              },
+              {
+                "local": "Integer",
+                "member": "Integer"
+              }
+            ],
+            "source": "sqlalchemy",
+            "span": {
+              "end": 3,
+              "start": 3
+            }
+          },
+          {
+            "filePath": "main.py",
+            "isExternal": false,
+            "isRequire": false,
+            "names": [
+              "Base",
+              "get_db"
+            ],
+            "pythonBindings": [
+              {
+                "local": "Base",
+                "member": "Base"
+              },
+              {
+                "local": "get_db",
+                "member": "get_db"
+              }
+            ],
+            "source": ".database",
+            "span": {
+              "end": 4,
+              "start": 4
+            }
+          },
+          {
+            "filePath": "main.py",
+            "isExternal": true,
+            "isRequire": false,
+            "names": [
+              "SQLModel",
+              "Field"
+            ],
+            "pythonBindings": [
+              {
+                "local": "SQLModel",
+                "member": "SQLModel"
+              },
+              {
+                "local": "Field",
+                "member": "Field"
+              }
+            ],
+            "source": "sqlmodel",
+            "span": {
+              "end": 44,
+              "start": 44
+            }
+          }
+        ],
+        "jobs": [],
+        "parseErrors": [],
+        "routes": [
+          {
+            "decoratedFunctionName": "create_user",
+            "filePath": "main.py",
+            "handlerNames": [
+              "create_user"
+            ],
+            "hasInlineHandler": false,
+            "method": "POST",
+            "receiver": "app",
+            "routePath": "/v1/users",
+            "span": {
+              "end": 30,
+              "start": 25
+            }
+          },
+          {
+            "decoratedFunctionName": "read_user",
+            "filePath": "main.py",
+            "handlerNames": [
+              "read_user"
+            ],
+            "hasInlineHandler": false,
+            "method": "GET",
+            "receiver": "app",
+            "routePath": "/v1/users/{user_id}",
+            "span": {
+              "end": 37,
+              "start": 32
+            }
+          },
+          {
+            "decoratedFunctionName": "delete_user",
+            "filePath": "main.py",
+            "handlerNames": [
+              "delete_user"
+            ],
+            "hasInlineHandler": false,
+            "method": "DELETE",
+            "receiver": "router",
+            "routePath": "/v1/users/{user_id}",
+            "span": {
+              "end": 42,
+              "start": 39
+            }
+          }
+        ],
+        "tableAccesses": [
+          {
+            "accessType": "WRITE",
+            "enclosingFunction": "create_user",
+            "filePath": "main.py",
+            "line": 29,
+            "tableName": "users"
+          },
+          {
+            "accessType": "READ",
+            "enclosingFunction": "read_user",
+            "filePath": "main.py",
+            "line": 34,
+            "tableName": "users"
+          },
+          {
+            "accessType": "WRITE",
+            "enclosingFunction": "delete_user",
+            "filePath": "main.py",
+            "line": 41,
+            "tableName": "users"
+          }
+        ],
+        "tableDefinitions": [
+          {
+            "columns": [
+              {
+                "data_type": "String(64)",
+                "name": "id"
+              },
+              {
+                "data_type": "String(255)",
+                "name": "email"
+              },
+              {
+                "data_type": "Integer",
+                "name": "age"
+              }
+            ],
+            "engineHint": "SQL",
+            "filePath": "main.py",
+            "origin": "orm",
+            "span": {
+              "end": 19,
+              "start": 15
+            },
+            "tableName": "users"
+          },
+          {
+            "columns": [
+              {
+                "data_type": "int | None",
+                "name": "id"
+              }
+            ],
+            "engineHint": "SQL",
+            "filePath": "main.py",
+            "origin": "orm",
+            "span": {
+              "end": 53,
+              "start": 51
+            },
+            "tableName": "Hero"
+          }
+        ],
+        "types": []
+      }
+    ],
+    "skipped": [
+      "requirements.txt"
+    ]
+  },
+  "stage2": {
+    "frameworkByFile": {
+      "database.py": {
+        "confidence": 0,
+        "framework": "unknown",
+        "signals": [
+          "no framework indicators found"
+        ]
+      },
+      "main.py": {
+        "confidence": 1,
+        "framework": "fastapi",
+        "signals": [
+          "imports 'fastapi'",
+          "imports 'pydantic'",
+          "3 @app/@router decorator route(s)",
+          "1 Pydantic BaseModel class(es)",
+          "3 function(s) using Depends() injection",
+          "constructs FastAPI()/APIRouter()",
+          "fastapi present in requirements/pyproject"
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-delete-user-1hmcee",
+              "name": "delete_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "api-delete-v1-users-user-id-1hmcee",
+          "line_range": {
+            "end": 42,
+            "start": 39
+          },
+          "method": "DELETE",
+          "name": "DELETE /v1/users/{user_id}",
+          "path": "/v1/users/{user_id}",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "@router.delete(\"/v1/users/{user_id}\")\ndef delete_user(user_id: str, db = Depends(get_db)):\n    db.execute(\"DELETE FROM users WHERE id = :id\")\n    return {\"ok\": True}",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-read-user-1hmcee",
+              "name": "read_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "api-get-v1-users-user-id-1hmcee",
+          "line_range": {
+            "end": 37,
+            "start": 32
+          },
+          "method": "GET",
+          "name": "GET /v1/users/{user_id}",
+          "path": "/v1/users/{user_id}",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "@app.get(\"/v1/users/{user_id}\")\nasync def read_user(user_id: str, db = Depends(get_db)):\n    row = db.execute(\"SELECT id, email FROM users WHERE id = :id\")\n    if row is None:\n        raise HTTPException(status_code=404)\n    return row",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-create-user-1hmcee",
+              "name": "create_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "api-post-v1-users-1hmcee",
+          "line_range": {
+            "end": 30,
+            "start": 25
+          },
+          "method": "POST",
+          "name": "POST /v1/users",
+          "path": "/v1/users",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "@app.post(\"/v1/users\")\nasync def create_user(payload: UserCreate, db = Depends(get_db)):\n    \"\"\"Creates a new user record.\"\"\"\n    hashed = _hash_password(payload.password)\n    db.execute(\"INSERT INTO users (email, password) VALUES (:e, :p)\")\n    return {\"email\": payload.email}",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "cls-herobase-1hmcee",
+              "name": "HeroBase",
+              "relationship": "EXTENDS",
+              "type": "Class"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "HeroBase",
+          "file_path": "main.py",
+          "id": "cls-hero-1hmcee",
+          "line_range": {
+            "end": 53,
+            "start": 51
+          },
+          "name": "Hero",
+          "type": "Class",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "class Hero(HeroBase, table=True):\n    \"\"\"Real SQLModel table — must become a DBTable.\"\"\"\n    id: int | None = Field(default=None, primary_key=True)",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "cls-hero-1hmcee",
+              "name": "Hero",
+              "relationship": "EXTENDS",
+              "type": "Class"
+            },
+            {
+              "id": "cls-herocreate-1hmcee",
+              "name": "HeroCreate",
+              "relationship": "EXTENDS",
+              "type": "Class"
+            }
+          ],
+          "extends": "SQLModel",
+          "file_path": "main.py",
+          "id": "cls-herobase-1hmcee",
+          "line_range": {
+            "end": 49,
+            "start": 46
+          },
+          "name": "HeroBase",
+          "type": "Class",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "class HeroBase(SQLModel):\n    \"\"\"Request/response schema — must NOT become a DBTable.\"\"\"\n    name: str\n    secret_name: str",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "cls-herobase-1hmcee",
+              "name": "HeroBase",
+              "relationship": "EXTENDS",
+              "type": "Class"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "HeroBase",
+          "file_path": "main.py",
+          "id": "cls-herocreate-1hmcee",
+          "line_range": {
+            "end": 56,
+            "start": 55
+          },
+          "name": "HeroCreate",
+          "type": "Class",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "class HeroCreate(HeroBase):\n    \"\"\"Schema-only subclass — must NOT become a DBTable.\"\"\"",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "Base",
+          "file_path": "main.py",
+          "id": "cls-user-1hmcee",
+          "line_range": {
+            "end": 19,
+            "start": 15
+          },
+          "name": "User",
+          "type": "Class",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "class User(Base):\n    __tablename__ = \"users\"\n    id = Column(String(64), primary_key=True)\n    email = Column(String(255))\n    age = Column(Integer)",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "BaseModel",
+          "file_path": "main.py",
+          "id": "cls-usercreate-1hmcee",
+          "line_range": {
+            "end": 13,
+            "start": 9
+          },
+          "name": "UserCreate",
+          "type": "Class",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "class UserCreate(BaseModel):\n    \"\"\"Payload for creating a user.\"\"\"\n    email: str\n    password: str\n    age: int = 0",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "columns": [
+            {
+              "data_type": "int | None",
+              "name": "id"
+            }
+          ],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "engine": "SQL (SQLAlchemy)",
+          "file_path": "main.py",
+          "id": "db-hero",
+          "line_range": {
+            "end": 53,
+            "start": 51
+          },
+          "name": "hero",
+          "type": "DBTable"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "columns": [
+            {
+              "data_type": "String(64)",
+              "name": "id"
+            },
+            {
+              "data_type": "String(255)",
+              "name": "email"
+            },
+            {
+              "data_type": "Integer",
+              "name": "age"
+            }
+          ],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-create-user-1hmcee",
+              "name": "create_user",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            },
+            {
+              "id": "fn-read-user-1hmcee",
+              "name": "read_user",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-1hmcee",
+              "name": "delete_user",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            }
+          ],
+          "engine": "SQL (SQLAlchemy)",
+          "file_path": "main.py",
+          "id": "db-users",
+          "line_range": {
+            "end": 19,
+            "start": 15
+          },
+          "name": "users",
+          "type": "DBTable"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "docKind": "text",
+          "file_path": "requirements.txt",
+          "id": "doc-requirements-txt-1iy8so",
+          "line_range": {
+            "end": 5,
+            "start": 1
+          },
+          "name": "requirements.txt",
+          "title": "requirements.txt",
+          "type": "Document"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "requirements.txt"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-hash-password-1hmcee",
+              "name": "_hash_password",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-get-db-s0zmil",
+              "name": "get_db",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-post-v1-users-1hmcee",
+              "name": "POST /v1/users",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "fn-create-user-1hmcee",
+          "line_range": {
+            "end": 30,
+            "start": 25
+          },
+          "name": "create_user",
+          "signature": "async def create_user(payload: UserCreate, db = Depends(get_db))",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "@app.post(\"/v1/users\")\nasync def create_user(payload: UserCreate, db = Depends(get_db)):\n    \"\"\"Creates a new user record.\"\"\"\n    hashed = _hash_password(payload.password)\n    db.execute(\"INSERT INTO users (email, password) VALUES (:e, :p)\")\n    return {\"email\": payload.email}",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-get-db-s0zmil",
+              "name": "get_db",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-delete-v1-users-user-id-1hmcee",
+              "name": "DELETE /v1/users/{user_id}",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "fn-delete-user-1hmcee",
+          "line_range": {
+            "end": 42,
+            "start": 39
+          },
+          "name": "delete_user",
+          "signature": "def delete_user(user_id: str, db = Depends(get_db))",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "@router.delete(\"/v1/users/{user_id}\")\ndef delete_user(user_id: str, db = Depends(get_db)):\n    db.execute(\"DELETE FROM users WHERE id = :id\")\n    return {\"ok\": True}",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "unknown",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-create-user-1hmcee",
+              "name": "create_user",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-read-user-1hmcee",
+              "name": "read_user",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-1hmcee",
+              "name": "delete_user",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "file_path": "database.py",
+          "id": "fn-get-db-s0zmil",
+          "line_range": {
+            "end": 9,
+            "start": 3
+          },
+          "name": "get_db",
+          "signature": "def get_db()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "def get_db():\n    \"\"\"Yields a database session.\"\"\"\n    db = SessionLocal()\n    try:\n        yield db\n    finally:\n        db.close()",
+        "sourceFile": "database.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-create-user-1hmcee",
+              "name": "create_user",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "fn-hash-password-1hmcee",
+          "line_range": {
+            "end": 23,
+            "start": 21
+          },
+          "name": "_hash_password",
+          "signature": "def _hash_password(raw: str) -> str",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "def _hash_password(raw: str) -> str:\n    \"\"\"Hashes a plaintext password.\"\"\"\n    return raw[::-1]",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 2,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-get-db-s0zmil",
+              "name": "get_db",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-fastapi",
+              "name": "fastapi",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-v1-users-user-id-1hmcee",
+              "name": "GET /v1/users/{user_id}",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "fn-read-user-1hmcee",
+          "line_range": {
+            "end": 37,
+            "start": 32
+          },
+          "name": "read_user",
+          "signature": "async def read_user(user_id: str, db = Depends(get_db))",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "@app.get(\"/v1/users/{user_id}\")\nasync def read_user(user_id: str, db = Depends(get_db)):\n    row = db.execute(\"SELECT id, email FROM users WHERE id = :id\")\n    if row is None:\n        raise HTTPException(status_code=404)\n    return row",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "unknown",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "mod-main-1hmcee",
+              "name": "main.py",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "database.py",
+          "id": "mod-database-s0zmil",
+          "importCount": 1,
+          "language": "Python",
+          "line_range": {
+            "end": 10,
+            "start": 1
+          },
+          "name": "database.py",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "database.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "mod-database-s0zmil",
+              "name": "database.py",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "main.py",
+          "id": "mod-main-1hmcee",
+          "importCount": 5,
+          "language": "Python",
+          "line_range": {
+            "end": 57,
+            "start": 1
+          },
+          "name": "main.py",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "USES",
+              "type": "Service"
+            },
+            {
+              "id": "fn-read-user-1hmcee",
+              "name": "read_user",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-fastapi",
+          "line_range": null,
+          "name": "fastapi",
+          "package_name": "fastapi",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "0.110.0"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-pydantic",
+          "line_range": null,
+          "name": "pydantic",
+          "package_name": "pydantic",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "2.6.1"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-sqlalchemy",
+          "line_range": null,
+          "name": "sqlalchemy",
+          "package_name": "sqlalchemy",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "2.0.25"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-sqlmodel",
+          "line_range": null,
+          "name": "sqlmodel",
+          "package_name": "sqlmodel",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "0.0.16"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-get-db-s0zmil",
+              "name": "get_db",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "cls-usercreate-1hmcee",
+              "name": "UserCreate",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "cls-user-1hmcee",
+              "name": "User",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "cls-herobase-1hmcee",
+              "name": "HeroBase",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "cls-hero-1hmcee",
+              "name": "Hero",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "cls-herocreate-1hmcee",
+              "name": "HeroCreate",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "fn-hash-password-1hmcee",
+              "name": "_hash_password",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-1hmcee",
+              "name": "create_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-read-user-1hmcee",
+              "name": "read_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-1hmcee",
+              "name": "delete_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "api-post-v1-users-1hmcee",
+              "name": "POST /v1/users",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-get-v1-users-user-id-1hmcee",
+              "name": "GET /v1/users/{user_id}",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-delete-v1-users-user-id-1hmcee",
+              "name": "DELETE /v1/users/{user_id}",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "db-hero",
+              "name": "hero",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "pkg-fastapi",
+              "name": "fastapi",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-pydantic",
+              "name": "pydantic",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-sqlalchemy",
+              "name": "sqlalchemy",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-sqlmodel",
+              "name": "sqlmodel",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-database-s0zmil",
+              "name": "database.py",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-main-1hmcee",
+              "name": "main.py",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "doc-requirements-txt-1iy8so",
+              "name": "requirements.txt",
+              "relationship": "CONTAINS",
+              "type": "Document"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/fastapi-app",
+          "id": "srv-fastapi-app",
+          "language": "Python",
+          "line_range": null,
+          "name": "fastapi-app",
+          "port": null,
+          "type": "Service"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      }
+    ],
+    "repoFramework": {
+      "confidence": 1,
+      "framework": "fastapi"
+    },
+    "truncations": []
+  },
+  "stage3": {
+    "nodes": [
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-delete-user-1hmcee",
+              "name": "delete_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "api-delete-v1-users-user-id-1hmcee",
+          "line_range": {
+            "end": 42,
+            "start": 39
+          },
+          "method": "DELETE",
+          "name": "DELETE /v1/users/{user_id}",
+          "path": "/v1/users/{user_id}",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "@router.delete(\"/v1/users/{user_id}\")\ndef delete_user(user_id: str, db = Depends(get_db)):\n    db.execute(\"DELETE FROM users WHERE id = :id\")\n    return {\"ok\": True}",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-read-user-1hmcee",
+              "name": "read_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "api-get-v1-users-user-id-1hmcee",
+          "line_range": {
+            "end": 37,
+            "start": 32
+          },
+          "method": "GET",
+          "name": "GET /v1/users/{user_id}",
+          "path": "/v1/users/{user_id}",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "@app.get(\"/v1/users/{user_id}\")\nasync def read_user(user_id: str, db = Depends(get_db)):\n    row = db.execute(\"SELECT id, email FROM users WHERE id = :id\")\n    if row is None:\n        raise HTTPException(status_code=404)\n    return row",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-create-user-1hmcee",
+              "name": "create_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "api-post-v1-users-1hmcee",
+          "line_range": {
+            "end": 30,
+            "start": 25
+          },
+          "method": "POST",
+          "name": "POST /v1/users",
+          "path": "/v1/users",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "@app.post(\"/v1/users\")\nasync def create_user(payload: UserCreate, db = Depends(get_db)):\n    \"\"\"Creates a new user record.\"\"\"\n    hashed = _hash_password(payload.password)\n    db.execute(\"INSERT INTO users (email, password) VALUES (:e, :p)\")\n    return {\"email\": payload.email}",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "cls-herobase-1hmcee",
+              "name": "HeroBase",
+              "relationship": "EXTENDS",
+              "type": "Class"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "HeroBase",
+          "file_path": "main.py",
+          "id": "cls-hero-1hmcee",
+          "line_range": {
+            "end": 53,
+            "start": 51
+          },
+          "name": "Hero",
+          "type": "Class",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "class Hero(HeroBase, table=True):\n    \"\"\"Real SQLModel table — must become a DBTable.\"\"\"\n    id: int | None = Field(default=None, primary_key=True)",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "cls-hero-1hmcee",
+              "name": "Hero",
+              "relationship": "EXTENDS",
+              "type": "Class"
+            },
+            {
+              "id": "cls-herocreate-1hmcee",
+              "name": "HeroCreate",
+              "relationship": "EXTENDS",
+              "type": "Class"
+            }
+          ],
+          "extends": "SQLModel",
+          "file_path": "main.py",
+          "id": "cls-herobase-1hmcee",
+          "line_range": {
+            "end": 49,
+            "start": 46
+          },
+          "name": "HeroBase",
+          "type": "Class",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "class HeroBase(SQLModel):\n    \"\"\"Request/response schema — must NOT become a DBTable.\"\"\"\n    name: str\n    secret_name: str",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "cls-herobase-1hmcee",
+              "name": "HeroBase",
+              "relationship": "EXTENDS",
+              "type": "Class"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "HeroBase",
+          "file_path": "main.py",
+          "id": "cls-herocreate-1hmcee",
+          "line_range": {
+            "end": 56,
+            "start": 55
+          },
+          "name": "HeroCreate",
+          "type": "Class",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "class HeroCreate(HeroBase):\n    \"\"\"Schema-only subclass — must NOT become a DBTable.\"\"\"",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "Base",
+          "file_path": "main.py",
+          "id": "cls-user-1hmcee",
+          "line_range": {
+            "end": 19,
+            "start": 15
+          },
+          "name": "User",
+          "type": "Class",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "class User(Base):\n    __tablename__ = \"users\"\n    id = Column(String(64), primary_key=True)\n    email = Column(String(255))\n    age = Column(Integer)",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "BaseModel",
+          "file_path": "main.py",
+          "id": "cls-usercreate-1hmcee",
+          "line_range": {
+            "end": 13,
+            "start": 9
+          },
+          "name": "UserCreate",
+          "type": "Class",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "class UserCreate(BaseModel):\n    \"\"\"Payload for creating a user.\"\"\"\n    email: str\n    password: str\n    age: int = 0",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "columns": [
+            {
+              "data_type": "int | None",
+              "name": "id"
+            }
+          ],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "engine": "SQL (SQLAlchemy)",
+          "file_path": "main.py",
+          "id": "db-hero",
+          "line_range": {
+            "end": 53,
+            "start": 51
+          },
+          "name": "hero",
+          "type": "DBTable"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "columns": [
+            {
+              "data_type": "String(64)",
+              "name": "id"
+            },
+            {
+              "data_type": "String(255)",
+              "name": "email"
+            },
+            {
+              "data_type": "Integer",
+              "name": "age"
+            }
+          ],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-create-user-1hmcee",
+              "name": "create_user",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            },
+            {
+              "id": "fn-read-user-1hmcee",
+              "name": "read_user",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-1hmcee",
+              "name": "delete_user",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            }
+          ],
+          "engine": "SQL (SQLAlchemy)",
+          "file_path": "main.py",
+          "id": "db-users",
+          "line_range": {
+            "end": 19,
+            "start": 15
+          },
+          "name": "users",
+          "type": "DBTable"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "docKind": "text",
+          "file_path": "requirements.txt",
+          "id": "doc-requirements-txt-1iy8so",
+          "line_range": {
+            "end": 5,
+            "start": 1
+          },
+          "name": "requirements.txt",
+          "title": "requirements.txt",
+          "type": "Document"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "requirements.txt"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-hash-password-1hmcee",
+              "name": "_hash_password",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-get-db-s0zmil",
+              "name": "get_db",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-post-v1-users-1hmcee",
+              "name": "POST /v1/users",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "fn-create-user-1hmcee",
+          "line_range": {
+            "end": 30,
+            "start": 25
+          },
+          "name": "create_user",
+          "signature": "async def create_user(payload: UserCreate, db = Depends(get_db))",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "@app.post(\"/v1/users\")\nasync def create_user(payload: UserCreate, db = Depends(get_db)):\n    \"\"\"Creates a new user record.\"\"\"\n    hashed = _hash_password(payload.password)\n    db.execute(\"INSERT INTO users (email, password) VALUES (:e, :p)\")\n    return {\"email\": payload.email}",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-get-db-s0zmil",
+              "name": "get_db",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-delete-v1-users-user-id-1hmcee",
+              "name": "DELETE /v1/users/{user_id}",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "fn-delete-user-1hmcee",
+          "line_range": {
+            "end": 42,
+            "start": 39
+          },
+          "name": "delete_user",
+          "signature": "def delete_user(user_id: str, db = Depends(get_db))",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "@router.delete(\"/v1/users/{user_id}\")\ndef delete_user(user_id: str, db = Depends(get_db)):\n    db.execute(\"DELETE FROM users WHERE id = :id\")\n    return {\"ok\": True}",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "unknown",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-create-user-1hmcee",
+              "name": "create_user",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-read-user-1hmcee",
+              "name": "read_user",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-1hmcee",
+              "name": "delete_user",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "file_path": "database.py",
+          "id": "fn-get-db-s0zmil",
+          "line_range": {
+            "end": 9,
+            "start": 3
+          },
+          "name": "get_db",
+          "signature": "def get_db()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "def get_db():\n    \"\"\"Yields a database session.\"\"\"\n    db = SessionLocal()\n    try:\n        yield db\n    finally:\n        db.close()",
+        "sourceFile": "database.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-create-user-1hmcee",
+              "name": "create_user",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "fn-hash-password-1hmcee",
+          "line_range": {
+            "end": 23,
+            "start": 21
+          },
+          "name": "_hash_password",
+          "signature": "def _hash_password(raw: str) -> str",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        "sourceExcerpt": "def _hash_password(raw: str) -> str:\n    \"\"\"Hashes a plaintext password.\"\"\"\n    return raw[::-1]",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 2,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-get-db-s0zmil",
+              "name": "get_db",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-fastapi",
+              "name": "fastapi",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-v1-users-user-id-1hmcee",
+              "name": "GET /v1/users/{user_id}",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "fn-read-user-1hmcee",
+          "line_range": {
+            "end": 37,
+            "start": 32
+          },
+          "name": "read_user",
+          "signature": "async def read_user(user_id: str, db = Depends(get_db))",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "@app.get(\"/v1/users/{user_id}\")\nasync def read_user(user_id: str, db = Depends(get_db)):\n    row = db.execute(\"SELECT id, email FROM users WHERE id = :id\")\n    if row is None:\n        raise HTTPException(status_code=404)\n    return row",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "unknown",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "mod-main-1hmcee",
+              "name": "main.py",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "database.py",
+          "id": "mod-database-s0zmil",
+          "importCount": 1,
+          "language": "Python",
+          "line_range": {
+            "end": 10,
+            "start": 1
+          },
+          "name": "database.py",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "database.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "mod-database-s0zmil",
+              "name": "database.py",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "main.py",
+          "id": "mod-main-1hmcee",
+          "importCount": 5,
+          "language": "Python",
+          "line_range": {
+            "end": 57,
+            "start": 1
+          },
+          "name": "main.py",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "main.py"
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "USES",
+              "type": "Service"
+            },
+            {
+              "id": "fn-read-user-1hmcee",
+              "name": "read_user",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-fastapi",
+          "line_range": null,
+          "name": "fastapi",
+          "package_name": "fastapi",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "0.110.0"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-pydantic",
+          "line_range": null,
+          "name": "pydantic",
+          "package_name": "pydantic",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "2.6.1"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-sqlalchemy",
+          "line_range": null,
+          "name": "sqlalchemy",
+          "package_name": "sqlalchemy",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "2.0.25"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-sqlmodel",
+          "line_range": null,
+          "name": "sqlmodel",
+          "package_name": "sqlmodel",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "0.0.16"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "fastapi",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-get-db-s0zmil",
+              "name": "get_db",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "cls-usercreate-1hmcee",
+              "name": "UserCreate",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "cls-user-1hmcee",
+              "name": "User",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "cls-herobase-1hmcee",
+              "name": "HeroBase",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "cls-hero-1hmcee",
+              "name": "Hero",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "cls-herocreate-1hmcee",
+              "name": "HeroCreate",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "fn-hash-password-1hmcee",
+              "name": "_hash_password",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-1hmcee",
+              "name": "create_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-read-user-1hmcee",
+              "name": "read_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-1hmcee",
+              "name": "delete_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "api-post-v1-users-1hmcee",
+              "name": "POST /v1/users",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-get-v1-users-user-id-1hmcee",
+              "name": "GET /v1/users/{user_id}",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-delete-v1-users-user-id-1hmcee",
+              "name": "DELETE /v1/users/{user_id}",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "db-hero",
+              "name": "hero",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "pkg-fastapi",
+              "name": "fastapi",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-pydantic",
+              "name": "pydantic",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-sqlalchemy",
+              "name": "sqlalchemy",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-sqlmodel",
+              "name": "sqlmodel",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-database-s0zmil",
+              "name": "database.py",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-main-1hmcee",
+              "name": "main.py",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "doc-requirements-txt-1iy8so",
+              "name": "requirements.txt",
+              "relationship": "CONTAINS",
+              "type": "Document"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/fastapi-app",
+          "id": "srv-fastapi-app",
+          "language": "Python",
+          "line_range": null,
+          "name": "fastapi-app",
+          "port": null,
+          "type": "Service"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      }
+    ],
+    "report": {
+      "checked": 23,
+      "counts": {},
+      "issues": [],
+      "passed": true,
+      "quarantinedIds": []
+    }
+  },
+  "staticResult": {
+    "commitsProcessed": 0,
+    "detected_framework": {
+      "confidence": 1,
+      "framework": "fastapi"
+    },
+    "edges": [
+      {
+        "id": "e35",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-delete-v1-users-user-id-1hmcee",
+        "target": "fn-delete-user-1hmcee"
+      },
+      {
+        "id": "e34",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-get-v1-users-user-id-1hmcee",
+        "target": "fn-read-user-1hmcee"
+      },
+      {
+        "id": "e33",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-post-v1-users-1hmcee",
+        "target": "fn-create-user-1hmcee"
+      },
+      {
+        "id": "e23",
+        "label": "EXTENDS",
+        "provenance": "extracted",
+        "source": "cls-hero-1hmcee",
+        "target": "cls-herobase-1hmcee"
+      },
+      {
+        "id": "e24",
+        "label": "EXTENDS",
+        "provenance": "extracted",
+        "source": "cls-herocreate-1hmcee",
+        "target": "cls-herobase-1hmcee"
+      },
+      {
+        "id": "e25",
+        "label": "WRITES_TO",
+        "provenance": "extracted",
+        "source": "fn-create-user-1hmcee",
+        "target": "db-users"
+      },
+      {
+        "id": "e27",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-create-user-1hmcee",
+        "target": "fn-get-db-s0zmil"
+      },
+      {
+        "id": "e26",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-create-user-1hmcee",
+        "target": "fn-hash-password-1hmcee"
+      },
+      {
+        "id": "e31",
+        "label": "WRITES_TO",
+        "provenance": "extracted",
+        "source": "fn-delete-user-1hmcee",
+        "target": "db-users"
+      },
+      {
+        "id": "e32",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-delete-user-1hmcee",
+        "target": "fn-get-db-s0zmil"
+      },
+      {
+        "id": "e28",
+        "label": "READS_FROM",
+        "provenance": "extracted",
+        "source": "fn-read-user-1hmcee",
+        "target": "db-users"
+      },
+      {
+        "id": "e29",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-read-user-1hmcee",
+        "target": "fn-get-db-s0zmil"
+      },
+      {
+        "id": "e30",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-read-user-1hmcee",
+        "target": "pkg-fastapi"
+      },
+      {
+        "id": "e36",
+        "label": "IMPORTS",
+        "provenance": "extracted",
+        "source": "mod-main-1hmcee",
+        "target": "mod-database-s0zmil"
+      },
+      {
+        "id": "e13",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "api-delete-v1-users-user-id-1hmcee"
+      },
+      {
+        "id": "e12",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "api-get-v1-users-user-id-1hmcee"
+      },
+      {
+        "id": "e11",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "api-post-v1-users-1hmcee"
+      },
+      {
+        "id": "e5",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "cls-hero-1hmcee"
+      },
+      {
+        "id": "e4",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "cls-herobase-1hmcee"
+      },
+      {
+        "id": "e6",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "cls-herocreate-1hmcee"
+      },
+      {
+        "id": "e3",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "cls-user-1hmcee"
+      },
+      {
+        "id": "e2",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "cls-usercreate-1hmcee"
+      },
+      {
+        "id": "e15",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "db-hero"
+      },
+      {
+        "id": "e14",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "db-users"
+      },
+      {
+        "id": "e22",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "doc-requirements-txt-1iy8so"
+      },
+      {
+        "id": "e8",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "fn-create-user-1hmcee"
+      },
+      {
+        "id": "e10",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "fn-delete-user-1hmcee"
+      },
+      {
+        "id": "e1",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "fn-get-db-s0zmil"
+      },
+      {
+        "id": "e7",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "fn-hash-password-1hmcee"
+      },
+      {
+        "id": "e9",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "fn-read-user-1hmcee"
+      },
+      {
+        "id": "e20",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "mod-database-s0zmil"
+      },
+      {
+        "id": "e21",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "mod-main-1hmcee"
+      },
+      {
+        "id": "e16",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "pkg-fastapi"
+      },
+      {
+        "id": "e17",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "pkg-pydantic"
+      },
+      {
+        "id": "e18",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "pkg-sqlalchemy"
+      },
+      {
+        "id": "e19",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "pkg-sqlmodel"
+      }
+    ],
+    "framework_by_file": {
+      "database.py": {
+        "confidence": 0,
+        "framework": "unknown",
+        "signals": [
+          "no framework indicators found"
+        ]
+      },
+      "main.py": {
+        "confidence": 1,
+        "framework": "fastapi",
+        "signals": [
+          "imports 'fastapi'",
+          "imports 'pydantic'",
+          "3 @app/@router decorator route(s)",
+          "1 Pydantic BaseModel class(es)",
+          "3 function(s) using Depends() injection",
+          "constructs FastAPI()/APIRouter()",
+          "fastapi present in requirements/pyproject"
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-delete-user-1hmcee",
+            "name": "delete_user",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "main.py",
+        "id": "api-delete-v1-users-user-id-1hmcee",
+        "line_range": {
+          "end": 42,
+          "start": 39
+        },
+        "method": "DELETE",
+        "name": "DELETE /v1/users/{user_id}",
+        "path": "/v1/users/{user_id}",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-read-user-1hmcee",
+            "name": "read_user",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "main.py",
+        "id": "api-get-v1-users-user-id-1hmcee",
+        "line_range": {
+          "end": 37,
+          "start": 32
+        },
+        "method": "GET",
+        "name": "GET /v1/users/{user_id}",
+        "path": "/v1/users/{user_id}",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-create-user-1hmcee",
+            "name": "create_user",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "main.py",
+        "id": "api-post-v1-users-1hmcee",
+        "line_range": {
+          "end": 30,
+          "start": 25
+        },
+        "method": "POST",
+        "name": "POST /v1/users",
+        "path": "/v1/users",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "cls-herobase-1hmcee",
+            "name": "HeroBase",
+            "relationship": "EXTENDS",
+            "type": "Class"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "extends": "HeroBase",
+        "file_path": "main.py",
+        "id": "cls-hero-1hmcee",
+        "line_range": {
+          "end": 53,
+          "start": 51
+        },
+        "name": "Hero",
+        "type": "Class",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "cls-hero-1hmcee",
+            "name": "Hero",
+            "relationship": "EXTENDS",
+            "type": "Class"
+          },
+          {
+            "id": "cls-herocreate-1hmcee",
+            "name": "HeroCreate",
+            "relationship": "EXTENDS",
+            "type": "Class"
+          }
+        ],
+        "extends": "SQLModel",
+        "file_path": "main.py",
+        "id": "cls-herobase-1hmcee",
+        "line_range": {
+          "end": 49,
+          "start": 46
+        },
+        "name": "HeroBase",
+        "type": "Class",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "cls-herobase-1hmcee",
+            "name": "HeroBase",
+            "relationship": "EXTENDS",
+            "type": "Class"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "extends": "HeroBase",
+        "file_path": "main.py",
+        "id": "cls-herocreate-1hmcee",
+        "line_range": {
+          "end": 56,
+          "start": 55
+        },
+        "name": "HeroCreate",
+        "type": "Class",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "extends": "Base",
+        "file_path": "main.py",
+        "id": "cls-user-1hmcee",
+        "line_range": {
+          "end": 19,
+          "start": 15
+        },
+        "name": "User",
+        "type": "Class",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "extends": "BaseModel",
+        "file_path": "main.py",
+        "id": "cls-usercreate-1hmcee",
+        "line_range": {
+          "end": 13,
+          "start": 9
+        },
+        "name": "UserCreate",
+        "type": "Class",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "columns": [
+          {
+            "data_type": "int | None",
+            "name": "id"
+          }
+        ],
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "engine": "SQL (SQLAlchemy)",
+        "file_path": "main.py",
+        "id": "db-hero",
+        "line_range": {
+          "end": 53,
+          "start": 51
+        },
+        "name": "hero",
+        "type": "DBTable"
+      },
+      {
+        "ai_analysis": "",
+        "columns": [
+          {
+            "data_type": "String(64)",
+            "name": "id"
+          },
+          {
+            "data_type": "String(255)",
+            "name": "email"
+          },
+          {
+            "data_type": "Integer",
+            "name": "age"
+          }
+        ],
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-create-user-1hmcee",
+            "name": "create_user",
+            "relationship": "WRITES_TO",
+            "type": "Function"
+          },
+          {
+            "id": "fn-read-user-1hmcee",
+            "name": "read_user",
+            "relationship": "READS_FROM",
+            "type": "Function"
+          },
+          {
+            "id": "fn-delete-user-1hmcee",
+            "name": "delete_user",
+            "relationship": "WRITES_TO",
+            "type": "Function"
+          }
+        ],
+        "engine": "SQL (SQLAlchemy)",
+        "file_path": "main.py",
+        "id": "db-users",
+        "line_range": {
+          "end": 19,
+          "start": 15
+        },
+        "name": "users",
+        "type": "DBTable"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "docKind": "text",
+        "file_path": "requirements.txt",
+        "id": "doc-requirements-txt-1iy8so",
+        "line_range": {
+          "end": 5,
+          "start": 1
+        },
+        "name": "requirements.txt",
+        "title": "requirements.txt",
+        "type": "Document"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "WRITES_TO",
+            "type": "DBTable"
+          },
+          {
+            "id": "fn-hash-password-1hmcee",
+            "name": "_hash_password",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-get-db-s0zmil",
+            "name": "get_db",
+            "relationship": "USES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-post-v1-users-1hmcee",
+            "name": "POST /v1/users",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "main.py",
+        "id": "fn-create-user-1hmcee",
+        "line_range": {
+          "end": 30,
+          "start": 25
+        },
+        "name": "create_user",
+        "signature": "async def create_user(payload: UserCreate, db = Depends(get_db))",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "WRITES_TO",
+            "type": "DBTable"
+          },
+          {
+            "id": "fn-get-db-s0zmil",
+            "name": "get_db",
+            "relationship": "USES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-delete-v1-users-user-id-1hmcee",
+            "name": "DELETE /v1/users/{user_id}",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "main.py",
+        "id": "fn-delete-user-1hmcee",
+        "line_range": {
+          "end": 42,
+          "start": 39
+        },
+        "name": "delete_user",
+        "signature": "def delete_user(user_id: str, db = Depends(get_db))",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-create-user-1hmcee",
+            "name": "create_user",
+            "relationship": "USES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-read-user-1hmcee",
+            "name": "read_user",
+            "relationship": "USES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-delete-user-1hmcee",
+            "name": "delete_user",
+            "relationship": "USES",
+            "type": "Function"
+          }
+        ],
+        "file_path": "database.py",
+        "id": "fn-get-db-s0zmil",
+        "line_range": {
+          "end": 9,
+          "start": 3
+        },
+        "name": "get_db",
+        "signature": "def get_db()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-create-user-1hmcee",
+            "name": "create_user",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "file_path": "main.py",
+        "id": "fn-hash-password-1hmcee",
+        "line_range": {
+          "end": 23,
+          "start": 21
+        },
+        "name": "_hash_password",
+        "signature": "def _hash_password(raw: str) -> str",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 2,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "READS_FROM",
+            "type": "DBTable"
+          },
+          {
+            "id": "fn-get-db-s0zmil",
+            "name": "get_db",
+            "relationship": "USES",
+            "type": "Function"
+          },
+          {
+            "id": "pkg-fastapi",
+            "name": "fastapi",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-get-v1-users-user-id-1hmcee",
+            "name": "GET /v1/users/{user_id}",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "main.py",
+        "id": "fn-read-user-1hmcee",
+        "line_range": {
+          "end": 37,
+          "start": 32
+        },
+        "name": "read_user",
+        "signature": "async def read_user(user_id: str, db = Depends(get_db))",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "mod-main-1hmcee",
+            "name": "main.py",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "exportCount": 0,
+        "file_path": "database.py",
+        "id": "mod-database-s0zmil",
+        "importCount": 1,
+        "language": "Python",
+        "line_range": {
+          "end": 10,
+          "start": 1
+        },
+        "name": "database.py",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "mod-database-s0zmil",
+            "name": "database.py",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "exportCount": 0,
+        "file_path": "main.py",
+        "id": "mod-main-1hmcee",
+        "importCount": 5,
+        "language": "Python",
+        "line_range": {
+          "end": 57,
+          "start": 1
+        },
+        "name": "main.py",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "USES",
+            "type": "Service"
+          },
+          {
+            "id": "fn-read-user-1hmcee",
+            "name": "read_user",
+            "relationship": "USES",
+            "type": "Function"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-fastapi",
+        "line_range": null,
+        "name": "fastapi",
+        "package_name": "fastapi",
+        "registry": "pip",
+        "type": "ExternalPackage",
+        "version": "0.110.0"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-pydantic",
+        "line_range": null,
+        "name": "pydantic",
+        "package_name": "pydantic",
+        "registry": "pip",
+        "type": "ExternalPackage",
+        "version": "2.6.1"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-sqlalchemy",
+        "line_range": null,
+        "name": "sqlalchemy",
+        "package_name": "sqlalchemy",
+        "registry": "pip",
+        "type": "ExternalPackage",
+        "version": "2.0.25"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-sqlmodel",
+        "line_range": null,
+        "name": "sqlmodel",
+        "package_name": "sqlmodel",
+        "registry": "pip",
+        "type": "ExternalPackage",
+        "version": "0.0.16"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-get-db-s0zmil",
+            "name": "get_db",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "cls-usercreate-1hmcee",
+            "name": "UserCreate",
+            "relationship": "CONTAINS",
+            "type": "Class"
+          },
+          {
+            "id": "cls-user-1hmcee",
+            "name": "User",
+            "relationship": "CONTAINS",
+            "type": "Class"
+          },
+          {
+            "id": "cls-herobase-1hmcee",
+            "name": "HeroBase",
+            "relationship": "CONTAINS",
+            "type": "Class"
+          },
+          {
+            "id": "cls-hero-1hmcee",
+            "name": "Hero",
+            "relationship": "CONTAINS",
+            "type": "Class"
+          },
+          {
+            "id": "cls-herocreate-1hmcee",
+            "name": "HeroCreate",
+            "relationship": "CONTAINS",
+            "type": "Class"
+          },
+          {
+            "id": "fn-hash-password-1hmcee",
+            "name": "_hash_password",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-create-user-1hmcee",
+            "name": "create_user",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-read-user-1hmcee",
+            "name": "read_user",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-delete-user-1hmcee",
+            "name": "delete_user",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "api-post-v1-users-1hmcee",
+            "name": "POST /v1/users",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-get-v1-users-user-id-1hmcee",
+            "name": "GET /v1/users/{user_id}",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-delete-v1-users-user-id-1hmcee",
+            "name": "DELETE /v1/users/{user_id}",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "CONTAINS",
+            "type": "DBTable"
+          },
+          {
+            "id": "db-hero",
+            "name": "hero",
+            "relationship": "CONTAINS",
+            "type": "DBTable"
+          },
+          {
+            "id": "pkg-fastapi",
+            "name": "fastapi",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-pydantic",
+            "name": "pydantic",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-sqlalchemy",
+            "name": "sqlalchemy",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-sqlmodel",
+            "name": "sqlmodel",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "mod-database-s0zmil",
+            "name": "database.py",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          },
+          {
+            "id": "mod-main-1hmcee",
+            "name": "main.py",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          },
+          {
+            "id": "doc-requirements-txt-1iy8so",
+            "name": "requirements.txt",
+            "relationship": "CONTAINS",
+            "type": "Document"
+          }
+        ],
+        "direct_dependents": [],
+        "file_path": null,
+        "git_repo": "https://github.com/gold-fixtures/fastapi-app",
+        "id": "srv-fastapi-app",
+        "language": "Python",
+        "line_range": null,
+        "name": "fastapi-app",
+        "port": null,
+        "type": "Service"
+      }
+    ],
+    "reports": {
+      "verification": {
+        "checked": 23,
+        "counts": {},
+        "issues": [],
+        "passed": true,
+        "quarantinedIds": []
+      }
+    },
+    "summary": {
+      "classes": 5,
+      "db_tables": 2,
+      "dependencies": 4,
+      "endpoints": 3,
+      "functions": 5,
+      "modules": 2,
+      "services": 1,
+      "total_components": 23
+    },
+    "truncations": []
+  },
+  "worker": {
+    "commitsProcessed": 0,
+    "compatibility": {
+      "fraction": 1,
+      "source_files": 2,
+      "supported_files": 2,
+      "threshold": 0.5
+    },
+    "created_at": "<ISO timestamp>",
+    "detected_framework": {
+      "confidence": 1,
+      "framework": "fastapi"
+    },
+    "edges": [
+      {
+        "id": "e35",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-delete-v1-users-user-id-1hmcee",
+        "target": "fn-delete-user-1hmcee"
+      },
+      {
+        "id": "e34",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-get-v1-users-user-id-1hmcee",
+        "target": "fn-read-user-1hmcee"
+      },
+      {
+        "id": "e33",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-post-v1-users-1hmcee",
+        "target": "fn-create-user-1hmcee"
+      },
+      {
+        "id": "e23",
+        "label": "EXTENDS",
+        "provenance": "extracted",
+        "source": "cls-hero-1hmcee",
+        "target": "cls-herobase-1hmcee"
+      },
+      {
+        "id": "e24",
+        "label": "EXTENDS",
+        "provenance": "extracted",
+        "source": "cls-herocreate-1hmcee",
+        "target": "cls-herobase-1hmcee"
+      },
+      {
+        "id": "e25",
+        "label": "WRITES_TO",
+        "provenance": "extracted",
+        "source": "fn-create-user-1hmcee",
+        "target": "db-users"
+      },
+      {
+        "id": "e27",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-create-user-1hmcee",
+        "target": "fn-get-db-s0zmil"
+      },
+      {
+        "id": "e26",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-create-user-1hmcee",
+        "target": "fn-hash-password-1hmcee"
+      },
+      {
+        "id": "e31",
+        "label": "WRITES_TO",
+        "provenance": "extracted",
+        "source": "fn-delete-user-1hmcee",
+        "target": "db-users"
+      },
+      {
+        "id": "e32",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-delete-user-1hmcee",
+        "target": "fn-get-db-s0zmil"
+      },
+      {
+        "id": "e28",
+        "label": "READS_FROM",
+        "provenance": "extracted",
+        "source": "fn-read-user-1hmcee",
+        "target": "db-users"
+      },
+      {
+        "id": "e29",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-read-user-1hmcee",
+        "target": "fn-get-db-s0zmil"
+      },
+      {
+        "id": "e30",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-read-user-1hmcee",
+        "target": "pkg-fastapi"
+      },
+      {
+        "id": "e36",
+        "label": "IMPORTS",
+        "provenance": "extracted",
+        "source": "mod-main-1hmcee",
+        "target": "mod-database-s0zmil"
+      },
+      {
+        "id": "e13",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "api-delete-v1-users-user-id-1hmcee"
+      },
+      {
+        "id": "e12",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "api-get-v1-users-user-id-1hmcee"
+      },
+      {
+        "id": "e11",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "api-post-v1-users-1hmcee"
+      },
+      {
+        "id": "e5",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "cls-hero-1hmcee"
+      },
+      {
+        "id": "e4",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "cls-herobase-1hmcee"
+      },
+      {
+        "id": "e6",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "cls-herocreate-1hmcee"
+      },
+      {
+        "id": "e3",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "cls-user-1hmcee"
+      },
+      {
+        "id": "e2",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "cls-usercreate-1hmcee"
+      },
+      {
+        "id": "e15",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "db-hero"
+      },
+      {
+        "id": "e14",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "db-users"
+      },
+      {
+        "id": "e22",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "doc-requirements-txt-1iy8so"
+      },
+      {
+        "id": "e8",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "fn-create-user-1hmcee"
+      },
+      {
+        "id": "e10",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "fn-delete-user-1hmcee"
+      },
+      {
+        "id": "e1",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "fn-get-db-s0zmil"
+      },
+      {
+        "id": "e7",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "fn-hash-password-1hmcee"
+      },
+      {
+        "id": "e9",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "fn-read-user-1hmcee"
+      },
+      {
+        "id": "e20",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "mod-database-s0zmil"
+      },
+      {
+        "id": "e21",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "mod-main-1hmcee"
+      },
+      {
+        "id": "e16",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "pkg-fastapi"
+      },
+      {
+        "id": "e17",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "pkg-pydantic"
+      },
+      {
+        "id": "e18",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "pkg-sqlalchemy"
+      },
+      {
+        "id": "e19",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-fastapi-app",
+        "target": "pkg-sqlmodel"
+      }
+    ],
+    "enrichedCoverage": {
+      "analyzed": 23,
+      "failed": 0,
+      "total": 23
+    },
+    "enrichedSample": {
+      "edges": [
+        {
+          "id": "e35",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-delete-v1-users-user-id-1hmcee",
+          "target": "fn-delete-user-1hmcee"
+        },
+        {
+          "id": "e34",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-get-v1-users-user-id-1hmcee",
+          "target": "fn-read-user-1hmcee"
+        },
+        {
+          "id": "e33",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-post-v1-users-1hmcee",
+          "target": "fn-create-user-1hmcee"
+        },
+        {
+          "id": "e23",
+          "label": "EXTENDS",
+          "provenance": "extracted",
+          "source": "cls-hero-1hmcee",
+          "target": "cls-herobase-1hmcee"
+        },
+        {
+          "id": "e24",
+          "label": "EXTENDS",
+          "provenance": "extracted",
+          "source": "cls-herocreate-1hmcee",
+          "target": "cls-herobase-1hmcee"
+        },
+        {
+          "id": "e25",
+          "label": "WRITES_TO",
+          "provenance": "extracted",
+          "source": "fn-create-user-1hmcee",
+          "target": "db-users"
+        },
+        {
+          "id": "e27",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "fn-create-user-1hmcee",
+          "target": "fn-get-db-s0zmil"
+        },
+        {
+          "id": "e26",
+          "label": "CALLS",
+          "provenance": "resolved",
+          "source": "fn-create-user-1hmcee",
+          "target": "fn-hash-password-1hmcee"
+        },
+        {
+          "id": "e31",
+          "label": "WRITES_TO",
+          "provenance": "extracted",
+          "source": "fn-delete-user-1hmcee",
+          "target": "db-users"
+        },
+        {
+          "id": "e32",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "fn-delete-user-1hmcee",
+          "target": "fn-get-db-s0zmil"
+        },
+        {
+          "id": "e28",
+          "label": "READS_FROM",
+          "provenance": "extracted",
+          "source": "fn-read-user-1hmcee",
+          "target": "db-users"
+        },
+        {
+          "id": "e29",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "fn-read-user-1hmcee",
+          "target": "fn-get-db-s0zmil"
+        },
+        {
+          "id": "e30",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "fn-read-user-1hmcee",
+          "target": "pkg-fastapi"
+        },
+        {
+          "id": "e36",
+          "label": "IMPORTS",
+          "provenance": "extracted",
+          "source": "mod-main-1hmcee",
+          "target": "mod-database-s0zmil"
+        },
+        {
+          "id": "e13",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "api-delete-v1-users-user-id-1hmcee"
+        },
+        {
+          "id": "e12",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "api-get-v1-users-user-id-1hmcee"
+        },
+        {
+          "id": "e11",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "api-post-v1-users-1hmcee"
+        },
+        {
+          "id": "e5",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "cls-hero-1hmcee"
+        },
+        {
+          "id": "e4",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "cls-herobase-1hmcee"
+        },
+        {
+          "id": "e6",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "cls-herocreate-1hmcee"
+        },
+        {
+          "id": "e3",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "cls-user-1hmcee"
+        },
+        {
+          "id": "e2",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "cls-usercreate-1hmcee"
+        },
+        {
+          "id": "e15",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "db-hero"
+        },
+        {
+          "id": "e14",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "db-users"
+        },
+        {
+          "id": "e22",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "doc-requirements-txt-1iy8so"
+        },
+        {
+          "id": "e8",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "fn-create-user-1hmcee"
+        },
+        {
+          "id": "e10",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "fn-delete-user-1hmcee"
+        },
+        {
+          "id": "e1",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "fn-get-db-s0zmil"
+        },
+        {
+          "id": "e7",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "fn-hash-password-1hmcee"
+        },
+        {
+          "id": "e9",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "fn-read-user-1hmcee"
+        },
+        {
+          "id": "e20",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "mod-database-s0zmil"
+        },
+        {
+          "id": "e21",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "mod-main-1hmcee"
+        },
+        {
+          "id": "e16",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "pkg-fastapi"
+        },
+        {
+          "id": "e17",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "pkg-pydantic"
+        },
+        {
+          "id": "e18",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "pkg-sqlalchemy"
+        },
+        {
+          "id": "e19",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "srv-fastapi-app",
+          "target": "pkg-sqlmodel"
+        }
+      ],
+      "nodes": [
+        {
+          "ai_analysis": "Fixture analysis 87c9745b788076e0",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-delete-user-1hmcee",
+              "name": "delete_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "api-delete-v1-users-user-id-1hmcee",
+          "line_range": {
+            "end": 42,
+            "start": 39
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 87c9745b788076e0"
+            }
+          },
+          "method": "DELETE",
+          "name": "DELETE /v1/users/{user_id}",
+          "path": "/v1/users/{user_id}",
+          "type": "APIEndpoint"
+        },
+        {
+          "ai_analysis": "Fixture analysis e678adb3bad17221",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-read-user-1hmcee",
+              "name": "read_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "api-get-v1-users-user-id-1hmcee",
+          "line_range": {
+            "end": 37,
+            "start": 32
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis e678adb3bad17221"
+            }
+          },
+          "method": "GET",
+          "name": "GET /v1/users/{user_id}",
+          "path": "/v1/users/{user_id}",
+          "type": "APIEndpoint"
+        },
+        {
+          "ai_analysis": "Fixture analysis 496accbac40261f5",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-create-user-1hmcee",
+              "name": "create_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "api-post-v1-users-1hmcee",
+          "line_range": {
+            "end": 30,
+            "start": 25
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 496accbac40261f5"
+            }
+          },
+          "method": "POST",
+          "name": "POST /v1/users",
+          "path": "/v1/users",
+          "type": "APIEndpoint"
+        },
+        {
+          "ai_analysis": "Fixture analysis b6b327681841ff83",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "cls-herobase-1hmcee",
+              "name": "HeroBase",
+              "relationship": "EXTENDS",
+              "type": "Class"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "HeroBase",
+          "file_path": "main.py",
+          "id": "cls-hero-1hmcee",
+          "line_range": {
+            "end": 53,
+            "start": 51
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis b6b327681841ff83"
+            }
+          },
+          "name": "Hero",
+          "type": "Class",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis 341a7c5a08c7d96d",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "cls-hero-1hmcee",
+              "name": "Hero",
+              "relationship": "EXTENDS",
+              "type": "Class"
+            },
+            {
+              "id": "cls-herocreate-1hmcee",
+              "name": "HeroCreate",
+              "relationship": "EXTENDS",
+              "type": "Class"
+            }
+          ],
+          "extends": "SQLModel",
+          "file_path": "main.py",
+          "id": "cls-herobase-1hmcee",
+          "line_range": {
+            "end": 49,
+            "start": 46
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 341a7c5a08c7d96d"
+            }
+          },
+          "name": "HeroBase",
+          "type": "Class",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis 485d29f39e9b3f5a",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "cls-herobase-1hmcee",
+              "name": "HeroBase",
+              "relationship": "EXTENDS",
+              "type": "Class"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "HeroBase",
+          "file_path": "main.py",
+          "id": "cls-herocreate-1hmcee",
+          "line_range": {
+            "end": 56,
+            "start": 55
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 485d29f39e9b3f5a"
+            }
+          },
+          "name": "HeroCreate",
+          "type": "Class",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis e93636754f58fa82",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "Base",
+          "file_path": "main.py",
+          "id": "cls-user-1hmcee",
+          "line_range": {
+            "end": 19,
+            "start": 15
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis e93636754f58fa82"
+            }
+          },
+          "name": "User",
+          "type": "Class",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis b9a777d3a88c63d9",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "BaseModel",
+          "file_path": "main.py",
+          "id": "cls-usercreate-1hmcee",
+          "line_range": {
+            "end": 13,
+            "start": 9
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis b9a777d3a88c63d9"
+            }
+          },
+          "name": "UserCreate",
+          "type": "Class",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis dff4c31614f38af4",
+          "columns": [
+            {
+              "data_type": "int | None",
+              "name": "id"
+            }
+          ],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "engine": "SQL (SQLAlchemy)",
+          "file_path": "main.py",
+          "id": "db-hero",
+          "line_range": {
+            "end": 53,
+            "start": 51
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis dff4c31614f38af4"
+            }
+          },
+          "name": "hero",
+          "type": "DBTable"
+        },
+        {
+          "ai_analysis": "Fixture analysis 7345a9fc71e37557",
+          "columns": [
+            {
+              "data_type": "String(64)",
+              "name": "id"
+            },
+            {
+              "data_type": "String(255)",
+              "name": "email"
+            },
+            {
+              "data_type": "Integer",
+              "name": "age"
+            }
+          ],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-create-user-1hmcee",
+              "name": "create_user",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            },
+            {
+              "id": "fn-read-user-1hmcee",
+              "name": "read_user",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-1hmcee",
+              "name": "delete_user",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            }
+          ],
+          "engine": "SQL (SQLAlchemy)",
+          "file_path": "main.py",
+          "id": "db-users",
+          "line_range": {
+            "end": 19,
+            "start": 15
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 7345a9fc71e37557"
+            }
+          },
+          "name": "users",
+          "type": "DBTable"
+        },
+        {
+          "ai_analysis": "Fixture analysis 2cdd277524c9f722",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "docKind": "text",
+          "file_path": "requirements.txt",
+          "id": "doc-requirements-txt-1iy8so",
+          "line_range": {
+            "end": 5,
+            "start": 1
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 2cdd277524c9f722"
+            }
+          },
+          "name": "requirements.txt",
+          "title": "requirements.txt",
+          "type": "Document"
+        },
+        {
+          "ai_analysis": "Fixture analysis 1a2375d87ae84d5d",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-hash-password-1hmcee",
+              "name": "_hash_password",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-get-db-s0zmil",
+              "name": "get_db",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-post-v1-users-1hmcee",
+              "name": "POST /v1/users",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "fn-create-user-1hmcee",
+          "line_range": {
+            "end": 30,
+            "start": 25
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 1a2375d87ae84d5d"
+            }
+          },
+          "name": "create_user",
+          "signature": "async def create_user(payload: UserCreate, db = Depends(get_db))",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis 548da3643ec7a78d",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-get-db-s0zmil",
+              "name": "get_db",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-delete-v1-users-user-id-1hmcee",
+              "name": "DELETE /v1/users/{user_id}",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "fn-delete-user-1hmcee",
+          "line_range": {
+            "end": 42,
+            "start": 39
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 548da3643ec7a78d"
+            }
+          },
+          "name": "delete_user",
+          "signature": "def delete_user(user_id: str, db = Depends(get_db))",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis 5bc21e5b35474c78",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-create-user-1hmcee",
+              "name": "create_user",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-read-user-1hmcee",
+              "name": "read_user",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-1hmcee",
+              "name": "delete_user",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "file_path": "database.py",
+          "id": "fn-get-db-s0zmil",
+          "line_range": {
+            "end": 9,
+            "start": 3
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 5bc21e5b35474c78"
+            }
+          },
+          "name": "get_db",
+          "signature": "def get_db()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis dc95c88fd5f25e56",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-create-user-1hmcee",
+              "name": "create_user",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "fn-hash-password-1hmcee",
+          "line_range": {
+            "end": 23,
+            "start": 21
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis dc95c88fd5f25e56"
+            }
+          },
+          "name": "_hash_password",
+          "signature": "def _hash_password(raw: str) -> str",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "private"
+        },
+        {
+          "ai_analysis": "Fixture analysis e3217dbb88a33d6e",
+          "commit_history": [],
+          "complexity": 2,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-get-db-s0zmil",
+              "name": "get_db",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-fastapi",
+              "name": "fastapi",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-v1-users-user-id-1hmcee",
+              "name": "GET /v1/users/{user_id}",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "main.py",
+          "id": "fn-read-user-1hmcee",
+          "line_range": {
+            "end": 37,
+            "start": 32
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis e3217dbb88a33d6e"
+            }
+          },
+          "name": "read_user",
+          "signature": "async def read_user(user_id: str, db = Depends(get_db))",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis da753e25e31d6a92",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "mod-main-1hmcee",
+              "name": "main.py",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "database.py",
+          "id": "mod-database-s0zmil",
+          "importCount": 1,
+          "language": "Python",
+          "line_range": {
+            "end": 10,
+            "start": 1
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis da753e25e31d6a92"
+            }
+          },
+          "name": "database.py",
+          "type": "Module"
+        },
+        {
+          "ai_analysis": "Fixture analysis bc8fa9052210314d",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "mod-database-s0zmil",
+              "name": "database.py",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "main.py",
+          "id": "mod-main-1hmcee",
+          "importCount": 5,
+          "language": "Python",
+          "line_range": {
+            "end": 57,
+            "start": 1
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis bc8fa9052210314d"
+            }
+          },
+          "name": "main.py",
+          "type": "Module"
+        },
+        {
+          "ai_analysis": "Fixture analysis 55ceff3794048538",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "USES",
+              "type": "Service"
+            },
+            {
+              "id": "fn-read-user-1hmcee",
+              "name": "read_user",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-fastapi",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 55ceff3794048538"
+            }
+          },
+          "name": "fastapi",
+          "package_name": "fastapi",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "0.110.0"
+        },
+        {
+          "ai_analysis": "Fixture analysis 653970463bfa92d3",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-pydantic",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 653970463bfa92d3"
+            }
+          },
+          "name": "pydantic",
+          "package_name": "pydantic",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "2.6.1"
+        },
+        {
+          "ai_analysis": "Fixture analysis edc16b767d694020",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-sqlalchemy",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis edc16b767d694020"
+            }
+          },
+          "name": "sqlalchemy",
+          "package_name": "sqlalchemy",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "2.0.25"
+        },
+        {
+          "ai_analysis": "Fixture analysis 51f11a5a89897e18",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-fastapi-app",
+              "name": "fastapi-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-sqlmodel",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 51f11a5a89897e18"
+            }
+          },
+          "name": "sqlmodel",
+          "package_name": "sqlmodel",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "0.0.16"
+        },
+        {
+          "ai_analysis": "Fixture analysis 24beb85212ccd23a",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-get-db-s0zmil",
+              "name": "get_db",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "cls-usercreate-1hmcee",
+              "name": "UserCreate",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "cls-user-1hmcee",
+              "name": "User",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "cls-herobase-1hmcee",
+              "name": "HeroBase",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "cls-hero-1hmcee",
+              "name": "Hero",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "cls-herocreate-1hmcee",
+              "name": "HeroCreate",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "fn-hash-password-1hmcee",
+              "name": "_hash_password",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-1hmcee",
+              "name": "create_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-read-user-1hmcee",
+              "name": "read_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-1hmcee",
+              "name": "delete_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "api-post-v1-users-1hmcee",
+              "name": "POST /v1/users",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-get-v1-users-user-id-1hmcee",
+              "name": "GET /v1/users/{user_id}",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-delete-v1-users-user-id-1hmcee",
+              "name": "DELETE /v1/users/{user_id}",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "db-hero",
+              "name": "hero",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "pkg-fastapi",
+              "name": "fastapi",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-pydantic",
+              "name": "pydantic",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-sqlalchemy",
+              "name": "sqlalchemy",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-sqlmodel",
+              "name": "sqlmodel",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-database-s0zmil",
+              "name": "database.py",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-main-1hmcee",
+              "name": "main.py",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "doc-requirements-txt-1iy8so",
+              "name": "requirements.txt",
+              "relationship": "CONTAINS",
+              "type": "Document"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/fastapi-app",
+          "id": "srv-fastapi-app",
+          "language": "Python",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 24beb85212ccd23a"
+            }
+          },
+          "name": "fastapi-app",
+          "port": null,
+          "type": "Service"
+        }
+      ]
+    },
+    "enrichment": {
+      "analyzed": 0,
+      "failed": 23,
+      "reason": "Sarvam API key is missing",
+      "total": 23
+    },
+    "error": null,
+    "framework_by_file": {
+      "database.py": {
+        "confidence": 0,
+        "framework": "unknown",
+        "signals": [
+          "no framework indicators found"
+        ]
+      },
+      "main.py": {
+        "confidence": 1,
+        "framework": "fastapi",
+        "signals": [
+          "imports 'fastapi'",
+          "imports 'pydantic'",
+          "3 @app/@router decorator route(s)",
+          "1 Pydantic BaseModel class(es)",
+          "3 function(s) using Depends() injection",
+          "constructs FastAPI()/APIRouter()",
+          "fastapi present in requirements/pyproject"
+        ]
+      }
+    },
+    "index_id": "fixture-index",
+    "job_id": "<job UUID>",
+    "nodes": [
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-delete-user-1hmcee",
+            "name": "delete_user",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "main.py",
+        "id": "api-delete-v1-users-user-id-1hmcee",
+        "line_range": {
+          "end": 42,
+          "start": 39
+        },
+        "method": "DELETE",
+        "name": "DELETE /v1/users/{user_id}",
+        "path": "/v1/users/{user_id}",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-read-user-1hmcee",
+            "name": "read_user",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "main.py",
+        "id": "api-get-v1-users-user-id-1hmcee",
+        "line_range": {
+          "end": 37,
+          "start": 32
+        },
+        "method": "GET",
+        "name": "GET /v1/users/{user_id}",
+        "path": "/v1/users/{user_id}",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-create-user-1hmcee",
+            "name": "create_user",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "main.py",
+        "id": "api-post-v1-users-1hmcee",
+        "line_range": {
+          "end": 30,
+          "start": 25
+        },
+        "method": "POST",
+        "name": "POST /v1/users",
+        "path": "/v1/users",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "cls-herobase-1hmcee",
+            "name": "HeroBase",
+            "relationship": "EXTENDS",
+            "type": "Class"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "extends": "HeroBase",
+        "file_path": "main.py",
+        "id": "cls-hero-1hmcee",
+        "line_range": {
+          "end": 53,
+          "start": 51
+        },
+        "name": "Hero",
+        "type": "Class",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "cls-hero-1hmcee",
+            "name": "Hero",
+            "relationship": "EXTENDS",
+            "type": "Class"
+          },
+          {
+            "id": "cls-herocreate-1hmcee",
+            "name": "HeroCreate",
+            "relationship": "EXTENDS",
+            "type": "Class"
+          }
+        ],
+        "extends": "SQLModel",
+        "file_path": "main.py",
+        "id": "cls-herobase-1hmcee",
+        "line_range": {
+          "end": 49,
+          "start": 46
+        },
+        "name": "HeroBase",
+        "type": "Class",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "cls-herobase-1hmcee",
+            "name": "HeroBase",
+            "relationship": "EXTENDS",
+            "type": "Class"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "extends": "HeroBase",
+        "file_path": "main.py",
+        "id": "cls-herocreate-1hmcee",
+        "line_range": {
+          "end": 56,
+          "start": 55
+        },
+        "name": "HeroCreate",
+        "type": "Class",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "extends": "Base",
+        "file_path": "main.py",
+        "id": "cls-user-1hmcee",
+        "line_range": {
+          "end": 19,
+          "start": 15
+        },
+        "name": "User",
+        "type": "Class",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "extends": "BaseModel",
+        "file_path": "main.py",
+        "id": "cls-usercreate-1hmcee",
+        "line_range": {
+          "end": 13,
+          "start": 9
+        },
+        "name": "UserCreate",
+        "type": "Class",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "columns": [
+          {
+            "data_type": "int | None",
+            "name": "id"
+          }
+        ],
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "engine": "SQL (SQLAlchemy)",
+        "file_path": "main.py",
+        "id": "db-hero",
+        "line_range": {
+          "end": 53,
+          "start": 51
+        },
+        "name": "hero",
+        "type": "DBTable"
+      },
+      {
+        "ai_analysis": "",
+        "columns": [
+          {
+            "data_type": "String(64)",
+            "name": "id"
+          },
+          {
+            "data_type": "String(255)",
+            "name": "email"
+          },
+          {
+            "data_type": "Integer",
+            "name": "age"
+          }
+        ],
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-create-user-1hmcee",
+            "name": "create_user",
+            "relationship": "WRITES_TO",
+            "type": "Function"
+          },
+          {
+            "id": "fn-read-user-1hmcee",
+            "name": "read_user",
+            "relationship": "READS_FROM",
+            "type": "Function"
+          },
+          {
+            "id": "fn-delete-user-1hmcee",
+            "name": "delete_user",
+            "relationship": "WRITES_TO",
+            "type": "Function"
+          }
+        ],
+        "engine": "SQL (SQLAlchemy)",
+        "file_path": "main.py",
+        "id": "db-users",
+        "line_range": {
+          "end": 19,
+          "start": 15
+        },
+        "name": "users",
+        "type": "DBTable"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "docKind": "text",
+        "file_path": "requirements.txt",
+        "id": "doc-requirements-txt-1iy8so",
+        "line_range": {
+          "end": 5,
+          "start": 1
+        },
+        "name": "requirements.txt",
+        "title": "requirements.txt",
+        "type": "Document"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "WRITES_TO",
+            "type": "DBTable"
+          },
+          {
+            "id": "fn-hash-password-1hmcee",
+            "name": "_hash_password",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-get-db-s0zmil",
+            "name": "get_db",
+            "relationship": "USES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-post-v1-users-1hmcee",
+            "name": "POST /v1/users",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "main.py",
+        "id": "fn-create-user-1hmcee",
+        "line_range": {
+          "end": 30,
+          "start": 25
+        },
+        "name": "create_user",
+        "signature": "async def create_user(payload: UserCreate, db = Depends(get_db))",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "WRITES_TO",
+            "type": "DBTable"
+          },
+          {
+            "id": "fn-get-db-s0zmil",
+            "name": "get_db",
+            "relationship": "USES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-delete-v1-users-user-id-1hmcee",
+            "name": "DELETE /v1/users/{user_id}",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "main.py",
+        "id": "fn-delete-user-1hmcee",
+        "line_range": {
+          "end": 42,
+          "start": 39
+        },
+        "name": "delete_user",
+        "signature": "def delete_user(user_id: str, db = Depends(get_db))",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-create-user-1hmcee",
+            "name": "create_user",
+            "relationship": "USES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-read-user-1hmcee",
+            "name": "read_user",
+            "relationship": "USES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-delete-user-1hmcee",
+            "name": "delete_user",
+            "relationship": "USES",
+            "type": "Function"
+          }
+        ],
+        "file_path": "database.py",
+        "id": "fn-get-db-s0zmil",
+        "line_range": {
+          "end": 9,
+          "start": 3
+        },
+        "name": "get_db",
+        "signature": "def get_db()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-create-user-1hmcee",
+            "name": "create_user",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "file_path": "main.py",
+        "id": "fn-hash-password-1hmcee",
+        "line_range": {
+          "end": 23,
+          "start": 21
+        },
+        "name": "_hash_password",
+        "signature": "def _hash_password(raw: str) -> str",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "private"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 2,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "READS_FROM",
+            "type": "DBTable"
+          },
+          {
+            "id": "fn-get-db-s0zmil",
+            "name": "get_db",
+            "relationship": "USES",
+            "type": "Function"
+          },
+          {
+            "id": "pkg-fastapi",
+            "name": "fastapi",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-get-v1-users-user-id-1hmcee",
+            "name": "GET /v1/users/{user_id}",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "main.py",
+        "id": "fn-read-user-1hmcee",
+        "line_range": {
+          "end": 37,
+          "start": 32
+        },
+        "name": "read_user",
+        "signature": "async def read_user(user_id: str, db = Depends(get_db))",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "mod-main-1hmcee",
+            "name": "main.py",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "exportCount": 0,
+        "file_path": "database.py",
+        "id": "mod-database-s0zmil",
+        "importCount": 1,
+        "language": "Python",
+        "line_range": {
+          "end": 10,
+          "start": 1
+        },
+        "name": "database.py",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "mod-database-s0zmil",
+            "name": "database.py",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "exportCount": 0,
+        "file_path": "main.py",
+        "id": "mod-main-1hmcee",
+        "importCount": 5,
+        "language": "Python",
+        "line_range": {
+          "end": 57,
+          "start": 1
+        },
+        "name": "main.py",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "USES",
+            "type": "Service"
+          },
+          {
+            "id": "fn-read-user-1hmcee",
+            "name": "read_user",
+            "relationship": "USES",
+            "type": "Function"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-fastapi",
+        "line_range": null,
+        "name": "fastapi",
+        "package_name": "fastapi",
+        "registry": "pip",
+        "type": "ExternalPackage",
+        "version": "0.110.0"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-pydantic",
+        "line_range": null,
+        "name": "pydantic",
+        "package_name": "pydantic",
+        "registry": "pip",
+        "type": "ExternalPackage",
+        "version": "2.6.1"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-sqlalchemy",
+        "line_range": null,
+        "name": "sqlalchemy",
+        "package_name": "sqlalchemy",
+        "registry": "pip",
+        "type": "ExternalPackage",
+        "version": "2.0.25"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-fastapi-app",
+            "name": "fastapi-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-sqlmodel",
+        "line_range": null,
+        "name": "sqlmodel",
+        "package_name": "sqlmodel",
+        "registry": "pip",
+        "type": "ExternalPackage",
+        "version": "0.0.16"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-get-db-s0zmil",
+            "name": "get_db",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "cls-usercreate-1hmcee",
+            "name": "UserCreate",
+            "relationship": "CONTAINS",
+            "type": "Class"
+          },
+          {
+            "id": "cls-user-1hmcee",
+            "name": "User",
+            "relationship": "CONTAINS",
+            "type": "Class"
+          },
+          {
+            "id": "cls-herobase-1hmcee",
+            "name": "HeroBase",
+            "relationship": "CONTAINS",
+            "type": "Class"
+          },
+          {
+            "id": "cls-hero-1hmcee",
+            "name": "Hero",
+            "relationship": "CONTAINS",
+            "type": "Class"
+          },
+          {
+            "id": "cls-herocreate-1hmcee",
+            "name": "HeroCreate",
+            "relationship": "CONTAINS",
+            "type": "Class"
+          },
+          {
+            "id": "fn-hash-password-1hmcee",
+            "name": "_hash_password",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-create-user-1hmcee",
+            "name": "create_user",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-read-user-1hmcee",
+            "name": "read_user",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-delete-user-1hmcee",
+            "name": "delete_user",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "api-post-v1-users-1hmcee",
+            "name": "POST /v1/users",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-get-v1-users-user-id-1hmcee",
+            "name": "GET /v1/users/{user_id}",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-delete-v1-users-user-id-1hmcee",
+            "name": "DELETE /v1/users/{user_id}",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "CONTAINS",
+            "type": "DBTable"
+          },
+          {
+            "id": "db-hero",
+            "name": "hero",
+            "relationship": "CONTAINS",
+            "type": "DBTable"
+          },
+          {
+            "id": "pkg-fastapi",
+            "name": "fastapi",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-pydantic",
+            "name": "pydantic",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-sqlalchemy",
+            "name": "sqlalchemy",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-sqlmodel",
+            "name": "sqlmodel",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "mod-database-s0zmil",
+            "name": "database.py",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          },
+          {
+            "id": "mod-main-1hmcee",
+            "name": "main.py",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          },
+          {
+            "id": "doc-requirements-txt-1iy8so",
+            "name": "requirements.txt",
+            "relationship": "CONTAINS",
+            "type": "Document"
+          }
+        ],
+        "direct_dependents": [],
+        "file_path": null,
+        "git_repo": "<fixture:fastapi-app>",
+        "id": "srv-fastapi-app",
+        "language": "Python",
+        "line_range": null,
+        "name": "fastapi-app",
+        "port": null,
+        "type": "Service"
+      }
+    ],
+    "nodesAnalyzed": 0,
+    "progress": {
+      "fraction": 1
+    },
+    "repo_url": "<fixture:fastapi-app>",
+    "reports": {
+      "verification": {
+        "checked": 23,
+        "counts": {},
+        "issues": [],
+        "passed": true,
+        "quarantinedIds": []
+      }
+    },
+    "status": "completed",
+    "summary": {
+      "classes": 5,
+      "db_tables": 2,
+      "dependencies": 4,
+      "endpoints": 3,
+      "functions": 5,
+      "modules": 2,
+      "services": 1,
+      "total_components": 23
+    },
+    "truncations": [],
+    "updated_at": "<ISO timestamp>"
+  }
+}

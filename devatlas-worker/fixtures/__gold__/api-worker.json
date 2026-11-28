@@ -1,0 +1,21 @@
+{
+  "health": {
+    "body": {
+      "service": "string",
+      "status": "string"
+    },
+    "status": 200
+  },
+  "missingJob": {
+    "body": {
+      "error": "string"
+    },
+    "status": 404
+  },
+  "missingQuery": {
+    "body": {
+      "error": "string"
+    },
+    "status": 400
+  }
+}

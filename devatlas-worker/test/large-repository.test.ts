@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { compactGraph } from "../src/compact-graph";
+import { compactGraph } from "../../shared/compact-graph";
 import { collectRepository } from "../src/repository";
 import { buildStaticGraph } from "../src/static-graph";
 

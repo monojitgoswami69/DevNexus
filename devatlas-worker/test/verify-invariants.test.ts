@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
 import { test } from "node:test";
-import { assertSchemaConformance, runStage3 } from "../../DevGraph_AI-backend/src/lib/pipeline/stage3-verify";
-import type { WorkingNode } from "../../DevGraph_AI-backend/src/lib/pipeline/types";
-import type { BaseGraphNode, NodeRelation, StrictGraphNode } from "../../DevGraph_AI-backend/src/lib/types";
-
-const { parseGraphData } = createRequire(import.meta.url)("../../lib/graphValidation") as typeof import("../../lib/graphValidation");
+import { assertSchemaConformance, runStage3 } from "../src/pipeline/stage3-verify";
+import type { WorkingNode } from "../src/pipeline/types";
+import type { BaseGraphNode, NodeRelation, StrictGraphNode } from "../../shared/graph-types";
+import { parseGraphData } from "../../shared/graph-validation";
 
 const path = "src/app.ts";
 const files = { [path]: "hello();\nworld();\n" };

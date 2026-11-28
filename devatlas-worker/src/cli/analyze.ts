@@ -1,13 +1,10 @@
-import { createRequire } from "node:module";
 import { mkdtemp, rm } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
+import { parseGraphData } from "../../../shared/graph-validation";
 import { collectRepository, cloneGithub, normalizeGithubUrl, normalizeLocalPath, RepositoryError } from "../repository";
 import { buildStaticGraph } from "../static-graph";
 import { enrichGraph } from "../enrichment";
-
-const require = createRequire(import.meta.url);
-const { parseGraphData } = require("../../../lib/graphValidation.ts") as typeof import("../../../lib/graphValidation");
 
 interface Options {
   target: string;

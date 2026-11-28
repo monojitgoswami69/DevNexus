@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
 const bin = fileURLToPath(new URL("../bin/devatlas.mjs", import.meta.url));
-const repository = fileURLToPath(new URL("../../DevGraph_AI-backend/fixtures/express-app", import.meta.url));
+const repository = fileURLToPath(new URL("../fixtures/express-app", import.meta.url));
 const run = promisify(execFile);
 
 test("CLI indexes a local directory, exports the canonical graph, and answers a graph query without an account", async t => {

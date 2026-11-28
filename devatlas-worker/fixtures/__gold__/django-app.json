@@ -1,0 +1,5172 @@
+{
+  "stage1": {
+    "failures": [],
+    "parsed": [
+      {
+        "classes": [
+          {
+            "bases": [
+              "models.Model"
+            ],
+            "decorators": [],
+            "docstring": "A registered user account.",
+            "extends": "models.Model",
+            "fields": [
+              {
+                "defaultExpr": "models.CharField(max_length=255)",
+                "line": 7,
+                "name": "email",
+                "typeAnnotation": null
+              },
+              {
+                "defaultExpr": "models.CharField(max_length=128)",
+                "line": 8,
+                "name": "password",
+                "typeAnnotation": null
+              },
+              {
+                "defaultExpr": "models.DateTimeField(auto_now_add=True)",
+                "line": 9,
+                "name": "created_at",
+                "typeAnnotation": null
+              }
+            ],
+            "filePath": "models.py",
+            "isExported": true,
+            "methodNames": [],
+            "name": "User",
+            "pythonModuleLevel": true,
+            "span": {
+              "end": 9,
+              "start": 4
+            },
+            "tableKeyword": false
+          },
+          {
+            "bases": [
+              "models.Model"
+            ],
+            "decorators": [],
+            "docstring": "A customer order record.",
+            "extends": "models.Model",
+            "fields": [
+              {
+                "defaultExpr": "models.ForeignKey(User, on_delete=models.CASCADE)",
+                "line": 15,
+                "name": "user",
+                "typeAnnotation": null
+              },
+              {
+                "defaultExpr": "models.DecimalField(max_digits=10, decimal_places=2)",
+                "line": 16,
+                "name": "total",
+                "typeAnnotation": null
+              },
+              {
+                "defaultExpr": "models.CharField(max_length=50, default=\"pending\")",
+                "line": 17,
+                "name": "status",
+                "typeAnnotation": null
+              }
+            ],
+            "filePath": "models.py",
+            "isExported": true,
+            "methodNames": [],
+            "name": "Order",
+            "pythonModuleLevel": true,
+            "span": {
+              "end": 17,
+              "start": 12
+            },
+            "tableKeyword": false
+          }
+        ],
+        "components": [],
+        "exports": [],
+        "file": {
+          "content": "from django.db import models\n\n\nclass User(models.Model):\n    \"\"\"A registered user account.\"\"\"\n\n    email = models.CharField(max_length=255)\n    password = models.CharField(max_length=128)\n    created_at = models.DateTimeField(auto_now_add=True)\n\n\nclass Order(models.Model):\n    \"\"\"A customer order record.\"\"\"\n\n    user = models.ForeignKey(User, on_delete=models.CASCADE)\n    total = models.DecimalField(max_digits=10, decimal_places=2)\n    status = models.CharField(max_length=50, default=\"pending\")\n",
+          "language": "python",
+          "lineCount": 18,
+          "path": "models.py"
+        },
+        "framework": "unknown",
+        "functions": [],
+        "imports": [
+          {
+            "filePath": "models.py",
+            "isExternal": true,
+            "isRequire": false,
+            "names": [
+              "models"
+            ],
+            "pythonBindings": [
+              {
+                "local": "models",
+                "member": "models"
+              }
+            ],
+            "source": "django.db",
+            "span": {
+              "end": 1,
+              "start": 1
+            }
+          }
+        ],
+        "jobs": [],
+        "parseErrors": [],
+        "routes": [],
+        "tableAccesses": [],
+        "tableDefinitions": [
+          {
+            "columns": [
+              {
+                "data_type": "CharField",
+                "name": "email"
+              },
+              {
+                "data_type": "CharField",
+                "name": "password"
+              },
+              {
+                "data_type": "DateTimeField",
+                "name": "created_at"
+              }
+            ],
+            "engineHint": "SQL",
+            "filePath": "models.py",
+            "origin": "orm",
+            "span": {
+              "end": 9,
+              "start": 4
+            },
+            "tableName": "User"
+          },
+          {
+            "columns": [
+              {
+                "data_type": "ForeignKey",
+                "name": "user"
+              },
+              {
+                "data_type": "DecimalField",
+                "name": "total"
+              },
+              {
+                "data_type": "CharField",
+                "name": "status"
+              }
+            ],
+            "engineHint": "SQL",
+            "filePath": "models.py",
+            "origin": "orm",
+            "span": {
+              "end": 17,
+              "start": 12
+            },
+            "tableName": "Order"
+          }
+        ],
+        "types": []
+      },
+      {
+        "classes": [],
+        "components": [],
+        "djangoViewAliases": {},
+        "exports": [],
+        "file": {
+          "content": "from django.urls import path\nfrom . import views\n\nurlpatterns = [\n    path(\"users/\", views.list_users, name=\"user_list\"),\n    path(\"users/create/\", views.create_user, name=\"user_create\"),\n    path(\"users/<int:user_id>/delete/\", views.delete_user, name=\"user_delete\"),\n    path(\"orders/\", views.list_orders, name=\"order_list\"),\n]\n",
+          "language": "python",
+          "lineCount": 10,
+          "path": "urls.py"
+        },
+        "framework": "unknown",
+        "functions": [],
+        "imports": [
+          {
+            "filePath": "urls.py",
+            "isExternal": true,
+            "isRequire": false,
+            "names": [
+              "path"
+            ],
+            "pythonBindings": [
+              {
+                "local": "path",
+                "member": "path"
+              }
+            ],
+            "source": "django.urls",
+            "span": {
+              "end": 1,
+              "start": 1
+            }
+          },
+          {
+            "filePath": "urls.py",
+            "isExternal": false,
+            "isRequire": false,
+            "names": [
+              "views"
+            ],
+            "pythonBindings": [
+              {
+                "local": "views",
+                "member": "views"
+              }
+            ],
+            "source": ".",
+            "span": {
+              "end": 2,
+              "start": 2
+            }
+          }
+        ],
+        "jobs": [],
+        "parseErrors": [],
+        "routes": [
+          {
+            "decoratedFunctionName": null,
+            "django": {
+              "offset": 70,
+              "view": {
+                "kind": "reference",
+                "name": "views.list_users"
+              }
+            },
+            "filePath": "urls.py",
+            "handlerNames": [
+              "views.list_users"
+            ],
+            "hasInlineHandler": false,
+            "method": "UNSPECIFIED",
+            "receiver": "django",
+            "routePath": "/users/",
+            "span": {
+              "end": 5,
+              "start": 5
+            }
+          },
+          {
+            "decoratedFunctionName": null,
+            "django": {
+              "offset": 126,
+              "view": {
+                "kind": "reference",
+                "name": "views.create_user"
+              }
+            },
+            "filePath": "urls.py",
+            "handlerNames": [
+              "views.create_user"
+            ],
+            "hasInlineHandler": false,
+            "method": "UNSPECIFIED",
+            "receiver": "django",
+            "routePath": "/users/create/",
+            "span": {
+              "end": 6,
+              "start": 6
+            }
+          },
+          {
+            "decoratedFunctionName": null,
+            "django": {
+              "offset": 192,
+              "view": {
+                "kind": "reference",
+                "name": "views.delete_user"
+              }
+            },
+            "filePath": "urls.py",
+            "handlerNames": [
+              "views.delete_user"
+            ],
+            "hasInlineHandler": false,
+            "method": "UNSPECIFIED",
+            "receiver": "django",
+            "routePath": "/users/:user_id/delete/",
+            "span": {
+              "end": 7,
+              "start": 7
+            }
+          },
+          {
+            "decoratedFunctionName": null,
+            "django": {
+              "offset": 272,
+              "view": {
+                "kind": "reference",
+                "name": "views.list_orders"
+              }
+            },
+            "filePath": "urls.py",
+            "handlerNames": [
+              "views.list_orders"
+            ],
+            "hasInlineHandler": false,
+            "method": "UNSPECIFIED",
+            "receiver": "django",
+            "routePath": "/orders/",
+            "span": {
+              "end": 8,
+              "start": 8
+            }
+          }
+        ],
+        "tableAccesses": [],
+        "tableDefinitions": [],
+        "types": []
+      },
+      {
+        "classes": [],
+        "components": [],
+        "exports": [],
+        "file": {
+          "content": "from django.http import JsonResponse, HttpResponse\nfrom .models import User, Order\n\n\ndef list_users(request):\n    \"\"\"List all users.\"\"\"\n    users = list(User.objects.values(\"id\", \"email\"))\n    return JsonResponse(users, safe=False)\n\n\ndef create_user(request):\n    \"\"\"Create a new user.\"\"\"\n    import json\n    data = json.loads(request.body)\n    user = User.objects.create(email=data[\"email\"], password=data[\"password\"])\n    return JsonResponse({\"id\": user.id, \"email\": user.email}, status=201)\n\n\ndef delete_user(request, user_id):\n    \"\"\"Delete a user by ID.\"\"\"\n    User.objects.filter(id=user_id).delete()\n    return HttpResponse(status=204)\n\n\ndef list_orders(request):\n    \"\"\"List all orders.\"\"\"\n    orders = list(Order.objects.values(\"id\", \"total\", \"status\"))\n    return JsonResponse(orders, safe=False)\n",
+          "language": "python",
+          "lineCount": 29,
+          "path": "views.py"
+        },
+        "framework": "unknown",
+        "functions": [
+          {
+            "callees": [
+              "list",
+              "User.objects.values",
+              "JsonResponse"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": "List all users.",
+            "filePath": "views.py",
+            "isAsync": false,
+            "isExported": true,
+            "name": "list_users",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "request",
+                "typeAnnotation": null
+              }
+            ],
+            "pythonScope": {
+              "kind": "module",
+              "receiver": null
+            },
+            "pythonScopeId": "5:0",
+            "signature": "def list_users(request)",
+            "span": {
+              "end": 8,
+              "start": 5
+            }
+          },
+          {
+            "callees": [
+              "json.loads",
+              "User.objects.create",
+              "JsonResponse"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": "Create a new user.",
+            "filePath": "views.py",
+            "isAsync": false,
+            "isExported": true,
+            "name": "create_user",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "request",
+                "typeAnnotation": null
+              }
+            ],
+            "pythonScope": {
+              "kind": "module",
+              "receiver": null
+            },
+            "pythonScopeId": "11:0",
+            "signature": "def create_user(request)",
+            "span": {
+              "end": 16,
+              "start": 11
+            }
+          },
+          {
+            "callees": [
+              "User.objects.filter(id=user_id).delete",
+              "User.objects.filter",
+              "HttpResponse"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": "Delete a user by ID.",
+            "filePath": "views.py",
+            "isAsync": false,
+            "isExported": true,
+            "name": "delete_user",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "request",
+                "typeAnnotation": null
+              },
+              {
+                "defaultExpr": null,
+                "name": "user_id",
+                "typeAnnotation": null
+              }
+            ],
+            "pythonScope": {
+              "kind": "module",
+              "receiver": null
+            },
+            "pythonScopeId": "19:0",
+            "signature": "def delete_user(request, user_id)",
+            "span": {
+              "end": 22,
+              "start": 19
+            }
+          },
+          {
+            "callees": [
+              "list",
+              "Order.objects.values",
+              "JsonResponse"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": "List all orders.",
+            "filePath": "views.py",
+            "isAsync": false,
+            "isExported": true,
+            "name": "list_orders",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "request",
+                "typeAnnotation": null
+              }
+            ],
+            "pythonScope": {
+              "kind": "module",
+              "receiver": null
+            },
+            "pythonScopeId": "25:0",
+            "signature": "def list_orders(request)",
+            "span": {
+              "end": 28,
+              "start": 25
+            }
+          }
+        ],
+        "imports": [
+          {
+            "filePath": "views.py",
+            "isExternal": true,
+            "isRequire": false,
+            "names": [
+              "JsonResponse",
+              "HttpResponse"
+            ],
+            "pythonBindings": [
+              {
+                "local": "JsonResponse",
+                "member": "JsonResponse"
+              },
+              {
+                "local": "HttpResponse",
+                "member": "HttpResponse"
+              }
+            ],
+            "source": "django.http",
+            "span": {
+              "end": 1,
+              "start": 1
+            }
+          },
+          {
+            "filePath": "views.py",
+            "isExternal": false,
+            "isRequire": false,
+            "names": [
+              "User",
+              "Order"
+            ],
+            "pythonBindings": [
+              {
+                "local": "User",
+                "member": "User"
+              },
+              {
+                "local": "Order",
+                "member": "Order"
+              }
+            ],
+            "source": ".models",
+            "span": {
+              "end": 2,
+              "start": 2
+            }
+          },
+          {
+            "filePath": "views.py",
+            "isExternal": true,
+            "isRequire": false,
+            "names": [],
+            "pythonBindings": [
+              {
+                "local": "json",
+                "member": null,
+                "scopeId": "11:0"
+              }
+            ],
+            "source": "json",
+            "span": {
+              "end": 13,
+              "start": 13
+            }
+          }
+        ],
+        "jobs": [],
+        "parseErrors": [],
+        "routes": [],
+        "tableAccesses": [],
+        "tableDefinitions": [],
+        "types": []
+      }
+    ],
+    "skipped": [
+      "requirements.txt"
+    ]
+  },
+  "stage2": {
+    "frameworkByFile": {
+      "models.py": {
+        "confidence": 1,
+        "framework": "django",
+        "signals": [
+          "imports 'django.db'",
+          "2 Django model class(es) (models.Model)",
+          "imports from django.*",
+          "django present in requirements/pyproject"
+        ]
+      },
+      "urls.py": {
+        "confidence": 1,
+        "framework": "django",
+        "signals": [
+          "imports 'django.urls'",
+          "4 Django URL pattern(s)",
+          "Django URL configuration (urls.py with urlpatterns)",
+          "imports from django.*",
+          "django present in requirements/pyproject"
+        ]
+      },
+      "views.py": {
+        "confidence": 0.95,
+        "framework": "django",
+        "signals": [
+          "imports 'django.http'",
+          "imports from django.*",
+          "uses Django HttpResponse/JsonResponse/HttpRequest",
+          "django present in requirements/pyproject"
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-list-orders-kg88ze",
+              "name": "list_orders",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "urls.py",
+          "id": "api-unspecified-orders-1r7zb2",
+          "line_range": {
+            "end": 8,
+            "start": 8
+          },
+          "method": "UNSPECIFIED",
+          "name": "UNSPECIFIED /orders/",
+          "path": "/orders/",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "    path(\"orders/\", views.list_orders, name=\"order_list\"),",
+        "sourceFile": "urls.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-list-users-kg88ze",
+              "name": "list_users",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "urls.py",
+          "id": "api-unspecified-users-1r7zb2",
+          "line_range": {
+            "end": 5,
+            "start": 5
+          },
+          "method": "UNSPECIFIED",
+          "name": "UNSPECIFIED /users/",
+          "path": "/users/",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "    path(\"users/\", views.list_users, name=\"user_list\"),",
+        "sourceFile": "urls.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-create-user-kg88ze",
+              "name": "create_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "urls.py",
+          "id": "api-unspecified-users-create-1r7zb2",
+          "line_range": {
+            "end": 6,
+            "start": 6
+          },
+          "method": "UNSPECIFIED",
+          "name": "UNSPECIFIED /users/create/",
+          "path": "/users/create/",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "    path(\"users/create/\", views.create_user, name=\"user_create\"),",
+        "sourceFile": "urls.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-delete-user-kg88ze",
+              "name": "delete_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "urls.py",
+          "id": "api-unspecified-users-user-id-delete-1r7zb2",
+          "line_range": {
+            "end": 7,
+            "start": 7
+          },
+          "method": "UNSPECIFIED",
+          "name": "UNSPECIFIED /users/:user_id/delete/",
+          "path": "/users/:user_id/delete/",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "    path(\"users/<int:user_id>/delete/\", views.delete_user, name=\"user_delete\"),",
+        "sourceFile": "urls.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "models.Model",
+          "file_path": "models.py",
+          "id": "cls-order-1uvkil",
+          "line_range": {
+            "end": 17,
+            "start": 12
+          },
+          "name": "Order",
+          "type": "Class",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "class Order(models.Model):\n    \"\"\"A customer order record.\"\"\"\n\n    user = models.ForeignKey(User, on_delete=models.CASCADE)\n    total = models.DecimalField(max_digits=10, decimal_places=2)\n    status = models.CharField(max_length=50, default=\"pending\")",
+        "sourceFile": "models.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "models.Model",
+          "file_path": "models.py",
+          "id": "cls-user-1uvkil",
+          "line_range": {
+            "end": 9,
+            "start": 4
+          },
+          "name": "User",
+          "type": "Class",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "class User(models.Model):\n    \"\"\"A registered user account.\"\"\"\n\n    email = models.CharField(max_length=255)\n    password = models.CharField(max_length=128)\n    created_at = models.DateTimeField(auto_now_add=True)",
+        "sourceFile": "models.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "columns": [
+            {
+              "data_type": "ForeignKey",
+              "name": "user"
+            },
+            {
+              "data_type": "DecimalField",
+              "name": "total"
+            },
+            {
+              "data_type": "CharField",
+              "name": "status"
+            }
+          ],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "engine": "SQL",
+          "file_path": "models.py",
+          "id": "db-order",
+          "line_range": {
+            "end": 17,
+            "start": 12
+          },
+          "name": "order",
+          "type": "DBTable"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "models.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "columns": [
+            {
+              "data_type": "CharField",
+              "name": "email"
+            },
+            {
+              "data_type": "CharField",
+              "name": "password"
+            },
+            {
+              "data_type": "DateTimeField",
+              "name": "created_at"
+            }
+          ],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "engine": "SQL",
+          "file_path": "models.py",
+          "id": "db-user",
+          "line_range": {
+            "end": 9,
+            "start": 4
+          },
+          "name": "user",
+          "type": "DBTable"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "models.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "docKind": "text",
+          "file_path": "requirements.txt",
+          "id": "doc-requirements-txt-1iy8so",
+          "line_range": {
+            "end": 3,
+            "start": 1
+          },
+          "name": "requirements.txt",
+          "title": "requirements.txt",
+          "type": "Document"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "requirements.txt"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "pkg-django",
+              "name": "django",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-unspecified-users-create-1r7zb2",
+              "name": "UNSPECIFIED /users/create/",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "views.py",
+          "id": "fn-create-user-kg88ze",
+          "line_range": {
+            "end": 16,
+            "start": 11
+          },
+          "name": "create_user",
+          "signature": "def create_user(request)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "def create_user(request):\n    \"\"\"Create a new user.\"\"\"\n    import json\n    data = json.loads(request.body)\n    user = User.objects.create(email=data[\"email\"], password=data[\"password\"])\n    return JsonResponse({\"id\": user.id, \"email\": user.email}, status=201)",
+        "sourceFile": "views.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "pkg-django",
+              "name": "django",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-unspecified-users-user-id-delete-1r7zb2",
+              "name": "UNSPECIFIED /users/:user_id/delete/",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "views.py",
+          "id": "fn-delete-user-kg88ze",
+          "line_range": {
+            "end": 22,
+            "start": 19
+          },
+          "name": "delete_user",
+          "signature": "def delete_user(request, user_id)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "def delete_user(request, user_id):\n    \"\"\"Delete a user by ID.\"\"\"\n    User.objects.filter(id=user_id).delete()\n    return HttpResponse(status=204)",
+        "sourceFile": "views.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "pkg-django",
+              "name": "django",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-unspecified-orders-1r7zb2",
+              "name": "UNSPECIFIED /orders/",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "views.py",
+          "id": "fn-list-orders-kg88ze",
+          "line_range": {
+            "end": 28,
+            "start": 25
+          },
+          "name": "list_orders",
+          "signature": "def list_orders(request)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "def list_orders(request):\n    \"\"\"List all orders.\"\"\"\n    orders = list(Order.objects.values(\"id\", \"total\", \"status\"))\n    return JsonResponse(orders, safe=False)",
+        "sourceFile": "views.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "pkg-django",
+              "name": "django",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-unspecified-users-1r7zb2",
+              "name": "UNSPECIFIED /users/",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "views.py",
+          "id": "fn-list-users-kg88ze",
+          "line_range": {
+            "end": 8,
+            "start": 5
+          },
+          "name": "list_users",
+          "signature": "def list_users(request)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "def list_users(request):\n    \"\"\"List all users.\"\"\"\n    users = list(User.objects.values(\"id\", \"email\"))\n    return JsonResponse(users, safe=False)",
+        "sourceFile": "views.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "mod-views-kg88ze",
+              "name": "views.py",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "models.py",
+          "id": "mod-models-1uvkil",
+          "importCount": 1,
+          "language": "Python",
+          "line_range": {
+            "end": 18,
+            "start": 1
+          },
+          "name": "models.py",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "models.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "mod-views-kg88ze",
+              "name": "views.py",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "urls.py",
+          "id": "mod-urls-1r7zb2",
+          "importCount": 2,
+          "language": "Python",
+          "line_range": {
+            "end": 10,
+            "start": 1
+          },
+          "name": "urls.py",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "urls.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "mod-models-1uvkil",
+              "name": "models.py",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "mod-urls-1r7zb2",
+              "name": "urls.py",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "views.py",
+          "id": "mod-views-kg88ze",
+          "importCount": 3,
+          "language": "Python",
+          "line_range": {
+            "end": 29,
+            "start": 1
+          },
+          "name": "views.py",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "views.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "USES",
+              "type": "Service"
+            },
+            {
+              "id": "fn-list-users-kg88ze",
+              "name": "list_users",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-kg88ze",
+              "name": "create_user",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-kg88ze",
+              "name": "delete_user",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-list-orders-kg88ze",
+              "name": "list_orders",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-django",
+          "line_range": null,
+          "name": "django",
+          "package_name": "django",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "5.0.0"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-psycopg2-binary",
+          "line_range": null,
+          "name": "psycopg2-binary",
+          "package_name": "psycopg2-binary",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "2.9.9"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "cls-user-1uvkil",
+              "name": "User",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "cls-order-1uvkil",
+              "name": "Order",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "fn-list-users-kg88ze",
+              "name": "list_users",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-kg88ze",
+              "name": "create_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-kg88ze",
+              "name": "delete_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-list-orders-kg88ze",
+              "name": "list_orders",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "api-unspecified-users-1r7zb2",
+              "name": "UNSPECIFIED /users/",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-unspecified-users-create-1r7zb2",
+              "name": "UNSPECIFIED /users/create/",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-unspecified-users-user-id-delete-1r7zb2",
+              "name": "UNSPECIFIED /users/:user_id/delete/",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-unspecified-orders-1r7zb2",
+              "name": "UNSPECIFIED /orders/",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "db-user",
+              "name": "user",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "db-order",
+              "name": "order",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "pkg-django",
+              "name": "django",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-psycopg2-binary",
+              "name": "psycopg2-binary",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-models-1uvkil",
+              "name": "models.py",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-urls-1r7zb2",
+              "name": "urls.py",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-views-kg88ze",
+              "name": "views.py",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "doc-requirements-txt-1iy8so",
+              "name": "requirements.txt",
+              "relationship": "CONTAINS",
+              "type": "Document"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/django-app",
+          "id": "srv-django-app",
+          "language": "Python",
+          "line_range": null,
+          "name": "django-app",
+          "port": null,
+          "type": "Service"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      }
+    ],
+    "repoFramework": {
+      "confidence": 0.98,
+      "framework": "django"
+    },
+    "truncations": []
+  },
+  "stage3": {
+    "nodes": [
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-list-orders-kg88ze",
+              "name": "list_orders",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "urls.py",
+          "id": "api-unspecified-orders-1r7zb2",
+          "line_range": {
+            "end": 8,
+            "start": 8
+          },
+          "method": "UNSPECIFIED",
+          "name": "UNSPECIFIED /orders/",
+          "path": "/orders/",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "    path(\"orders/\", views.list_orders, name=\"order_list\"),",
+        "sourceFile": "urls.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-list-users-kg88ze",
+              "name": "list_users",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "urls.py",
+          "id": "api-unspecified-users-1r7zb2",
+          "line_range": {
+            "end": 5,
+            "start": 5
+          },
+          "method": "UNSPECIFIED",
+          "name": "UNSPECIFIED /users/",
+          "path": "/users/",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "    path(\"users/\", views.list_users, name=\"user_list\"),",
+        "sourceFile": "urls.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-create-user-kg88ze",
+              "name": "create_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "urls.py",
+          "id": "api-unspecified-users-create-1r7zb2",
+          "line_range": {
+            "end": 6,
+            "start": 6
+          },
+          "method": "UNSPECIFIED",
+          "name": "UNSPECIFIED /users/create/",
+          "path": "/users/create/",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "    path(\"users/create/\", views.create_user, name=\"user_create\"),",
+        "sourceFile": "urls.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-delete-user-kg88ze",
+              "name": "delete_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "urls.py",
+          "id": "api-unspecified-users-user-id-delete-1r7zb2",
+          "line_range": {
+            "end": 7,
+            "start": 7
+          },
+          "method": "UNSPECIFIED",
+          "name": "UNSPECIFIED /users/:user_id/delete/",
+          "path": "/users/:user_id/delete/",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "    path(\"users/<int:user_id>/delete/\", views.delete_user, name=\"user_delete\"),",
+        "sourceFile": "urls.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "models.Model",
+          "file_path": "models.py",
+          "id": "cls-order-1uvkil",
+          "line_range": {
+            "end": 17,
+            "start": 12
+          },
+          "name": "Order",
+          "type": "Class",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "class Order(models.Model):\n    \"\"\"A customer order record.\"\"\"\n\n    user = models.ForeignKey(User, on_delete=models.CASCADE)\n    total = models.DecimalField(max_digits=10, decimal_places=2)\n    status = models.CharField(max_length=50, default=\"pending\")",
+        "sourceFile": "models.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "models.Model",
+          "file_path": "models.py",
+          "id": "cls-user-1uvkil",
+          "line_range": {
+            "end": 9,
+            "start": 4
+          },
+          "name": "User",
+          "type": "Class",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "class User(models.Model):\n    \"\"\"A registered user account.\"\"\"\n\n    email = models.CharField(max_length=255)\n    password = models.CharField(max_length=128)\n    created_at = models.DateTimeField(auto_now_add=True)",
+        "sourceFile": "models.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "columns": [
+            {
+              "data_type": "ForeignKey",
+              "name": "user"
+            },
+            {
+              "data_type": "DecimalField",
+              "name": "total"
+            },
+            {
+              "data_type": "CharField",
+              "name": "status"
+            }
+          ],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "engine": "SQL",
+          "file_path": "models.py",
+          "id": "db-order",
+          "line_range": {
+            "end": 17,
+            "start": 12
+          },
+          "name": "order",
+          "type": "DBTable"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "models.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "columns": [
+            {
+              "data_type": "CharField",
+              "name": "email"
+            },
+            {
+              "data_type": "CharField",
+              "name": "password"
+            },
+            {
+              "data_type": "DateTimeField",
+              "name": "created_at"
+            }
+          ],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "engine": "SQL",
+          "file_path": "models.py",
+          "id": "db-user",
+          "line_range": {
+            "end": 9,
+            "start": 4
+          },
+          "name": "user",
+          "type": "DBTable"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "models.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "docKind": "text",
+          "file_path": "requirements.txt",
+          "id": "doc-requirements-txt-1iy8so",
+          "line_range": {
+            "end": 3,
+            "start": 1
+          },
+          "name": "requirements.txt",
+          "title": "requirements.txt",
+          "type": "Document"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "requirements.txt"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "pkg-django",
+              "name": "django",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-unspecified-users-create-1r7zb2",
+              "name": "UNSPECIFIED /users/create/",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "views.py",
+          "id": "fn-create-user-kg88ze",
+          "line_range": {
+            "end": 16,
+            "start": 11
+          },
+          "name": "create_user",
+          "signature": "def create_user(request)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "def create_user(request):\n    \"\"\"Create a new user.\"\"\"\n    import json\n    data = json.loads(request.body)\n    user = User.objects.create(email=data[\"email\"], password=data[\"password\"])\n    return JsonResponse({\"id\": user.id, \"email\": user.email}, status=201)",
+        "sourceFile": "views.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "pkg-django",
+              "name": "django",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-unspecified-users-user-id-delete-1r7zb2",
+              "name": "UNSPECIFIED /users/:user_id/delete/",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "views.py",
+          "id": "fn-delete-user-kg88ze",
+          "line_range": {
+            "end": 22,
+            "start": 19
+          },
+          "name": "delete_user",
+          "signature": "def delete_user(request, user_id)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "def delete_user(request, user_id):\n    \"\"\"Delete a user by ID.\"\"\"\n    User.objects.filter(id=user_id).delete()\n    return HttpResponse(status=204)",
+        "sourceFile": "views.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "pkg-django",
+              "name": "django",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-unspecified-orders-1r7zb2",
+              "name": "UNSPECIFIED /orders/",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "views.py",
+          "id": "fn-list-orders-kg88ze",
+          "line_range": {
+            "end": 28,
+            "start": 25
+          },
+          "name": "list_orders",
+          "signature": "def list_orders(request)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "def list_orders(request):\n    \"\"\"List all orders.\"\"\"\n    orders = list(Order.objects.values(\"id\", \"total\", \"status\"))\n    return JsonResponse(orders, safe=False)",
+        "sourceFile": "views.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "pkg-django",
+              "name": "django",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-unspecified-users-1r7zb2",
+              "name": "UNSPECIFIED /users/",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "views.py",
+          "id": "fn-list-users-kg88ze",
+          "line_range": {
+            "end": 8,
+            "start": 5
+          },
+          "name": "list_users",
+          "signature": "def list_users(request)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "def list_users(request):\n    \"\"\"List all users.\"\"\"\n    users = list(User.objects.values(\"id\", \"email\"))\n    return JsonResponse(users, safe=False)",
+        "sourceFile": "views.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "mod-views-kg88ze",
+              "name": "views.py",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "models.py",
+          "id": "mod-models-1uvkil",
+          "importCount": 1,
+          "language": "Python",
+          "line_range": {
+            "end": 18,
+            "start": 1
+          },
+          "name": "models.py",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "models.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "mod-views-kg88ze",
+              "name": "views.py",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "urls.py",
+          "id": "mod-urls-1r7zb2",
+          "importCount": 2,
+          "language": "Python",
+          "line_range": {
+            "end": 10,
+            "start": 1
+          },
+          "name": "urls.py",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "urls.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "mod-models-1uvkil",
+              "name": "models.py",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "mod-urls-1r7zb2",
+              "name": "urls.py",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "views.py",
+          "id": "mod-views-kg88ze",
+          "importCount": 3,
+          "language": "Python",
+          "line_range": {
+            "end": 29,
+            "start": 1
+          },
+          "name": "views.py",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "views.py"
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "USES",
+              "type": "Service"
+            },
+            {
+              "id": "fn-list-users-kg88ze",
+              "name": "list_users",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-kg88ze",
+              "name": "create_user",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-kg88ze",
+              "name": "delete_user",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-list-orders-kg88ze",
+              "name": "list_orders",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-django",
+          "line_range": null,
+          "name": "django",
+          "package_name": "django",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "5.0.0"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-psycopg2-binary",
+          "line_range": null,
+          "name": "psycopg2-binary",
+          "package_name": "psycopg2-binary",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "2.9.9"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "django",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "cls-user-1uvkil",
+              "name": "User",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "cls-order-1uvkil",
+              "name": "Order",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "fn-list-users-kg88ze",
+              "name": "list_users",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-kg88ze",
+              "name": "create_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-kg88ze",
+              "name": "delete_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-list-orders-kg88ze",
+              "name": "list_orders",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "api-unspecified-users-1r7zb2",
+              "name": "UNSPECIFIED /users/",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-unspecified-users-create-1r7zb2",
+              "name": "UNSPECIFIED /users/create/",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-unspecified-users-user-id-delete-1r7zb2",
+              "name": "UNSPECIFIED /users/:user_id/delete/",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-unspecified-orders-1r7zb2",
+              "name": "UNSPECIFIED /orders/",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "db-user",
+              "name": "user",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "db-order",
+              "name": "order",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "pkg-django",
+              "name": "django",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-psycopg2-binary",
+              "name": "psycopg2-binary",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-models-1uvkil",
+              "name": "models.py",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-urls-1r7zb2",
+              "name": "urls.py",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-views-kg88ze",
+              "name": "views.py",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "doc-requirements-txt-1iy8so",
+              "name": "requirements.txt",
+              "relationship": "CONTAINS",
+              "type": "Document"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/django-app",
+          "id": "srv-django-app",
+          "language": "Python",
+          "line_range": null,
+          "name": "django-app",
+          "port": null,
+          "type": "Service"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      }
+    ],
+    "report": {
+      "checked": 19,
+      "counts": {},
+      "issues": [],
+      "passed": true,
+      "quarantinedIds": []
+    }
+  },
+  "staticResult": {
+    "commitsProcessed": 0,
+    "detected_framework": {
+      "confidence": 0.98,
+      "framework": "django"
+    },
+    "edges": [
+      {
+        "id": "e26",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-unspecified-orders-1r7zb2",
+        "target": "fn-list-orders-kg88ze"
+      },
+      {
+        "id": "e23",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-unspecified-users-1r7zb2",
+        "target": "fn-list-users-kg88ze"
+      },
+      {
+        "id": "e24",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-unspecified-users-create-1r7zb2",
+        "target": "fn-create-user-kg88ze"
+      },
+      {
+        "id": "e25",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-unspecified-users-user-id-delete-1r7zb2",
+        "target": "fn-delete-user-kg88ze"
+      },
+      {
+        "id": "e20",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-create-user-kg88ze",
+        "target": "pkg-django"
+      },
+      {
+        "id": "e21",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-delete-user-kg88ze",
+        "target": "pkg-django"
+      },
+      {
+        "id": "e22",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-list-orders-kg88ze",
+        "target": "pkg-django"
+      },
+      {
+        "id": "e19",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-list-users-kg88ze",
+        "target": "pkg-django"
+      },
+      {
+        "id": "e27",
+        "label": "IMPORTS",
+        "provenance": "extracted",
+        "source": "mod-urls-1r7zb2",
+        "target": "mod-views-kg88ze"
+      },
+      {
+        "id": "e28",
+        "label": "IMPORTS",
+        "provenance": "extracted",
+        "source": "mod-views-kg88ze",
+        "target": "mod-models-1uvkil"
+      },
+      {
+        "id": "e10",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "api-unspecified-orders-1r7zb2"
+      },
+      {
+        "id": "e7",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "api-unspecified-users-1r7zb2"
+      },
+      {
+        "id": "e8",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "api-unspecified-users-create-1r7zb2"
+      },
+      {
+        "id": "e9",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "api-unspecified-users-user-id-delete-1r7zb2"
+      },
+      {
+        "id": "e2",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "cls-order-1uvkil"
+      },
+      {
+        "id": "e1",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "cls-user-1uvkil"
+      },
+      {
+        "id": "e12",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "db-order"
+      },
+      {
+        "id": "e11",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "db-user"
+      },
+      {
+        "id": "e18",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "doc-requirements-txt-1iy8so"
+      },
+      {
+        "id": "e4",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "fn-create-user-kg88ze"
+      },
+      {
+        "id": "e5",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "fn-delete-user-kg88ze"
+      },
+      {
+        "id": "e6",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "fn-list-orders-kg88ze"
+      },
+      {
+        "id": "e3",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "fn-list-users-kg88ze"
+      },
+      {
+        "id": "e15",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "mod-models-1uvkil"
+      },
+      {
+        "id": "e16",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "mod-urls-1r7zb2"
+      },
+      {
+        "id": "e17",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "mod-views-kg88ze"
+      },
+      {
+        "id": "e13",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "pkg-django"
+      },
+      {
+        "id": "e14",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "pkg-psycopg2-binary"
+      }
+    ],
+    "framework_by_file": {
+      "models.py": {
+        "confidence": 1,
+        "framework": "django",
+        "signals": [
+          "imports 'django.db'",
+          "2 Django model class(es) (models.Model)",
+          "imports from django.*",
+          "django present in requirements/pyproject"
+        ]
+      },
+      "urls.py": {
+        "confidence": 1,
+        "framework": "django",
+        "signals": [
+          "imports 'django.urls'",
+          "4 Django URL pattern(s)",
+          "Django URL configuration (urls.py with urlpatterns)",
+          "imports from django.*",
+          "django present in requirements/pyproject"
+        ]
+      },
+      "views.py": {
+        "confidence": 0.95,
+        "framework": "django",
+        "signals": [
+          "imports 'django.http'",
+          "imports from django.*",
+          "uses Django HttpResponse/JsonResponse/HttpRequest",
+          "django present in requirements/pyproject"
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-list-orders-kg88ze",
+            "name": "list_orders",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "urls.py",
+        "id": "api-unspecified-orders-1r7zb2",
+        "line_range": {
+          "end": 8,
+          "start": 8
+        },
+        "method": "UNSPECIFIED",
+        "name": "UNSPECIFIED /orders/",
+        "path": "/orders/",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-list-users-kg88ze",
+            "name": "list_users",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "urls.py",
+        "id": "api-unspecified-users-1r7zb2",
+        "line_range": {
+          "end": 5,
+          "start": 5
+        },
+        "method": "UNSPECIFIED",
+        "name": "UNSPECIFIED /users/",
+        "path": "/users/",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-create-user-kg88ze",
+            "name": "create_user",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "urls.py",
+        "id": "api-unspecified-users-create-1r7zb2",
+        "line_range": {
+          "end": 6,
+          "start": 6
+        },
+        "method": "UNSPECIFIED",
+        "name": "UNSPECIFIED /users/create/",
+        "path": "/users/create/",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-delete-user-kg88ze",
+            "name": "delete_user",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "urls.py",
+        "id": "api-unspecified-users-user-id-delete-1r7zb2",
+        "line_range": {
+          "end": 7,
+          "start": 7
+        },
+        "method": "UNSPECIFIED",
+        "name": "UNSPECIFIED /users/:user_id/delete/",
+        "path": "/users/:user_id/delete/",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "extends": "models.Model",
+        "file_path": "models.py",
+        "id": "cls-order-1uvkil",
+        "line_range": {
+          "end": 17,
+          "start": 12
+        },
+        "name": "Order",
+        "type": "Class",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "extends": "models.Model",
+        "file_path": "models.py",
+        "id": "cls-user-1uvkil",
+        "line_range": {
+          "end": 9,
+          "start": 4
+        },
+        "name": "User",
+        "type": "Class",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "columns": [
+          {
+            "data_type": "ForeignKey",
+            "name": "user"
+          },
+          {
+            "data_type": "DecimalField",
+            "name": "total"
+          },
+          {
+            "data_type": "CharField",
+            "name": "status"
+          }
+        ],
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "engine": "SQL",
+        "file_path": "models.py",
+        "id": "db-order",
+        "line_range": {
+          "end": 17,
+          "start": 12
+        },
+        "name": "order",
+        "type": "DBTable"
+      },
+      {
+        "ai_analysis": "",
+        "columns": [
+          {
+            "data_type": "CharField",
+            "name": "email"
+          },
+          {
+            "data_type": "CharField",
+            "name": "password"
+          },
+          {
+            "data_type": "DateTimeField",
+            "name": "created_at"
+          }
+        ],
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "engine": "SQL",
+        "file_path": "models.py",
+        "id": "db-user",
+        "line_range": {
+          "end": 9,
+          "start": 4
+        },
+        "name": "user",
+        "type": "DBTable"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "docKind": "text",
+        "file_path": "requirements.txt",
+        "id": "doc-requirements-txt-1iy8so",
+        "line_range": {
+          "end": 3,
+          "start": 1
+        },
+        "name": "requirements.txt",
+        "title": "requirements.txt",
+        "type": "Document"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "pkg-django",
+            "name": "django",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-unspecified-users-create-1r7zb2",
+            "name": "UNSPECIFIED /users/create/",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "views.py",
+        "id": "fn-create-user-kg88ze",
+        "line_range": {
+          "end": 16,
+          "start": 11
+        },
+        "name": "create_user",
+        "signature": "def create_user(request)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "pkg-django",
+            "name": "django",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-unspecified-users-user-id-delete-1r7zb2",
+            "name": "UNSPECIFIED /users/:user_id/delete/",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "views.py",
+        "id": "fn-delete-user-kg88ze",
+        "line_range": {
+          "end": 22,
+          "start": 19
+        },
+        "name": "delete_user",
+        "signature": "def delete_user(request, user_id)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "pkg-django",
+            "name": "django",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-unspecified-orders-1r7zb2",
+            "name": "UNSPECIFIED /orders/",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "views.py",
+        "id": "fn-list-orders-kg88ze",
+        "line_range": {
+          "end": 28,
+          "start": 25
+        },
+        "name": "list_orders",
+        "signature": "def list_orders(request)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "pkg-django",
+            "name": "django",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-unspecified-users-1r7zb2",
+            "name": "UNSPECIFIED /users/",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "views.py",
+        "id": "fn-list-users-kg88ze",
+        "line_range": {
+          "end": 8,
+          "start": 5
+        },
+        "name": "list_users",
+        "signature": "def list_users(request)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "mod-views-kg88ze",
+            "name": "views.py",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "exportCount": 0,
+        "file_path": "models.py",
+        "id": "mod-models-1uvkil",
+        "importCount": 1,
+        "language": "Python",
+        "line_range": {
+          "end": 18,
+          "start": 1
+        },
+        "name": "models.py",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "mod-views-kg88ze",
+            "name": "views.py",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "exportCount": 0,
+        "file_path": "urls.py",
+        "id": "mod-urls-1r7zb2",
+        "importCount": 2,
+        "language": "Python",
+        "line_range": {
+          "end": 10,
+          "start": 1
+        },
+        "name": "urls.py",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "mod-models-1uvkil",
+            "name": "models.py",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "mod-urls-1r7zb2",
+            "name": "urls.py",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "exportCount": 0,
+        "file_path": "views.py",
+        "id": "mod-views-kg88ze",
+        "importCount": 3,
+        "language": "Python",
+        "line_range": {
+          "end": 29,
+          "start": 1
+        },
+        "name": "views.py",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "USES",
+            "type": "Service"
+          },
+          {
+            "id": "fn-list-users-kg88ze",
+            "name": "list_users",
+            "relationship": "USES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-create-user-kg88ze",
+            "name": "create_user",
+            "relationship": "USES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-delete-user-kg88ze",
+            "name": "delete_user",
+            "relationship": "USES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-list-orders-kg88ze",
+            "name": "list_orders",
+            "relationship": "USES",
+            "type": "Function"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-django",
+        "line_range": null,
+        "name": "django",
+        "package_name": "django",
+        "registry": "pip",
+        "type": "ExternalPackage",
+        "version": "5.0.0"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-psycopg2-binary",
+        "line_range": null,
+        "name": "psycopg2-binary",
+        "package_name": "psycopg2-binary",
+        "registry": "pip",
+        "type": "ExternalPackage",
+        "version": "2.9.9"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "cls-user-1uvkil",
+            "name": "User",
+            "relationship": "CONTAINS",
+            "type": "Class"
+          },
+          {
+            "id": "cls-order-1uvkil",
+            "name": "Order",
+            "relationship": "CONTAINS",
+            "type": "Class"
+          },
+          {
+            "id": "fn-list-users-kg88ze",
+            "name": "list_users",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-create-user-kg88ze",
+            "name": "create_user",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-delete-user-kg88ze",
+            "name": "delete_user",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-list-orders-kg88ze",
+            "name": "list_orders",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "api-unspecified-users-1r7zb2",
+            "name": "UNSPECIFIED /users/",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-unspecified-users-create-1r7zb2",
+            "name": "UNSPECIFIED /users/create/",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-unspecified-users-user-id-delete-1r7zb2",
+            "name": "UNSPECIFIED /users/:user_id/delete/",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-unspecified-orders-1r7zb2",
+            "name": "UNSPECIFIED /orders/",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "db-user",
+            "name": "user",
+            "relationship": "CONTAINS",
+            "type": "DBTable"
+          },
+          {
+            "id": "db-order",
+            "name": "order",
+            "relationship": "CONTAINS",
+            "type": "DBTable"
+          },
+          {
+            "id": "pkg-django",
+            "name": "django",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-psycopg2-binary",
+            "name": "psycopg2-binary",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "mod-models-1uvkil",
+            "name": "models.py",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          },
+          {
+            "id": "mod-urls-1r7zb2",
+            "name": "urls.py",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          },
+          {
+            "id": "mod-views-kg88ze",
+            "name": "views.py",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          },
+          {
+            "id": "doc-requirements-txt-1iy8so",
+            "name": "requirements.txt",
+            "relationship": "CONTAINS",
+            "type": "Document"
+          }
+        ],
+        "direct_dependents": [],
+        "file_path": null,
+        "git_repo": "https://github.com/gold-fixtures/django-app",
+        "id": "srv-django-app",
+        "language": "Python",
+        "line_range": null,
+        "name": "django-app",
+        "port": null,
+        "type": "Service"
+      }
+    ],
+    "reports": {
+      "verification": {
+        "checked": 19,
+        "counts": {},
+        "issues": [],
+        "passed": true,
+        "quarantinedIds": []
+      }
+    },
+    "summary": {
+      "classes": 2,
+      "db_tables": 2,
+      "dependencies": 2,
+      "endpoints": 4,
+      "functions": 4,
+      "modules": 3,
+      "services": 1,
+      "total_components": 19
+    },
+    "truncations": []
+  },
+  "worker": {
+    "commitsProcessed": 0,
+    "compatibility": {
+      "fraction": 1,
+      "source_files": 3,
+      "supported_files": 3,
+      "threshold": 0.5
+    },
+    "created_at": "<ISO timestamp>",
+    "detected_framework": {
+      "confidence": 0.98,
+      "framework": "django"
+    },
+    "edges": [
+      {
+        "id": "e26",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-unspecified-orders-1r7zb2",
+        "target": "fn-list-orders-kg88ze"
+      },
+      {
+        "id": "e23",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-unspecified-users-1r7zb2",
+        "target": "fn-list-users-kg88ze"
+      },
+      {
+        "id": "e24",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-unspecified-users-create-1r7zb2",
+        "target": "fn-create-user-kg88ze"
+      },
+      {
+        "id": "e25",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-unspecified-users-user-id-delete-1r7zb2",
+        "target": "fn-delete-user-kg88ze"
+      },
+      {
+        "id": "e20",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-create-user-kg88ze",
+        "target": "pkg-django"
+      },
+      {
+        "id": "e21",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-delete-user-kg88ze",
+        "target": "pkg-django"
+      },
+      {
+        "id": "e22",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-list-orders-kg88ze",
+        "target": "pkg-django"
+      },
+      {
+        "id": "e19",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-list-users-kg88ze",
+        "target": "pkg-django"
+      },
+      {
+        "id": "e27",
+        "label": "IMPORTS",
+        "provenance": "extracted",
+        "source": "mod-urls-1r7zb2",
+        "target": "mod-views-kg88ze"
+      },
+      {
+        "id": "e28",
+        "label": "IMPORTS",
+        "provenance": "extracted",
+        "source": "mod-views-kg88ze",
+        "target": "mod-models-1uvkil"
+      },
+      {
+        "id": "e10",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "api-unspecified-orders-1r7zb2"
+      },
+      {
+        "id": "e7",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "api-unspecified-users-1r7zb2"
+      },
+      {
+        "id": "e8",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "api-unspecified-users-create-1r7zb2"
+      },
+      {
+        "id": "e9",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "api-unspecified-users-user-id-delete-1r7zb2"
+      },
+      {
+        "id": "e2",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "cls-order-1uvkil"
+      },
+      {
+        "id": "e1",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "cls-user-1uvkil"
+      },
+      {
+        "id": "e12",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "db-order"
+      },
+      {
+        "id": "e11",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "db-user"
+      },
+      {
+        "id": "e18",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "doc-requirements-txt-1iy8so"
+      },
+      {
+        "id": "e4",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "fn-create-user-kg88ze"
+      },
+      {
+        "id": "e5",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "fn-delete-user-kg88ze"
+      },
+      {
+        "id": "e6",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "fn-list-orders-kg88ze"
+      },
+      {
+        "id": "e3",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "fn-list-users-kg88ze"
+      },
+      {
+        "id": "e15",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "mod-models-1uvkil"
+      },
+      {
+        "id": "e16",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "mod-urls-1r7zb2"
+      },
+      {
+        "id": "e17",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "mod-views-kg88ze"
+      },
+      {
+        "id": "e13",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "pkg-django"
+      },
+      {
+        "id": "e14",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-django-app",
+        "target": "pkg-psycopg2-binary"
+      }
+    ],
+    "enrichedCoverage": {
+      "analyzed": 19,
+      "failed": 0,
+      "total": 19
+    },
+    "enrichedSample": {
+      "edges": [
+        {
+          "id": "e26",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-unspecified-orders-1r7zb2",
+          "target": "fn-list-orders-kg88ze"
+        },
+        {
+          "id": "e23",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-unspecified-users-1r7zb2",
+          "target": "fn-list-users-kg88ze"
+        },
+        {
+          "id": "e24",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-unspecified-users-create-1r7zb2",
+          "target": "fn-create-user-kg88ze"
+        },
+        {
+          "id": "e25",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-unspecified-users-user-id-delete-1r7zb2",
+          "target": "fn-delete-user-kg88ze"
+        },
+        {
+          "id": "e20",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "fn-create-user-kg88ze",
+          "target": "pkg-django"
+        },
+        {
+          "id": "e21",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "fn-delete-user-kg88ze",
+          "target": "pkg-django"
+        },
+        {
+          "id": "e22",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "fn-list-orders-kg88ze",
+          "target": "pkg-django"
+        },
+        {
+          "id": "e19",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "fn-list-users-kg88ze",
+          "target": "pkg-django"
+        },
+        {
+          "id": "e27",
+          "label": "IMPORTS",
+          "provenance": "extracted",
+          "source": "mod-urls-1r7zb2",
+          "target": "mod-views-kg88ze"
+        },
+        {
+          "id": "e28",
+          "label": "IMPORTS",
+          "provenance": "extracted",
+          "source": "mod-views-kg88ze",
+          "target": "mod-models-1uvkil"
+        },
+        {
+          "id": "e10",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-django-app",
+          "target": "api-unspecified-orders-1r7zb2"
+        },
+        {
+          "id": "e7",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-django-app",
+          "target": "api-unspecified-users-1r7zb2"
+        },
+        {
+          "id": "e8",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-django-app",
+          "target": "api-unspecified-users-create-1r7zb2"
+        },
+        {
+          "id": "e9",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-django-app",
+          "target": "api-unspecified-users-user-id-delete-1r7zb2"
+        },
+        {
+          "id": "e2",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-django-app",
+          "target": "cls-order-1uvkil"
+        },
+        {
+          "id": "e1",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-django-app",
+          "target": "cls-user-1uvkil"
+        },
+        {
+          "id": "e12",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-django-app",
+          "target": "db-order"
+        },
+        {
+          "id": "e11",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-django-app",
+          "target": "db-user"
+        },
+        {
+          "id": "e18",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-django-app",
+          "target": "doc-requirements-txt-1iy8so"
+        },
+        {
+          "id": "e4",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-django-app",
+          "target": "fn-create-user-kg88ze"
+        },
+        {
+          "id": "e5",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-django-app",
+          "target": "fn-delete-user-kg88ze"
+        },
+        {
+          "id": "e6",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-django-app",
+          "target": "fn-list-orders-kg88ze"
+        },
+        {
+          "id": "e3",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-django-app",
+          "target": "fn-list-users-kg88ze"
+        },
+        {
+          "id": "e15",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-django-app",
+          "target": "mod-models-1uvkil"
+        },
+        {
+          "id": "e16",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-django-app",
+          "target": "mod-urls-1r7zb2"
+        },
+        {
+          "id": "e17",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-django-app",
+          "target": "mod-views-kg88ze"
+        },
+        {
+          "id": "e13",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "srv-django-app",
+          "target": "pkg-django"
+        },
+        {
+          "id": "e14",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "srv-django-app",
+          "target": "pkg-psycopg2-binary"
+        }
+      ],
+      "nodes": [
+        {
+          "ai_analysis": "Fixture analysis 4b5da9cf55ab7281",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-list-orders-kg88ze",
+              "name": "list_orders",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "urls.py",
+          "id": "api-unspecified-orders-1r7zb2",
+          "line_range": {
+            "end": 8,
+            "start": 8
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 4b5da9cf55ab7281"
+            }
+          },
+          "method": "UNSPECIFIED",
+          "name": "UNSPECIFIED /orders/",
+          "path": "/orders/",
+          "type": "APIEndpoint"
+        },
+        {
+          "ai_analysis": "Fixture analysis 72663b75070775f9",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-list-users-kg88ze",
+              "name": "list_users",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "urls.py",
+          "id": "api-unspecified-users-1r7zb2",
+          "line_range": {
+            "end": 5,
+            "start": 5
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 72663b75070775f9"
+            }
+          },
+          "method": "UNSPECIFIED",
+          "name": "UNSPECIFIED /users/",
+          "path": "/users/",
+          "type": "APIEndpoint"
+        },
+        {
+          "ai_analysis": "Fixture analysis 0ff1b1047870dce2",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-create-user-kg88ze",
+              "name": "create_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "urls.py",
+          "id": "api-unspecified-users-create-1r7zb2",
+          "line_range": {
+            "end": 6,
+            "start": 6
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 0ff1b1047870dce2"
+            }
+          },
+          "method": "UNSPECIFIED",
+          "name": "UNSPECIFIED /users/create/",
+          "path": "/users/create/",
+          "type": "APIEndpoint"
+        },
+        {
+          "ai_analysis": "Fixture analysis 86f0417978083129",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-delete-user-kg88ze",
+              "name": "delete_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "urls.py",
+          "id": "api-unspecified-users-user-id-delete-1r7zb2",
+          "line_range": {
+            "end": 7,
+            "start": 7
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 86f0417978083129"
+            }
+          },
+          "method": "UNSPECIFIED",
+          "name": "UNSPECIFIED /users/:user_id/delete/",
+          "path": "/users/:user_id/delete/",
+          "type": "APIEndpoint"
+        },
+        {
+          "ai_analysis": "Fixture analysis e3fe7de1f3885b25",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "models.Model",
+          "file_path": "models.py",
+          "id": "cls-order-1uvkil",
+          "line_range": {
+            "end": 17,
+            "start": 12
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis e3fe7de1f3885b25"
+            }
+          },
+          "name": "Order",
+          "type": "Class",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis d157e96e96b03c23",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "extends": "models.Model",
+          "file_path": "models.py",
+          "id": "cls-user-1uvkil",
+          "line_range": {
+            "end": 9,
+            "start": 4
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis d157e96e96b03c23"
+            }
+          },
+          "name": "User",
+          "type": "Class",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis 71017b18cd1ab31d",
+          "columns": [
+            {
+              "data_type": "ForeignKey",
+              "name": "user"
+            },
+            {
+              "data_type": "DecimalField",
+              "name": "total"
+            },
+            {
+              "data_type": "CharField",
+              "name": "status"
+            }
+          ],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "engine": "SQL",
+          "file_path": "models.py",
+          "id": "db-order",
+          "line_range": {
+            "end": 17,
+            "start": 12
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 71017b18cd1ab31d"
+            }
+          },
+          "name": "order",
+          "type": "DBTable"
+        },
+        {
+          "ai_analysis": "Fixture analysis 857fea2c60a5f80f",
+          "columns": [
+            {
+              "data_type": "CharField",
+              "name": "email"
+            },
+            {
+              "data_type": "CharField",
+              "name": "password"
+            },
+            {
+              "data_type": "DateTimeField",
+              "name": "created_at"
+            }
+          ],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "engine": "SQL",
+          "file_path": "models.py",
+          "id": "db-user",
+          "line_range": {
+            "end": 9,
+            "start": 4
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 857fea2c60a5f80f"
+            }
+          },
+          "name": "user",
+          "type": "DBTable"
+        },
+        {
+          "ai_analysis": "Fixture analysis 714d2fd79dd6e741",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "docKind": "text",
+          "file_path": "requirements.txt",
+          "id": "doc-requirements-txt-1iy8so",
+          "line_range": {
+            "end": 3,
+            "start": 1
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 714d2fd79dd6e741"
+            }
+          },
+          "name": "requirements.txt",
+          "title": "requirements.txt",
+          "type": "Document"
+        },
+        {
+          "ai_analysis": "Fixture analysis d4ba133348f6df34",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "pkg-django",
+              "name": "django",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-unspecified-users-create-1r7zb2",
+              "name": "UNSPECIFIED /users/create/",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "views.py",
+          "id": "fn-create-user-kg88ze",
+          "line_range": {
+            "end": 16,
+            "start": 11
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis d4ba133348f6df34"
+            }
+          },
+          "name": "create_user",
+          "signature": "def create_user(request)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis 26366ad9621fe298",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "pkg-django",
+              "name": "django",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-unspecified-users-user-id-delete-1r7zb2",
+              "name": "UNSPECIFIED /users/:user_id/delete/",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "views.py",
+          "id": "fn-delete-user-kg88ze",
+          "line_range": {
+            "end": 22,
+            "start": 19
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 26366ad9621fe298"
+            }
+          },
+          "name": "delete_user",
+          "signature": "def delete_user(request, user_id)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis 0ff7fde4d6e6bbc9",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "pkg-django",
+              "name": "django",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-unspecified-orders-1r7zb2",
+              "name": "UNSPECIFIED /orders/",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "views.py",
+          "id": "fn-list-orders-kg88ze",
+          "line_range": {
+            "end": 28,
+            "start": 25
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 0ff7fde4d6e6bbc9"
+            }
+          },
+          "name": "list_orders",
+          "signature": "def list_orders(request)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis eb1ea493b5672051",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "pkg-django",
+              "name": "django",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-unspecified-users-1r7zb2",
+              "name": "UNSPECIFIED /users/",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "views.py",
+          "id": "fn-list-users-kg88ze",
+          "line_range": {
+            "end": 8,
+            "start": 5
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis eb1ea493b5672051"
+            }
+          },
+          "name": "list_users",
+          "signature": "def list_users(request)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis 311cbcfbedc2c604",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "mod-views-kg88ze",
+              "name": "views.py",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "models.py",
+          "id": "mod-models-1uvkil",
+          "importCount": 1,
+          "language": "Python",
+          "line_range": {
+            "end": 18,
+            "start": 1
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 311cbcfbedc2c604"
+            }
+          },
+          "name": "models.py",
+          "type": "Module"
+        },
+        {
+          "ai_analysis": "Fixture analysis 5d68f5dcb95c0214",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "mod-views-kg88ze",
+              "name": "views.py",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "urls.py",
+          "id": "mod-urls-1r7zb2",
+          "importCount": 2,
+          "language": "Python",
+          "line_range": {
+            "end": 10,
+            "start": 1
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 5d68f5dcb95c0214"
+            }
+          },
+          "name": "urls.py",
+          "type": "Module"
+        },
+        {
+          "ai_analysis": "Fixture analysis 686fda19bf046a1d",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "mod-models-1uvkil",
+              "name": "models.py",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "mod-urls-1r7zb2",
+              "name": "urls.py",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "views.py",
+          "id": "mod-views-kg88ze",
+          "importCount": 3,
+          "language": "Python",
+          "line_range": {
+            "end": 29,
+            "start": 1
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 686fda19bf046a1d"
+            }
+          },
+          "name": "views.py",
+          "type": "Module"
+        },
+        {
+          "ai_analysis": "Fixture analysis 9ece32a91434d043",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "USES",
+              "type": "Service"
+            },
+            {
+              "id": "fn-list-users-kg88ze",
+              "name": "list_users",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-kg88ze",
+              "name": "create_user",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-kg88ze",
+              "name": "delete_user",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-list-orders-kg88ze",
+              "name": "list_orders",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-django",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 9ece32a91434d043"
+            }
+          },
+          "name": "django",
+          "package_name": "django",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "5.0.0"
+        },
+        {
+          "ai_analysis": "Fixture analysis f713b36ce6bd406b",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-django-app",
+              "name": "django-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-psycopg2-binary",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis f713b36ce6bd406b"
+            }
+          },
+          "name": "psycopg2-binary",
+          "package_name": "psycopg2-binary",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "2.9.9"
+        },
+        {
+          "ai_analysis": "Fixture analysis 7613824e163bb4b1",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "cls-user-1uvkil",
+              "name": "User",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "cls-order-1uvkil",
+              "name": "Order",
+              "relationship": "CONTAINS",
+              "type": "Class"
+            },
+            {
+              "id": "fn-list-users-kg88ze",
+              "name": "list_users",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-kg88ze",
+              "name": "create_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-kg88ze",
+              "name": "delete_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-list-orders-kg88ze",
+              "name": "list_orders",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "api-unspecified-users-1r7zb2",
+              "name": "UNSPECIFIED /users/",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-unspecified-users-create-1r7zb2",
+              "name": "UNSPECIFIED /users/create/",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-unspecified-users-user-id-delete-1r7zb2",
+              "name": "UNSPECIFIED /users/:user_id/delete/",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-unspecified-orders-1r7zb2",
+              "name": "UNSPECIFIED /orders/",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "db-user",
+              "name": "user",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "db-order",
+              "name": "order",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "pkg-django",
+              "name": "django",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-psycopg2-binary",
+              "name": "psycopg2-binary",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-models-1uvkil",
+              "name": "models.py",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-urls-1r7zb2",
+              "name": "urls.py",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-views-kg88ze",
+              "name": "views.py",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "doc-requirements-txt-1iy8so",
+              "name": "requirements.txt",
+              "relationship": "CONTAINS",
+              "type": "Document"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/django-app",
+          "id": "srv-django-app",
+          "language": "Python",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 7613824e163bb4b1"
+            }
+          },
+          "name": "django-app",
+          "port": null,
+          "type": "Service"
+        }
+      ]
+    },
+    "enrichment": {
+      "analyzed": 0,
+      "failed": 19,
+      "reason": "Sarvam API key is missing",
+      "total": 19
+    },
+    "error": null,
+    "framework_by_file": {
+      "models.py": {
+        "confidence": 1,
+        "framework": "django",
+        "signals": [
+          "imports 'django.db'",
+          "2 Django model class(es) (models.Model)",
+          "imports from django.*",
+          "django present in requirements/pyproject"
+        ]
+      },
+      "urls.py": {
+        "confidence": 1,
+        "framework": "django",
+        "signals": [
+          "imports 'django.urls'",
+          "4 Django URL pattern(s)",
+          "Django URL configuration (urls.py with urlpatterns)",
+          "imports from django.*",
+          "django present in requirements/pyproject"
+        ]
+      },
+      "views.py": {
+        "confidence": 0.95,
+        "framework": "django",
+        "signals": [
+          "imports 'django.http'",
+          "imports from django.*",
+          "uses Django HttpResponse/JsonResponse/HttpRequest",
+          "django present in requirements/pyproject"
+        ]
+      }
+    },
+    "index_id": "fixture-index",
+    "job_id": "<job UUID>",
+    "nodes": [
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-list-orders-kg88ze",
+            "name": "list_orders",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "urls.py",
+        "id": "api-unspecified-orders-1r7zb2",
+        "line_range": {
+          "end": 8,
+          "start": 8
+        },
+        "method": "UNSPECIFIED",
+        "name": "UNSPECIFIED /orders/",
+        "path": "/orders/",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-list-users-kg88ze",
+            "name": "list_users",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "urls.py",
+        "id": "api-unspecified-users-1r7zb2",
+        "line_range": {
+          "end": 5,
+          "start": 5
+        },
+        "method": "UNSPECIFIED",
+        "name": "UNSPECIFIED /users/",
+        "path": "/users/",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-create-user-kg88ze",
+            "name": "create_user",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "urls.py",
+        "id": "api-unspecified-users-create-1r7zb2",
+        "line_range": {
+          "end": 6,
+          "start": 6
+        },
+        "method": "UNSPECIFIED",
+        "name": "UNSPECIFIED /users/create/",
+        "path": "/users/create/",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-delete-user-kg88ze",
+            "name": "delete_user",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "urls.py",
+        "id": "api-unspecified-users-user-id-delete-1r7zb2",
+        "line_range": {
+          "end": 7,
+          "start": 7
+        },
+        "method": "UNSPECIFIED",
+        "name": "UNSPECIFIED /users/:user_id/delete/",
+        "path": "/users/:user_id/delete/",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "extends": "models.Model",
+        "file_path": "models.py",
+        "id": "cls-order-1uvkil",
+        "line_range": {
+          "end": 17,
+          "start": 12
+        },
+        "name": "Order",
+        "type": "Class",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "extends": "models.Model",
+        "file_path": "models.py",
+        "id": "cls-user-1uvkil",
+        "line_range": {
+          "end": 9,
+          "start": 4
+        },
+        "name": "User",
+        "type": "Class",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "columns": [
+          {
+            "data_type": "ForeignKey",
+            "name": "user"
+          },
+          {
+            "data_type": "DecimalField",
+            "name": "total"
+          },
+          {
+            "data_type": "CharField",
+            "name": "status"
+          }
+        ],
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "engine": "SQL",
+        "file_path": "models.py",
+        "id": "db-order",
+        "line_range": {
+          "end": 17,
+          "start": 12
+        },
+        "name": "order",
+        "type": "DBTable"
+      },
+      {
+        "ai_analysis": "",
+        "columns": [
+          {
+            "data_type": "CharField",
+            "name": "email"
+          },
+          {
+            "data_type": "CharField",
+            "name": "password"
+          },
+          {
+            "data_type": "DateTimeField",
+            "name": "created_at"
+          }
+        ],
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "engine": "SQL",
+        "file_path": "models.py",
+        "id": "db-user",
+        "line_range": {
+          "end": 9,
+          "start": 4
+        },
+        "name": "user",
+        "type": "DBTable"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "docKind": "text",
+        "file_path": "requirements.txt",
+        "id": "doc-requirements-txt-1iy8so",
+        "line_range": {
+          "end": 3,
+          "start": 1
+        },
+        "name": "requirements.txt",
+        "title": "requirements.txt",
+        "type": "Document"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "pkg-django",
+            "name": "django",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-unspecified-users-create-1r7zb2",
+            "name": "UNSPECIFIED /users/create/",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "views.py",
+        "id": "fn-create-user-kg88ze",
+        "line_range": {
+          "end": 16,
+          "start": 11
+        },
+        "name": "create_user",
+        "signature": "def create_user(request)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "pkg-django",
+            "name": "django",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-unspecified-users-user-id-delete-1r7zb2",
+            "name": "UNSPECIFIED /users/:user_id/delete/",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "views.py",
+        "id": "fn-delete-user-kg88ze",
+        "line_range": {
+          "end": 22,
+          "start": 19
+        },
+        "name": "delete_user",
+        "signature": "def delete_user(request, user_id)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "pkg-django",
+            "name": "django",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-unspecified-orders-1r7zb2",
+            "name": "UNSPECIFIED /orders/",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "views.py",
+        "id": "fn-list-orders-kg88ze",
+        "line_range": {
+          "end": 28,
+          "start": 25
+        },
+        "name": "list_orders",
+        "signature": "def list_orders(request)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "pkg-django",
+            "name": "django",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-unspecified-users-1r7zb2",
+            "name": "UNSPECIFIED /users/",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "views.py",
+        "id": "fn-list-users-kg88ze",
+        "line_range": {
+          "end": 8,
+          "start": 5
+        },
+        "name": "list_users",
+        "signature": "def list_users(request)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "mod-views-kg88ze",
+            "name": "views.py",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "exportCount": 0,
+        "file_path": "models.py",
+        "id": "mod-models-1uvkil",
+        "importCount": 1,
+        "language": "Python",
+        "line_range": {
+          "end": 18,
+          "start": 1
+        },
+        "name": "models.py",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "mod-views-kg88ze",
+            "name": "views.py",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "exportCount": 0,
+        "file_path": "urls.py",
+        "id": "mod-urls-1r7zb2",
+        "importCount": 2,
+        "language": "Python",
+        "line_range": {
+          "end": 10,
+          "start": 1
+        },
+        "name": "urls.py",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "mod-models-1uvkil",
+            "name": "models.py",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "mod-urls-1r7zb2",
+            "name": "urls.py",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "exportCount": 0,
+        "file_path": "views.py",
+        "id": "mod-views-kg88ze",
+        "importCount": 3,
+        "language": "Python",
+        "line_range": {
+          "end": 29,
+          "start": 1
+        },
+        "name": "views.py",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "USES",
+            "type": "Service"
+          },
+          {
+            "id": "fn-list-users-kg88ze",
+            "name": "list_users",
+            "relationship": "USES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-create-user-kg88ze",
+            "name": "create_user",
+            "relationship": "USES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-delete-user-kg88ze",
+            "name": "delete_user",
+            "relationship": "USES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-list-orders-kg88ze",
+            "name": "list_orders",
+            "relationship": "USES",
+            "type": "Function"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-django",
+        "line_range": null,
+        "name": "django",
+        "package_name": "django",
+        "registry": "pip",
+        "type": "ExternalPackage",
+        "version": "5.0.0"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-django-app",
+            "name": "django-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-psycopg2-binary",
+        "line_range": null,
+        "name": "psycopg2-binary",
+        "package_name": "psycopg2-binary",
+        "registry": "pip",
+        "type": "ExternalPackage",
+        "version": "2.9.9"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "cls-user-1uvkil",
+            "name": "User",
+            "relationship": "CONTAINS",
+            "type": "Class"
+          },
+          {
+            "id": "cls-order-1uvkil",
+            "name": "Order",
+            "relationship": "CONTAINS",
+            "type": "Class"
+          },
+          {
+            "id": "fn-list-users-kg88ze",
+            "name": "list_users",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-create-user-kg88ze",
+            "name": "create_user",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-delete-user-kg88ze",
+            "name": "delete_user",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-list-orders-kg88ze",
+            "name": "list_orders",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "api-unspecified-users-1r7zb2",
+            "name": "UNSPECIFIED /users/",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-unspecified-users-create-1r7zb2",
+            "name": "UNSPECIFIED /users/create/",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-unspecified-users-user-id-delete-1r7zb2",
+            "name": "UNSPECIFIED /users/:user_id/delete/",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-unspecified-orders-1r7zb2",
+            "name": "UNSPECIFIED /orders/",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "db-user",
+            "name": "user",
+            "relationship": "CONTAINS",
+            "type": "DBTable"
+          },
+          {
+            "id": "db-order",
+            "name": "order",
+            "relationship": "CONTAINS",
+            "type": "DBTable"
+          },
+          {
+            "id": "pkg-django",
+            "name": "django",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-psycopg2-binary",
+            "name": "psycopg2-binary",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "mod-models-1uvkil",
+            "name": "models.py",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          },
+          {
+            "id": "mod-urls-1r7zb2",
+            "name": "urls.py",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          },
+          {
+            "id": "mod-views-kg88ze",
+            "name": "views.py",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          },
+          {
+            "id": "doc-requirements-txt-1iy8so",
+            "name": "requirements.txt",
+            "relationship": "CONTAINS",
+            "type": "Document"
+          }
+        ],
+        "direct_dependents": [],
+        "file_path": null,
+        "git_repo": "<fixture:django-app>",
+        "id": "srv-django-app",
+        "language": "Python",
+        "line_range": null,
+        "name": "django-app",
+        "port": null,
+        "type": "Service"
+      }
+    ],
+    "nodesAnalyzed": 0,
+    "progress": {
+      "fraction": 1
+    },
+    "repo_url": "<fixture:django-app>",
+    "reports": {
+      "verification": {
+        "checked": 19,
+        "counts": {},
+        "issues": [],
+        "passed": true,
+        "quarantinedIds": []
+      }
+    },
+    "status": "completed",
+    "summary": {
+      "classes": 2,
+      "db_tables": 2,
+      "dependencies": 2,
+      "endpoints": 4,
+      "functions": 4,
+      "modules": 3,
+      "services": 1,
+      "total_components": 19
+    },
+    "truncations": [],
+    "updated_at": "<ISO timestamp>"
+  }
+}

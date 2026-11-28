@@ -1,4 +1,5 @@
-import { compactGraph } from "./compact-graph";
+import { compactGraph } from "../../shared/compact-graph";
+import { INTERNAL_SECRET_HEADER, SNAPSHOT_STATIC_PARAM } from "../../shared/job-wire";
 import { timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { JobWorker, type Job, type Source } from "./worker";
@@ -118,10 +119,10 @@ export function workerServer(worker: JobWorker, options: ServerOptions) {
       const index = url.searchParams.get("index_id");
       if (!job || (index !== null && index !== job.index_id)) throw new RequestError(404, "Analysis job not found.");
       const { nodes, edges, reports: _reports, framework_by_file: _frameworks, ...status } = job;
-      const recoverStatic = job.status === "analyzing" && url.searchParams.get("snapshot") === "static";
+      const recoverStatic = job.status === "analyzing" && url.searchParams.get("snapshot") === SNAPSHOT_STATIC_PARAM;
       const snapshot = (recoverStatic || job.status === "graph_built" || job.status === "completed" || job.status === "cancelled") && nodes && edges;
       respond(res, 200, snapshot ? compactGraph({
-        ...status, nodes, edges, ...(recoverStatic ? { snapshot_phase: "static" } : {}),
+        ...status, nodes, edges, ...(recoverStatic ? { snapshot_phase: SNAPSHOT_STATIC_PARAM } : {}),
       }) : status);
       return;
     }
@@ -154,7 +155,7 @@ export function indexCallback(frontend: string, secret: string) {
     }) : undefined;
     const res = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-devgraph-internal-secret": secret },
+      headers: { "Content-Type": "application/json", [INTERNAL_SECRET_HEADER]: secret },
       body: JSON.stringify({
         job_id: job.job_id,
         run_id: job.run_id,

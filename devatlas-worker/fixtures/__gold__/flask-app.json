@@ -1,0 +1,4209 @@
+{
+  "stage1": {
+    "failures": [],
+    "parsed": [
+      {
+        "classes": [],
+        "components": [],
+        "djangoViewAliases": {},
+        "exports": [],
+        "file": {
+          "content": "from flask import Flask, request, jsonify\nimport psycopg2\n\napp = Flask(__name__)\n\n\ndef get_db():\n    \"\"\"Returns a Postgres connection.\"\"\"\n    return psycopg2.connect(\"dbname=test user=postgres\")\n\n\ndef list_users():\n    \"\"\"Fetch all users from the database.\"\"\"\n    conn = get_db()\n    cur = conn.cursor()\n    cur.execute(\"SELECT id, email FROM users\")\n    rows = cur.fetchall()\n    cur.close()\n    conn.close()\n    return rows\n\n\n@app.route(\"/v1/users\", methods=[\"GET\"])\ndef get_users():\n    \"\"\"List all users.\"\"\"\n    users = list_users()\n    return jsonify(users)\n\n\n@app.route(\"/v1/users\", methods=[\"POST\"])\ndef create_user():\n    \"\"\"Create a new user.\"\"\"\n    data = request.get_json()\n    conn = get_db()\n    cur = conn.cursor()\n    cur.execute(\"INSERT INTO users (email) VALUES (%s) RETURNING id\", (data[\"email\"],))\n    user_id = cur.fetchone()[0]\n    conn.commit()\n    cur.close()\n    conn.close()\n    return jsonify({\"id\": user_id, \"email\": data[\"email\"]}), 201\n\n\n@app.route(\"/v1/users/<int:user_id>\", methods=[\"DELETE\"])\ndef delete_user(user_id):\n    \"\"\"Delete a user by ID.\"\"\"\n    conn = get_db()\n    cur = conn.cursor()\n    cur.execute(\"DELETE FROM users WHERE id = %s\", (user_id,))\n    conn.commit()\n    cur.close()\n    conn.close()\n    return \"\", 204\n",
+          "language": "python",
+          "lineCount": 54,
+          "path": "app.py"
+        },
+        "framework": "unknown",
+        "functions": [
+          {
+            "callees": [
+              "psycopg2.connect"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": "Returns a Postgres connection.",
+            "filePath": "app.py",
+            "isAsync": false,
+            "isExported": true,
+            "name": "get_db",
+            "params": [],
+            "pythonScope": {
+              "kind": "module",
+              "receiver": null
+            },
+            "pythonScopeId": "7:0",
+            "signature": "def get_db()",
+            "span": {
+              "end": 9,
+              "start": 7
+            }
+          },
+          {
+            "callees": [
+              "get_db"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": "Fetch all users from the database.",
+            "filePath": "app.py",
+            "isAsync": false,
+            "isExported": true,
+            "name": "list_users",
+            "params": [],
+            "pythonScope": {
+              "kind": "module",
+              "receiver": null
+            },
+            "pythonScopeId": "12:0",
+            "signature": "def list_users()",
+            "span": {
+              "end": 20,
+              "start": 12
+            }
+          },
+          {
+            "callees": [
+              "list_users",
+              "jsonify"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [
+              "@app.route(\"/v1/users\", methods=[\"GET\"])"
+            ],
+            "docstring": "List all users.",
+            "filePath": "app.py",
+            "isAsync": false,
+            "isExported": true,
+            "name": "get_users",
+            "params": [],
+            "pythonScope": {
+              "kind": "module",
+              "receiver": null
+            },
+            "pythonScopeId": "24:0",
+            "signature": "def get_users()",
+            "span": {
+              "end": 27,
+              "start": 23
+            }
+          },
+          {
+            "callees": [
+              "request.get_json",
+              "get_db",
+              "jsonify"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [
+              "@app.route(\"/v1/users\", methods=[\"POST\"])"
+            ],
+            "docstring": "Create a new user.",
+            "filePath": "app.py",
+            "isAsync": false,
+            "isExported": true,
+            "name": "create_user",
+            "params": [],
+            "pythonScope": {
+              "kind": "module",
+              "receiver": null
+            },
+            "pythonScopeId": "31:0",
+            "signature": "def create_user()",
+            "span": {
+              "end": 41,
+              "start": 30
+            }
+          },
+          {
+            "callees": [
+              "get_db"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [
+              "@app.route(\"/v1/users/<int:user_id>\", methods=[\"DELETE\"])"
+            ],
+            "docstring": "Delete a user by ID.",
+            "filePath": "app.py",
+            "isAsync": false,
+            "isExported": true,
+            "name": "delete_user",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "user_id",
+                "typeAnnotation": null
+              }
+            ],
+            "pythonScope": {
+              "kind": "module",
+              "receiver": null
+            },
+            "pythonScopeId": "45:0",
+            "signature": "def delete_user(user_id)",
+            "span": {
+              "end": 53,
+              "start": 44
+            }
+          }
+        ],
+        "imports": [
+          {
+            "filePath": "app.py",
+            "isExternal": true,
+            "isRequire": false,
+            "names": [
+              "Flask",
+              "request",
+              "jsonify"
+            ],
+            "pythonBindings": [
+              {
+                "local": "Flask",
+                "member": "Flask"
+              },
+              {
+                "local": "request",
+                "member": "request"
+              },
+              {
+                "local": "jsonify",
+                "member": "jsonify"
+              }
+            ],
+            "source": "flask",
+            "span": {
+              "end": 1,
+              "start": 1
+            }
+          },
+          {
+            "filePath": "app.py",
+            "isExternal": true,
+            "isRequire": false,
+            "names": [],
+            "pythonBindings": [
+              {
+                "local": "psycopg2",
+                "member": null
+              }
+            ],
+            "source": "psycopg2",
+            "span": {
+              "end": 2,
+              "start": 2
+            }
+          }
+        ],
+        "jobs": [],
+        "parseErrors": [],
+        "routes": [
+          {
+            "decoratedFunctionName": "get_users",
+            "filePath": "app.py",
+            "handlerNames": [
+              "get_users"
+            ],
+            "hasInlineHandler": false,
+            "method": "GET",
+            "receiver": "app",
+            "routePath": "/v1/users",
+            "span": {
+              "end": 27,
+              "start": 23
+            }
+          },
+          {
+            "decoratedFunctionName": "create_user",
+            "filePath": "app.py",
+            "handlerNames": [
+              "create_user"
+            ],
+            "hasInlineHandler": false,
+            "method": "POST",
+            "receiver": "app",
+            "routePath": "/v1/users",
+            "span": {
+              "end": 41,
+              "start": 30
+            }
+          },
+          {
+            "decoratedFunctionName": "delete_user",
+            "filePath": "app.py",
+            "handlerNames": [
+              "delete_user"
+            ],
+            "hasInlineHandler": false,
+            "method": "DELETE",
+            "receiver": "app",
+            "routePath": "/v1/users/:user_id",
+            "span": {
+              "end": 53,
+              "start": 44
+            }
+          }
+        ],
+        "tableAccesses": [
+          {
+            "accessType": "READ",
+            "enclosingFunction": "list_users",
+            "filePath": "app.py",
+            "line": 16,
+            "tableName": "users"
+          },
+          {
+            "accessType": "WRITE",
+            "enclosingFunction": "create_user",
+            "filePath": "app.py",
+            "line": 36,
+            "tableName": "users"
+          },
+          {
+            "accessType": "WRITE",
+            "enclosingFunction": "delete_user",
+            "filePath": "app.py",
+            "line": 49,
+            "tableName": "users"
+          }
+        ],
+        "tableDefinitions": [],
+        "types": []
+      }
+    ],
+    "skipped": [
+      "requirements.txt"
+    ]
+  },
+  "stage2": {
+    "frameworkByFile": {
+      "app.py": {
+        "confidence": 1,
+        "framework": "flask",
+        "signals": [
+          "imports 'flask'",
+          "3 @app/@router decorator route(s)",
+          "constructs Flask()",
+          "uses Flask helpers (render_template/jsonify/request.args)",
+          "flask present in requirements/pyproject"
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-delete-user-1eslzl",
+              "name": "delete_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "api-delete-v1-users-user-id-1eslzl",
+          "line_range": {
+            "end": 53,
+            "start": 44
+          },
+          "method": "DELETE",
+          "name": "DELETE /v1/users/:user_id",
+          "path": "/v1/users/:user_id",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "@app.route(\"/v1/users/<int:user_id>\", methods=[\"DELETE\"])\ndef delete_user(user_id):\n    \"\"\"Delete a user by ID.\"\"\"\n    conn = get_db()\n    cur = conn.cursor()\n    cur.execute(\"DELETE FROM users WHERE id = %s\", (user_id,))\n    conn.commit()\n    cur.close()\n    conn.close()\n    return \"\", 204",
+        "sourceFile": "app.py"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-get-users-1eslzl",
+              "name": "get_users",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "api-get-v1-users-1eslzl",
+          "line_range": {
+            "end": 27,
+            "start": 23
+          },
+          "method": "GET",
+          "name": "GET /v1/users",
+          "path": "/v1/users",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "@app.route(\"/v1/users\", methods=[\"GET\"])\ndef get_users():\n    \"\"\"List all users.\"\"\"\n    users = list_users()\n    return jsonify(users)",
+        "sourceFile": "app.py"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-create-user-1eslzl",
+              "name": "create_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "api-post-v1-users-1eslzl",
+          "line_range": {
+            "end": 41,
+            "start": 30
+          },
+          "method": "POST",
+          "name": "POST /v1/users",
+          "path": "/v1/users",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "@app.route(\"/v1/users\", methods=[\"POST\"])\ndef create_user():\n    \"\"\"Create a new user.\"\"\"\n    data = request.get_json()\n    conn = get_db()\n    cur = conn.cursor()\n    cur.execute(\"INSERT INTO users (email) VALUES (%s) RETURNING id\", (data[\"email\"],))\n    user_id = cur.fetchone()[0]\n    conn.commit()\n    cur.close()\n    conn.close()\n    return jsonify({\"id\": user_id, \"email\": data[\"email\"]}), 201",
+        "sourceFile": "app.py"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "columns": [],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-list-users-1eslzl",
+              "name": "list_users",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-1eslzl",
+              "name": "create_user",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-1eslzl",
+              "name": "delete_user",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            }
+          ],
+          "engine": "PostgreSQL",
+          "file_path": "app.py",
+          "id": "db-users",
+          "line_range": {
+            "end": 16,
+            "start": 16
+          },
+          "name": "users",
+          "type": "DBTable"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "app.py"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "docKind": "text",
+          "file_path": "requirements.txt",
+          "id": "doc-requirements-txt-1iy8so",
+          "line_range": {
+            "end": 3,
+            "start": 1
+          },
+          "name": "requirements.txt",
+          "title": "requirements.txt",
+          "type": "Document"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "requirements.txt"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-get-db-1eslzl",
+              "name": "get_db",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-flask",
+              "name": "flask",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-post-v1-users-1eslzl",
+              "name": "POST /v1/users",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "fn-create-user-1eslzl",
+          "line_range": {
+            "end": 41,
+            "start": 30
+          },
+          "name": "create_user",
+          "signature": "def create_user()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "@app.route(\"/v1/users\", methods=[\"POST\"])\ndef create_user():\n    \"\"\"Create a new user.\"\"\"\n    data = request.get_json()\n    conn = get_db()\n    cur = conn.cursor()\n    cur.execute(\"INSERT INTO users (email) VALUES (%s) RETURNING id\", (data[\"email\"],))\n    user_id = cur.fetchone()[0]\n    conn.commit()\n    cur.close()\n    conn.close()\n    return jsonify({\"id\": user_id, \"email\": data[\"email\"]}), 201",
+        "sourceFile": "app.py"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-get-db-1eslzl",
+              "name": "get_db",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-delete-v1-users-user-id-1eslzl",
+              "name": "DELETE /v1/users/:user_id",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "fn-delete-user-1eslzl",
+          "line_range": {
+            "end": 53,
+            "start": 44
+          },
+          "name": "delete_user",
+          "signature": "def delete_user(user_id)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "@app.route(\"/v1/users/<int:user_id>\", methods=[\"DELETE\"])\ndef delete_user(user_id):\n    \"\"\"Delete a user by ID.\"\"\"\n    conn = get_db()\n    cur = conn.cursor()\n    cur.execute(\"DELETE FROM users WHERE id = %s\", (user_id,))\n    conn.commit()\n    cur.close()\n    conn.close()\n    return \"\", 204",
+        "sourceFile": "app.py"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "pkg-psycopg2",
+              "name": "psycopg2",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-list-users-1eslzl",
+              "name": "list_users",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-1eslzl",
+              "name": "create_user",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-1eslzl",
+              "name": "delete_user",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "fn-get-db-1eslzl",
+          "line_range": {
+            "end": 9,
+            "start": 7
+          },
+          "name": "get_db",
+          "signature": "def get_db()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "def get_db():\n    \"\"\"Returns a Postgres connection.\"\"\"\n    return psycopg2.connect(\"dbname=test user=postgres\")",
+        "sourceFile": "app.py"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-list-users-1eslzl",
+              "name": "list_users",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-flask",
+              "name": "flask",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-v1-users-1eslzl",
+              "name": "GET /v1/users",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "fn-get-users-1eslzl",
+          "line_range": {
+            "end": 27,
+            "start": 23
+          },
+          "name": "get_users",
+          "signature": "def get_users()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "@app.route(\"/v1/users\", methods=[\"GET\"])\ndef get_users():\n    \"\"\"List all users.\"\"\"\n    users = list_users()\n    return jsonify(users)",
+        "sourceFile": "app.py"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-get-db-1eslzl",
+              "name": "get_db",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-get-users-1eslzl",
+              "name": "get_users",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "fn-list-users-1eslzl",
+          "line_range": {
+            "end": 20,
+            "start": 12
+          },
+          "name": "list_users",
+          "signature": "def list_users()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "def list_users():\n    \"\"\"Fetch all users from the database.\"\"\"\n    conn = get_db()\n    cur = conn.cursor()\n    cur.execute(\"SELECT id, email FROM users\")\n    rows = cur.fetchall()\n    cur.close()\n    conn.close()\n    return rows",
+        "sourceFile": "app.py"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "app.py",
+          "id": "mod-app-1eslzl",
+          "importCount": 2,
+          "language": "Python",
+          "line_range": {
+            "end": 54,
+            "start": 1
+          },
+          "name": "app.py",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "app.py"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "USES",
+              "type": "Service"
+            },
+            {
+              "id": "fn-get-users-1eslzl",
+              "name": "get_users",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-1eslzl",
+              "name": "create_user",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-flask",
+          "line_range": null,
+          "name": "flask",
+          "package_name": "flask",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "3.0.0"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "USES",
+              "type": "Service"
+            },
+            {
+              "id": "fn-get-db-1eslzl",
+              "name": "get_db",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-psycopg2",
+          "line_range": null,
+          "name": "psycopg2",
+          "package_name": "psycopg2",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "unspecified"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-psycopg2-binary",
+          "line_range": null,
+          "name": "psycopg2-binary",
+          "package_name": "psycopg2-binary",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "2.9.9"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-get-db-1eslzl",
+              "name": "get_db",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-list-users-1eslzl",
+              "name": "list_users",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-get-users-1eslzl",
+              "name": "get_users",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-1eslzl",
+              "name": "create_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-1eslzl",
+              "name": "delete_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "api-get-v1-users-1eslzl",
+              "name": "GET /v1/users",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-post-v1-users-1eslzl",
+              "name": "POST /v1/users",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-delete-v1-users-user-id-1eslzl",
+              "name": "DELETE /v1/users/:user_id",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "pkg-flask",
+              "name": "flask",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-psycopg2-binary",
+              "name": "psycopg2-binary",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-psycopg2",
+              "name": "psycopg2",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-app-1eslzl",
+              "name": "app.py",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "doc-requirements-txt-1iy8so",
+              "name": "requirements.txt",
+              "relationship": "CONTAINS",
+              "type": "Document"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/flask-app",
+          "id": "srv-flask-app",
+          "language": "Python",
+          "line_range": null,
+          "name": "flask-app",
+          "port": null,
+          "type": "Service"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      }
+    ],
+    "repoFramework": {
+      "confidence": 1,
+      "framework": "flask"
+    },
+    "truncations": []
+  },
+  "stage3": {
+    "nodes": [
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-delete-user-1eslzl",
+              "name": "delete_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "api-delete-v1-users-user-id-1eslzl",
+          "line_range": {
+            "end": 53,
+            "start": 44
+          },
+          "method": "DELETE",
+          "name": "DELETE /v1/users/:user_id",
+          "path": "/v1/users/:user_id",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "@app.route(\"/v1/users/<int:user_id>\", methods=[\"DELETE\"])\ndef delete_user(user_id):\n    \"\"\"Delete a user by ID.\"\"\"\n    conn = get_db()\n    cur = conn.cursor()\n    cur.execute(\"DELETE FROM users WHERE id = %s\", (user_id,))\n    conn.commit()\n    cur.close()\n    conn.close()\n    return \"\", 204",
+        "sourceFile": "app.py"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-get-users-1eslzl",
+              "name": "get_users",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "api-get-v1-users-1eslzl",
+          "line_range": {
+            "end": 27,
+            "start": 23
+          },
+          "method": "GET",
+          "name": "GET /v1/users",
+          "path": "/v1/users",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "@app.route(\"/v1/users\", methods=[\"GET\"])\ndef get_users():\n    \"\"\"List all users.\"\"\"\n    users = list_users()\n    return jsonify(users)",
+        "sourceFile": "app.py"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-create-user-1eslzl",
+              "name": "create_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "api-post-v1-users-1eslzl",
+          "line_range": {
+            "end": 41,
+            "start": 30
+          },
+          "method": "POST",
+          "name": "POST /v1/users",
+          "path": "/v1/users",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "@app.route(\"/v1/users\", methods=[\"POST\"])\ndef create_user():\n    \"\"\"Create a new user.\"\"\"\n    data = request.get_json()\n    conn = get_db()\n    cur = conn.cursor()\n    cur.execute(\"INSERT INTO users (email) VALUES (%s) RETURNING id\", (data[\"email\"],))\n    user_id = cur.fetchone()[0]\n    conn.commit()\n    cur.close()\n    conn.close()\n    return jsonify({\"id\": user_id, \"email\": data[\"email\"]}), 201",
+        "sourceFile": "app.py"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "columns": [],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-list-users-1eslzl",
+              "name": "list_users",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-1eslzl",
+              "name": "create_user",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-1eslzl",
+              "name": "delete_user",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            }
+          ],
+          "engine": "PostgreSQL",
+          "file_path": "app.py",
+          "id": "db-users",
+          "line_range": {
+            "end": 16,
+            "start": 16
+          },
+          "name": "users",
+          "type": "DBTable"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "app.py"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "docKind": "text",
+          "file_path": "requirements.txt",
+          "id": "doc-requirements-txt-1iy8so",
+          "line_range": {
+            "end": 3,
+            "start": 1
+          },
+          "name": "requirements.txt",
+          "title": "requirements.txt",
+          "type": "Document"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "requirements.txt"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-get-db-1eslzl",
+              "name": "get_db",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-flask",
+              "name": "flask",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-post-v1-users-1eslzl",
+              "name": "POST /v1/users",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "fn-create-user-1eslzl",
+          "line_range": {
+            "end": 41,
+            "start": 30
+          },
+          "name": "create_user",
+          "signature": "def create_user()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "@app.route(\"/v1/users\", methods=[\"POST\"])\ndef create_user():\n    \"\"\"Create a new user.\"\"\"\n    data = request.get_json()\n    conn = get_db()\n    cur = conn.cursor()\n    cur.execute(\"INSERT INTO users (email) VALUES (%s) RETURNING id\", (data[\"email\"],))\n    user_id = cur.fetchone()[0]\n    conn.commit()\n    cur.close()\n    conn.close()\n    return jsonify({\"id\": user_id, \"email\": data[\"email\"]}), 201",
+        "sourceFile": "app.py"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-get-db-1eslzl",
+              "name": "get_db",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-delete-v1-users-user-id-1eslzl",
+              "name": "DELETE /v1/users/:user_id",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "fn-delete-user-1eslzl",
+          "line_range": {
+            "end": 53,
+            "start": 44
+          },
+          "name": "delete_user",
+          "signature": "def delete_user(user_id)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "@app.route(\"/v1/users/<int:user_id>\", methods=[\"DELETE\"])\ndef delete_user(user_id):\n    \"\"\"Delete a user by ID.\"\"\"\n    conn = get_db()\n    cur = conn.cursor()\n    cur.execute(\"DELETE FROM users WHERE id = %s\", (user_id,))\n    conn.commit()\n    cur.close()\n    conn.close()\n    return \"\", 204",
+        "sourceFile": "app.py"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "pkg-psycopg2",
+              "name": "psycopg2",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-list-users-1eslzl",
+              "name": "list_users",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-1eslzl",
+              "name": "create_user",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-1eslzl",
+              "name": "delete_user",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "fn-get-db-1eslzl",
+          "line_range": {
+            "end": 9,
+            "start": 7
+          },
+          "name": "get_db",
+          "signature": "def get_db()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "def get_db():\n    \"\"\"Returns a Postgres connection.\"\"\"\n    return psycopg2.connect(\"dbname=test user=postgres\")",
+        "sourceFile": "app.py"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-list-users-1eslzl",
+              "name": "list_users",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-flask",
+              "name": "flask",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-v1-users-1eslzl",
+              "name": "GET /v1/users",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "fn-get-users-1eslzl",
+          "line_range": {
+            "end": 27,
+            "start": 23
+          },
+          "name": "get_users",
+          "signature": "def get_users()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "@app.route(\"/v1/users\", methods=[\"GET\"])\ndef get_users():\n    \"\"\"List all users.\"\"\"\n    users = list_users()\n    return jsonify(users)",
+        "sourceFile": "app.py"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-get-db-1eslzl",
+              "name": "get_db",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-get-users-1eslzl",
+              "name": "get_users",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "fn-list-users-1eslzl",
+          "line_range": {
+            "end": 20,
+            "start": 12
+          },
+          "name": "list_users",
+          "signature": "def list_users()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "def list_users():\n    \"\"\"Fetch all users from the database.\"\"\"\n    conn = get_db()\n    cur = conn.cursor()\n    cur.execute(\"SELECT id, email FROM users\")\n    rows = cur.fetchall()\n    cur.close()\n    conn.close()\n    return rows",
+        "sourceFile": "app.py"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "app.py",
+          "id": "mod-app-1eslzl",
+          "importCount": 2,
+          "language": "Python",
+          "line_range": {
+            "end": 54,
+            "start": 1
+          },
+          "name": "app.py",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "app.py"
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "USES",
+              "type": "Service"
+            },
+            {
+              "id": "fn-get-users-1eslzl",
+              "name": "get_users",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-1eslzl",
+              "name": "create_user",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-flask",
+          "line_range": null,
+          "name": "flask",
+          "package_name": "flask",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "3.0.0"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "USES",
+              "type": "Service"
+            },
+            {
+              "id": "fn-get-db-1eslzl",
+              "name": "get_db",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-psycopg2",
+          "line_range": null,
+          "name": "psycopg2",
+          "package_name": "psycopg2",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "unspecified"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-psycopg2-binary",
+          "line_range": null,
+          "name": "psycopg2-binary",
+          "package_name": "psycopg2-binary",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "2.9.9"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "flask",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-get-db-1eslzl",
+              "name": "get_db",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-list-users-1eslzl",
+              "name": "list_users",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-get-users-1eslzl",
+              "name": "get_users",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-1eslzl",
+              "name": "create_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-1eslzl",
+              "name": "delete_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "api-get-v1-users-1eslzl",
+              "name": "GET /v1/users",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-post-v1-users-1eslzl",
+              "name": "POST /v1/users",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-delete-v1-users-user-id-1eslzl",
+              "name": "DELETE /v1/users/:user_id",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "pkg-flask",
+              "name": "flask",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-psycopg2-binary",
+              "name": "psycopg2-binary",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-psycopg2",
+              "name": "psycopg2",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-app-1eslzl",
+              "name": "app.py",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "doc-requirements-txt-1iy8so",
+              "name": "requirements.txt",
+              "relationship": "CONTAINS",
+              "type": "Document"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/flask-app",
+          "id": "srv-flask-app",
+          "language": "Python",
+          "line_range": null,
+          "name": "flask-app",
+          "port": null,
+          "type": "Service"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      }
+    ],
+    "report": {
+      "checked": 15,
+      "counts": {},
+      "issues": [],
+      "passed": true,
+      "quarantinedIds": []
+    }
+  },
+  "staticResult": {
+    "commitsProcessed": 0,
+    "detected_framework": {
+      "confidence": 1,
+      "framework": "flask"
+    },
+    "edges": [
+      {
+        "id": "e27",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-delete-v1-users-user-id-1eslzl",
+        "target": "fn-delete-user-1eslzl"
+      },
+      {
+        "id": "e25",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-get-v1-users-1eslzl",
+        "target": "fn-get-users-1eslzl"
+      },
+      {
+        "id": "e26",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-post-v1-users-1eslzl",
+        "target": "fn-create-user-1eslzl"
+      },
+      {
+        "id": "e20",
+        "label": "WRITES_TO",
+        "provenance": "extracted",
+        "source": "fn-create-user-1eslzl",
+        "target": "db-users"
+      },
+      {
+        "id": "e21",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-create-user-1eslzl",
+        "target": "fn-get-db-1eslzl"
+      },
+      {
+        "id": "e22",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-create-user-1eslzl",
+        "target": "pkg-flask"
+      },
+      {
+        "id": "e23",
+        "label": "WRITES_TO",
+        "provenance": "extracted",
+        "source": "fn-delete-user-1eslzl",
+        "target": "db-users"
+      },
+      {
+        "id": "e24",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-delete-user-1eslzl",
+        "target": "fn-get-db-1eslzl"
+      },
+      {
+        "id": "e15",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-get-db-1eslzl",
+        "target": "pkg-psycopg2"
+      },
+      {
+        "id": "e18",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-get-users-1eslzl",
+        "target": "fn-list-users-1eslzl"
+      },
+      {
+        "id": "e19",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-get-users-1eslzl",
+        "target": "pkg-flask"
+      },
+      {
+        "id": "e16",
+        "label": "READS_FROM",
+        "provenance": "extracted",
+        "source": "fn-list-users-1eslzl",
+        "target": "db-users"
+      },
+      {
+        "id": "e17",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-list-users-1eslzl",
+        "target": "fn-get-db-1eslzl"
+      },
+      {
+        "id": "e8",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "api-delete-v1-users-user-id-1eslzl"
+      },
+      {
+        "id": "e6",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "api-get-v1-users-1eslzl"
+      },
+      {
+        "id": "e7",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "api-post-v1-users-1eslzl"
+      },
+      {
+        "id": "e9",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "db-users"
+      },
+      {
+        "id": "e14",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "doc-requirements-txt-1iy8so"
+      },
+      {
+        "id": "e4",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "fn-create-user-1eslzl"
+      },
+      {
+        "id": "e5",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "fn-delete-user-1eslzl"
+      },
+      {
+        "id": "e1",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "fn-get-db-1eslzl"
+      },
+      {
+        "id": "e3",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "fn-get-users-1eslzl"
+      },
+      {
+        "id": "e2",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "fn-list-users-1eslzl"
+      },
+      {
+        "id": "e13",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "mod-app-1eslzl"
+      },
+      {
+        "id": "e10",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "pkg-flask"
+      },
+      {
+        "id": "e12",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "pkg-psycopg2"
+      },
+      {
+        "id": "e11",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "pkg-psycopg2-binary"
+      }
+    ],
+    "framework_by_file": {
+      "app.py": {
+        "confidence": 1,
+        "framework": "flask",
+        "signals": [
+          "imports 'flask'",
+          "3 @app/@router decorator route(s)",
+          "constructs Flask()",
+          "uses Flask helpers (render_template/jsonify/request.args)",
+          "flask present in requirements/pyproject"
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-delete-user-1eslzl",
+            "name": "delete_user",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "app.py",
+        "id": "api-delete-v1-users-user-id-1eslzl",
+        "line_range": {
+          "end": 53,
+          "start": 44
+        },
+        "method": "DELETE",
+        "name": "DELETE /v1/users/:user_id",
+        "path": "/v1/users/:user_id",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-get-users-1eslzl",
+            "name": "get_users",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "app.py",
+        "id": "api-get-v1-users-1eslzl",
+        "line_range": {
+          "end": 27,
+          "start": 23
+        },
+        "method": "GET",
+        "name": "GET /v1/users",
+        "path": "/v1/users",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-create-user-1eslzl",
+            "name": "create_user",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "app.py",
+        "id": "api-post-v1-users-1eslzl",
+        "line_range": {
+          "end": 41,
+          "start": 30
+        },
+        "method": "POST",
+        "name": "POST /v1/users",
+        "path": "/v1/users",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "columns": [],
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-list-users-1eslzl",
+            "name": "list_users",
+            "relationship": "READS_FROM",
+            "type": "Function"
+          },
+          {
+            "id": "fn-create-user-1eslzl",
+            "name": "create_user",
+            "relationship": "WRITES_TO",
+            "type": "Function"
+          },
+          {
+            "id": "fn-delete-user-1eslzl",
+            "name": "delete_user",
+            "relationship": "WRITES_TO",
+            "type": "Function"
+          }
+        ],
+        "engine": "PostgreSQL",
+        "file_path": "app.py",
+        "id": "db-users",
+        "line_range": {
+          "end": 16,
+          "start": 16
+        },
+        "name": "users",
+        "type": "DBTable"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "docKind": "text",
+        "file_path": "requirements.txt",
+        "id": "doc-requirements-txt-1iy8so",
+        "line_range": {
+          "end": 3,
+          "start": 1
+        },
+        "name": "requirements.txt",
+        "title": "requirements.txt",
+        "type": "Document"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "WRITES_TO",
+            "type": "DBTable"
+          },
+          {
+            "id": "fn-get-db-1eslzl",
+            "name": "get_db",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "pkg-flask",
+            "name": "flask",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-post-v1-users-1eslzl",
+            "name": "POST /v1/users",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "app.py",
+        "id": "fn-create-user-1eslzl",
+        "line_range": {
+          "end": 41,
+          "start": 30
+        },
+        "name": "create_user",
+        "signature": "def create_user()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "WRITES_TO",
+            "type": "DBTable"
+          },
+          {
+            "id": "fn-get-db-1eslzl",
+            "name": "get_db",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-delete-v1-users-user-id-1eslzl",
+            "name": "DELETE /v1/users/:user_id",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "app.py",
+        "id": "fn-delete-user-1eslzl",
+        "line_range": {
+          "end": 53,
+          "start": 44
+        },
+        "name": "delete_user",
+        "signature": "def delete_user(user_id)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "pkg-psycopg2",
+            "name": "psycopg2",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-list-users-1eslzl",
+            "name": "list_users",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-create-user-1eslzl",
+            "name": "create_user",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-delete-user-1eslzl",
+            "name": "delete_user",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "file_path": "app.py",
+        "id": "fn-get-db-1eslzl",
+        "line_range": {
+          "end": 9,
+          "start": 7
+        },
+        "name": "get_db",
+        "signature": "def get_db()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "fn-list-users-1eslzl",
+            "name": "list_users",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "pkg-flask",
+            "name": "flask",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-get-v1-users-1eslzl",
+            "name": "GET /v1/users",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "app.py",
+        "id": "fn-get-users-1eslzl",
+        "line_range": {
+          "end": 27,
+          "start": 23
+        },
+        "name": "get_users",
+        "signature": "def get_users()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "READS_FROM",
+            "type": "DBTable"
+          },
+          {
+            "id": "fn-get-db-1eslzl",
+            "name": "get_db",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-get-users-1eslzl",
+            "name": "get_users",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "file_path": "app.py",
+        "id": "fn-list-users-1eslzl",
+        "line_range": {
+          "end": 20,
+          "start": 12
+        },
+        "name": "list_users",
+        "signature": "def list_users()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "exportCount": 0,
+        "file_path": "app.py",
+        "id": "mod-app-1eslzl",
+        "importCount": 2,
+        "language": "Python",
+        "line_range": {
+          "end": 54,
+          "start": 1
+        },
+        "name": "app.py",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "USES",
+            "type": "Service"
+          },
+          {
+            "id": "fn-get-users-1eslzl",
+            "name": "get_users",
+            "relationship": "USES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-create-user-1eslzl",
+            "name": "create_user",
+            "relationship": "USES",
+            "type": "Function"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-flask",
+        "line_range": null,
+        "name": "flask",
+        "package_name": "flask",
+        "registry": "pip",
+        "type": "ExternalPackage",
+        "version": "3.0.0"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "USES",
+            "type": "Service"
+          },
+          {
+            "id": "fn-get-db-1eslzl",
+            "name": "get_db",
+            "relationship": "USES",
+            "type": "Function"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-psycopg2",
+        "line_range": null,
+        "name": "psycopg2",
+        "package_name": "psycopg2",
+        "registry": "pip",
+        "type": "ExternalPackage",
+        "version": "unspecified"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-psycopg2-binary",
+        "line_range": null,
+        "name": "psycopg2-binary",
+        "package_name": "psycopg2-binary",
+        "registry": "pip",
+        "type": "ExternalPackage",
+        "version": "2.9.9"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-get-db-1eslzl",
+            "name": "get_db",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-list-users-1eslzl",
+            "name": "list_users",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-get-users-1eslzl",
+            "name": "get_users",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-create-user-1eslzl",
+            "name": "create_user",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-delete-user-1eslzl",
+            "name": "delete_user",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "api-get-v1-users-1eslzl",
+            "name": "GET /v1/users",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-post-v1-users-1eslzl",
+            "name": "POST /v1/users",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-delete-v1-users-user-id-1eslzl",
+            "name": "DELETE /v1/users/:user_id",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "CONTAINS",
+            "type": "DBTable"
+          },
+          {
+            "id": "pkg-flask",
+            "name": "flask",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-psycopg2-binary",
+            "name": "psycopg2-binary",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-psycopg2",
+            "name": "psycopg2",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "mod-app-1eslzl",
+            "name": "app.py",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          },
+          {
+            "id": "doc-requirements-txt-1iy8so",
+            "name": "requirements.txt",
+            "relationship": "CONTAINS",
+            "type": "Document"
+          }
+        ],
+        "direct_dependents": [],
+        "file_path": null,
+        "git_repo": "https://github.com/gold-fixtures/flask-app",
+        "id": "srv-flask-app",
+        "language": "Python",
+        "line_range": null,
+        "name": "flask-app",
+        "port": null,
+        "type": "Service"
+      }
+    ],
+    "reports": {
+      "verification": {
+        "checked": 15,
+        "counts": {},
+        "issues": [],
+        "passed": true,
+        "quarantinedIds": []
+      }
+    },
+    "summary": {
+      "classes": 0,
+      "db_tables": 1,
+      "dependencies": 3,
+      "endpoints": 3,
+      "functions": 5,
+      "modules": 1,
+      "services": 1,
+      "total_components": 15
+    },
+    "truncations": []
+  },
+  "worker": {
+    "commitsProcessed": 0,
+    "compatibility": {
+      "fraction": 1,
+      "source_files": 1,
+      "supported_files": 1,
+      "threshold": 0.5
+    },
+    "created_at": "<ISO timestamp>",
+    "detected_framework": {
+      "confidence": 1,
+      "framework": "flask"
+    },
+    "edges": [
+      {
+        "id": "e27",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-delete-v1-users-user-id-1eslzl",
+        "target": "fn-delete-user-1eslzl"
+      },
+      {
+        "id": "e25",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-get-v1-users-1eslzl",
+        "target": "fn-get-users-1eslzl"
+      },
+      {
+        "id": "e26",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-post-v1-users-1eslzl",
+        "target": "fn-create-user-1eslzl"
+      },
+      {
+        "id": "e20",
+        "label": "WRITES_TO",
+        "provenance": "extracted",
+        "source": "fn-create-user-1eslzl",
+        "target": "db-users"
+      },
+      {
+        "id": "e21",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-create-user-1eslzl",
+        "target": "fn-get-db-1eslzl"
+      },
+      {
+        "id": "e22",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-create-user-1eslzl",
+        "target": "pkg-flask"
+      },
+      {
+        "id": "e23",
+        "label": "WRITES_TO",
+        "provenance": "extracted",
+        "source": "fn-delete-user-1eslzl",
+        "target": "db-users"
+      },
+      {
+        "id": "e24",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-delete-user-1eslzl",
+        "target": "fn-get-db-1eslzl"
+      },
+      {
+        "id": "e15",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-get-db-1eslzl",
+        "target": "pkg-psycopg2"
+      },
+      {
+        "id": "e18",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-get-users-1eslzl",
+        "target": "fn-list-users-1eslzl"
+      },
+      {
+        "id": "e19",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-get-users-1eslzl",
+        "target": "pkg-flask"
+      },
+      {
+        "id": "e16",
+        "label": "READS_FROM",
+        "provenance": "extracted",
+        "source": "fn-list-users-1eslzl",
+        "target": "db-users"
+      },
+      {
+        "id": "e17",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-list-users-1eslzl",
+        "target": "fn-get-db-1eslzl"
+      },
+      {
+        "id": "e8",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "api-delete-v1-users-user-id-1eslzl"
+      },
+      {
+        "id": "e6",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "api-get-v1-users-1eslzl"
+      },
+      {
+        "id": "e7",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "api-post-v1-users-1eslzl"
+      },
+      {
+        "id": "e9",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "db-users"
+      },
+      {
+        "id": "e14",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "doc-requirements-txt-1iy8so"
+      },
+      {
+        "id": "e4",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "fn-create-user-1eslzl"
+      },
+      {
+        "id": "e5",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "fn-delete-user-1eslzl"
+      },
+      {
+        "id": "e1",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "fn-get-db-1eslzl"
+      },
+      {
+        "id": "e3",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "fn-get-users-1eslzl"
+      },
+      {
+        "id": "e2",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "fn-list-users-1eslzl"
+      },
+      {
+        "id": "e13",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "mod-app-1eslzl"
+      },
+      {
+        "id": "e10",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "pkg-flask"
+      },
+      {
+        "id": "e12",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "pkg-psycopg2"
+      },
+      {
+        "id": "e11",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-flask-app",
+        "target": "pkg-psycopg2-binary"
+      }
+    ],
+    "enrichedCoverage": {
+      "analyzed": 15,
+      "failed": 0,
+      "total": 15
+    },
+    "enrichedSample": {
+      "edges": [
+        {
+          "id": "e27",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-delete-v1-users-user-id-1eslzl",
+          "target": "fn-delete-user-1eslzl"
+        },
+        {
+          "id": "e25",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-get-v1-users-1eslzl",
+          "target": "fn-get-users-1eslzl"
+        },
+        {
+          "id": "e26",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-post-v1-users-1eslzl",
+          "target": "fn-create-user-1eslzl"
+        },
+        {
+          "id": "e20",
+          "label": "WRITES_TO",
+          "provenance": "extracted",
+          "source": "fn-create-user-1eslzl",
+          "target": "db-users"
+        },
+        {
+          "id": "e21",
+          "label": "CALLS",
+          "provenance": "resolved",
+          "source": "fn-create-user-1eslzl",
+          "target": "fn-get-db-1eslzl"
+        },
+        {
+          "id": "e22",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "fn-create-user-1eslzl",
+          "target": "pkg-flask"
+        },
+        {
+          "id": "e23",
+          "label": "WRITES_TO",
+          "provenance": "extracted",
+          "source": "fn-delete-user-1eslzl",
+          "target": "db-users"
+        },
+        {
+          "id": "e24",
+          "label": "CALLS",
+          "provenance": "resolved",
+          "source": "fn-delete-user-1eslzl",
+          "target": "fn-get-db-1eslzl"
+        },
+        {
+          "id": "e15",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "fn-get-db-1eslzl",
+          "target": "pkg-psycopg2"
+        },
+        {
+          "id": "e18",
+          "label": "CALLS",
+          "provenance": "resolved",
+          "source": "fn-get-users-1eslzl",
+          "target": "fn-list-users-1eslzl"
+        },
+        {
+          "id": "e19",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "fn-get-users-1eslzl",
+          "target": "pkg-flask"
+        },
+        {
+          "id": "e16",
+          "label": "READS_FROM",
+          "provenance": "extracted",
+          "source": "fn-list-users-1eslzl",
+          "target": "db-users"
+        },
+        {
+          "id": "e17",
+          "label": "CALLS",
+          "provenance": "resolved",
+          "source": "fn-list-users-1eslzl",
+          "target": "fn-get-db-1eslzl"
+        },
+        {
+          "id": "e8",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-flask-app",
+          "target": "api-delete-v1-users-user-id-1eslzl"
+        },
+        {
+          "id": "e6",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-flask-app",
+          "target": "api-get-v1-users-1eslzl"
+        },
+        {
+          "id": "e7",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-flask-app",
+          "target": "api-post-v1-users-1eslzl"
+        },
+        {
+          "id": "e9",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-flask-app",
+          "target": "db-users"
+        },
+        {
+          "id": "e14",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-flask-app",
+          "target": "doc-requirements-txt-1iy8so"
+        },
+        {
+          "id": "e4",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-flask-app",
+          "target": "fn-create-user-1eslzl"
+        },
+        {
+          "id": "e5",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-flask-app",
+          "target": "fn-delete-user-1eslzl"
+        },
+        {
+          "id": "e1",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-flask-app",
+          "target": "fn-get-db-1eslzl"
+        },
+        {
+          "id": "e3",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-flask-app",
+          "target": "fn-get-users-1eslzl"
+        },
+        {
+          "id": "e2",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-flask-app",
+          "target": "fn-list-users-1eslzl"
+        },
+        {
+          "id": "e13",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-flask-app",
+          "target": "mod-app-1eslzl"
+        },
+        {
+          "id": "e10",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "srv-flask-app",
+          "target": "pkg-flask"
+        },
+        {
+          "id": "e12",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "srv-flask-app",
+          "target": "pkg-psycopg2"
+        },
+        {
+          "id": "e11",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "srv-flask-app",
+          "target": "pkg-psycopg2-binary"
+        }
+      ],
+      "nodes": [
+        {
+          "ai_analysis": "Fixture analysis fb44d383b2dd87c6",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-delete-user-1eslzl",
+              "name": "delete_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "api-delete-v1-users-user-id-1eslzl",
+          "line_range": {
+            "end": 53,
+            "start": 44
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis fb44d383b2dd87c6"
+            }
+          },
+          "method": "DELETE",
+          "name": "DELETE /v1/users/:user_id",
+          "path": "/v1/users/:user_id",
+          "type": "APIEndpoint"
+        },
+        {
+          "ai_analysis": "Fixture analysis e3c44537f33799b4",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-get-users-1eslzl",
+              "name": "get_users",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "api-get-v1-users-1eslzl",
+          "line_range": {
+            "end": 27,
+            "start": 23
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis e3c44537f33799b4"
+            }
+          },
+          "method": "GET",
+          "name": "GET /v1/users",
+          "path": "/v1/users",
+          "type": "APIEndpoint"
+        },
+        {
+          "ai_analysis": "Fixture analysis 25c67e4d8d1cc1f6",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-create-user-1eslzl",
+              "name": "create_user",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "api-post-v1-users-1eslzl",
+          "line_range": {
+            "end": 41,
+            "start": 30
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 25c67e4d8d1cc1f6"
+            }
+          },
+          "method": "POST",
+          "name": "POST /v1/users",
+          "path": "/v1/users",
+          "type": "APIEndpoint"
+        },
+        {
+          "ai_analysis": "Fixture analysis d304038e81376a13",
+          "columns": [],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-list-users-1eslzl",
+              "name": "list_users",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-1eslzl",
+              "name": "create_user",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-1eslzl",
+              "name": "delete_user",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            }
+          ],
+          "engine": "PostgreSQL",
+          "file_path": "app.py",
+          "id": "db-users",
+          "line_range": {
+            "end": 16,
+            "start": 16
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis d304038e81376a13"
+            }
+          },
+          "name": "users",
+          "type": "DBTable"
+        },
+        {
+          "ai_analysis": "Fixture analysis 31638a3b89f6f402",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "docKind": "text",
+          "file_path": "requirements.txt",
+          "id": "doc-requirements-txt-1iy8so",
+          "line_range": {
+            "end": 3,
+            "start": 1
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 31638a3b89f6f402"
+            }
+          },
+          "name": "requirements.txt",
+          "title": "requirements.txt",
+          "type": "Document"
+        },
+        {
+          "ai_analysis": "Fixture analysis 00b8ea4aabfdb6a5",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-get-db-1eslzl",
+              "name": "get_db",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-flask",
+              "name": "flask",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-post-v1-users-1eslzl",
+              "name": "POST /v1/users",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "fn-create-user-1eslzl",
+          "line_range": {
+            "end": 41,
+            "start": 30
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 00b8ea4aabfdb6a5"
+            }
+          },
+          "name": "create_user",
+          "signature": "def create_user()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis f411d4c2fed3c3f7",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-get-db-1eslzl",
+              "name": "get_db",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-delete-v1-users-user-id-1eslzl",
+              "name": "DELETE /v1/users/:user_id",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "fn-delete-user-1eslzl",
+          "line_range": {
+            "end": 53,
+            "start": 44
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis f411d4c2fed3c3f7"
+            }
+          },
+          "name": "delete_user",
+          "signature": "def delete_user(user_id)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis 84af866971dfcb9c",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "pkg-psycopg2",
+              "name": "psycopg2",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-list-users-1eslzl",
+              "name": "list_users",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-1eslzl",
+              "name": "create_user",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-1eslzl",
+              "name": "delete_user",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "fn-get-db-1eslzl",
+          "line_range": {
+            "end": 9,
+            "start": 7
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 84af866971dfcb9c"
+            }
+          },
+          "name": "get_db",
+          "signature": "def get_db()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis 8a01cafb1360164f",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-list-users-1eslzl",
+              "name": "list_users",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-flask",
+              "name": "flask",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-v1-users-1eslzl",
+              "name": "GET /v1/users",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "fn-get-users-1eslzl",
+          "line_range": {
+            "end": 27,
+            "start": 23
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 8a01cafb1360164f"
+            }
+          },
+          "name": "get_users",
+          "signature": "def get_users()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis 840e71a14281ae62",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            },
+            {
+              "id": "fn-get-db-1eslzl",
+              "name": "get_db",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-get-users-1eslzl",
+              "name": "get_users",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "app.py",
+          "id": "fn-list-users-1eslzl",
+          "line_range": {
+            "end": 20,
+            "start": 12
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 840e71a14281ae62"
+            }
+          },
+          "name": "list_users",
+          "signature": "def list_users()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis e5a12613ea9484aa",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 0,
+          "file_path": "app.py",
+          "id": "mod-app-1eslzl",
+          "importCount": 2,
+          "language": "Python",
+          "line_range": {
+            "end": 54,
+            "start": 1
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis e5a12613ea9484aa"
+            }
+          },
+          "name": "app.py",
+          "type": "Module"
+        },
+        {
+          "ai_analysis": "Fixture analysis 1b9114f7b2f71daf",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "USES",
+              "type": "Service"
+            },
+            {
+              "id": "fn-get-users-1eslzl",
+              "name": "get_users",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-1eslzl",
+              "name": "create_user",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-flask",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 1b9114f7b2f71daf"
+            }
+          },
+          "name": "flask",
+          "package_name": "flask",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "3.0.0"
+        },
+        {
+          "ai_analysis": "Fixture analysis 6d63e4d124969fe3",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "USES",
+              "type": "Service"
+            },
+            {
+              "id": "fn-get-db-1eslzl",
+              "name": "get_db",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-psycopg2",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 6d63e4d124969fe3"
+            }
+          },
+          "name": "psycopg2",
+          "package_name": "psycopg2",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "unspecified"
+        },
+        {
+          "ai_analysis": "Fixture analysis f713b36ce6bd406b",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-flask-app",
+              "name": "flask-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-psycopg2-binary",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis f713b36ce6bd406b"
+            }
+          },
+          "name": "psycopg2-binary",
+          "package_name": "psycopg2-binary",
+          "registry": "pip",
+          "type": "ExternalPackage",
+          "version": "2.9.9"
+        },
+        {
+          "ai_analysis": "Fixture analysis dfa028e85620d5b2",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-get-db-1eslzl",
+              "name": "get_db",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-list-users-1eslzl",
+              "name": "list_users",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-get-users-1eslzl",
+              "name": "get_users",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-create-user-1eslzl",
+              "name": "create_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-user-1eslzl",
+              "name": "delete_user",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "api-get-v1-users-1eslzl",
+              "name": "GET /v1/users",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-post-v1-users-1eslzl",
+              "name": "POST /v1/users",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-delete-v1-users-user-id-1eslzl",
+              "name": "DELETE /v1/users/:user_id",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "pkg-flask",
+              "name": "flask",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-psycopg2-binary",
+              "name": "psycopg2-binary",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-psycopg2",
+              "name": "psycopg2",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-app-1eslzl",
+              "name": "app.py",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "doc-requirements-txt-1iy8so",
+              "name": "requirements.txt",
+              "relationship": "CONTAINS",
+              "type": "Document"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/flask-app",
+          "id": "srv-flask-app",
+          "language": "Python",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis dfa028e85620d5b2"
+            }
+          },
+          "name": "flask-app",
+          "port": null,
+          "type": "Service"
+        }
+      ]
+    },
+    "enrichment": {
+      "analyzed": 0,
+      "failed": 15,
+      "reason": "Sarvam API key is missing",
+      "total": 15
+    },
+    "error": null,
+    "framework_by_file": {
+      "app.py": {
+        "confidence": 1,
+        "framework": "flask",
+        "signals": [
+          "imports 'flask'",
+          "3 @app/@router decorator route(s)",
+          "constructs Flask()",
+          "uses Flask helpers (render_template/jsonify/request.args)",
+          "flask present in requirements/pyproject"
+        ]
+      }
+    },
+    "index_id": "fixture-index",
+    "job_id": "<job UUID>",
+    "nodes": [
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-delete-user-1eslzl",
+            "name": "delete_user",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "app.py",
+        "id": "api-delete-v1-users-user-id-1eslzl",
+        "line_range": {
+          "end": 53,
+          "start": 44
+        },
+        "method": "DELETE",
+        "name": "DELETE /v1/users/:user_id",
+        "path": "/v1/users/:user_id",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-get-users-1eslzl",
+            "name": "get_users",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "app.py",
+        "id": "api-get-v1-users-1eslzl",
+        "line_range": {
+          "end": 27,
+          "start": 23
+        },
+        "method": "GET",
+        "name": "GET /v1/users",
+        "path": "/v1/users",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-create-user-1eslzl",
+            "name": "create_user",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "app.py",
+        "id": "api-post-v1-users-1eslzl",
+        "line_range": {
+          "end": 41,
+          "start": 30
+        },
+        "method": "POST",
+        "name": "POST /v1/users",
+        "path": "/v1/users",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "columns": [],
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-list-users-1eslzl",
+            "name": "list_users",
+            "relationship": "READS_FROM",
+            "type": "Function"
+          },
+          {
+            "id": "fn-create-user-1eslzl",
+            "name": "create_user",
+            "relationship": "WRITES_TO",
+            "type": "Function"
+          },
+          {
+            "id": "fn-delete-user-1eslzl",
+            "name": "delete_user",
+            "relationship": "WRITES_TO",
+            "type": "Function"
+          }
+        ],
+        "engine": "PostgreSQL",
+        "file_path": "app.py",
+        "id": "db-users",
+        "line_range": {
+          "end": 16,
+          "start": 16
+        },
+        "name": "users",
+        "type": "DBTable"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "docKind": "text",
+        "file_path": "requirements.txt",
+        "id": "doc-requirements-txt-1iy8so",
+        "line_range": {
+          "end": 3,
+          "start": 1
+        },
+        "name": "requirements.txt",
+        "title": "requirements.txt",
+        "type": "Document"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "WRITES_TO",
+            "type": "DBTable"
+          },
+          {
+            "id": "fn-get-db-1eslzl",
+            "name": "get_db",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "pkg-flask",
+            "name": "flask",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-post-v1-users-1eslzl",
+            "name": "POST /v1/users",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "app.py",
+        "id": "fn-create-user-1eslzl",
+        "line_range": {
+          "end": 41,
+          "start": 30
+        },
+        "name": "create_user",
+        "signature": "def create_user()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "WRITES_TO",
+            "type": "DBTable"
+          },
+          {
+            "id": "fn-get-db-1eslzl",
+            "name": "get_db",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-delete-v1-users-user-id-1eslzl",
+            "name": "DELETE /v1/users/:user_id",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "app.py",
+        "id": "fn-delete-user-1eslzl",
+        "line_range": {
+          "end": 53,
+          "start": 44
+        },
+        "name": "delete_user",
+        "signature": "def delete_user(user_id)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "pkg-psycopg2",
+            "name": "psycopg2",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-list-users-1eslzl",
+            "name": "list_users",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-create-user-1eslzl",
+            "name": "create_user",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-delete-user-1eslzl",
+            "name": "delete_user",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "file_path": "app.py",
+        "id": "fn-get-db-1eslzl",
+        "line_range": {
+          "end": 9,
+          "start": 7
+        },
+        "name": "get_db",
+        "signature": "def get_db()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "fn-list-users-1eslzl",
+            "name": "list_users",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "pkg-flask",
+            "name": "flask",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-get-v1-users-1eslzl",
+            "name": "GET /v1/users",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "app.py",
+        "id": "fn-get-users-1eslzl",
+        "line_range": {
+          "end": 27,
+          "start": 23
+        },
+        "name": "get_users",
+        "signature": "def get_users()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "READS_FROM",
+            "type": "DBTable"
+          },
+          {
+            "id": "fn-get-db-1eslzl",
+            "name": "get_db",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-get-users-1eslzl",
+            "name": "get_users",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "file_path": "app.py",
+        "id": "fn-list-users-1eslzl",
+        "line_range": {
+          "end": 20,
+          "start": 12
+        },
+        "name": "list_users",
+        "signature": "def list_users()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "exportCount": 0,
+        "file_path": "app.py",
+        "id": "mod-app-1eslzl",
+        "importCount": 2,
+        "language": "Python",
+        "line_range": {
+          "end": 54,
+          "start": 1
+        },
+        "name": "app.py",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "USES",
+            "type": "Service"
+          },
+          {
+            "id": "fn-get-users-1eslzl",
+            "name": "get_users",
+            "relationship": "USES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-create-user-1eslzl",
+            "name": "create_user",
+            "relationship": "USES",
+            "type": "Function"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-flask",
+        "line_range": null,
+        "name": "flask",
+        "package_name": "flask",
+        "registry": "pip",
+        "type": "ExternalPackage",
+        "version": "3.0.0"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "USES",
+            "type": "Service"
+          },
+          {
+            "id": "fn-get-db-1eslzl",
+            "name": "get_db",
+            "relationship": "USES",
+            "type": "Function"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-psycopg2",
+        "line_range": null,
+        "name": "psycopg2",
+        "package_name": "psycopg2",
+        "registry": "pip",
+        "type": "ExternalPackage",
+        "version": "unspecified"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-flask-app",
+            "name": "flask-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-psycopg2-binary",
+        "line_range": null,
+        "name": "psycopg2-binary",
+        "package_name": "psycopg2-binary",
+        "registry": "pip",
+        "type": "ExternalPackage",
+        "version": "2.9.9"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-get-db-1eslzl",
+            "name": "get_db",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-list-users-1eslzl",
+            "name": "list_users",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-get-users-1eslzl",
+            "name": "get_users",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-create-user-1eslzl",
+            "name": "create_user",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-delete-user-1eslzl",
+            "name": "delete_user",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "api-get-v1-users-1eslzl",
+            "name": "GET /v1/users",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-post-v1-users-1eslzl",
+            "name": "POST /v1/users",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-delete-v1-users-user-id-1eslzl",
+            "name": "DELETE /v1/users/:user_id",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "CONTAINS",
+            "type": "DBTable"
+          },
+          {
+            "id": "pkg-flask",
+            "name": "flask",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-psycopg2-binary",
+            "name": "psycopg2-binary",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-psycopg2",
+            "name": "psycopg2",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "mod-app-1eslzl",
+            "name": "app.py",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          },
+          {
+            "id": "doc-requirements-txt-1iy8so",
+            "name": "requirements.txt",
+            "relationship": "CONTAINS",
+            "type": "Document"
+          }
+        ],
+        "direct_dependents": [],
+        "file_path": null,
+        "git_repo": "<fixture:flask-app>",
+        "id": "srv-flask-app",
+        "language": "Python",
+        "line_range": null,
+        "name": "flask-app",
+        "port": null,
+        "type": "Service"
+      }
+    ],
+    "nodesAnalyzed": 0,
+    "progress": {
+      "fraction": 1
+    },
+    "repo_url": "<fixture:flask-app>",
+    "reports": {
+      "verification": {
+        "checked": 15,
+        "counts": {},
+        "issues": [],
+        "passed": true,
+        "quarantinedIds": []
+      }
+    },
+    "status": "completed",
+    "summary": {
+      "classes": 0,
+      "db_tables": 1,
+      "dependencies": 3,
+      "endpoints": 3,
+      "functions": 5,
+      "modules": 1,
+      "services": 1,
+      "total_components": 15
+    },
+    "truncations": [],
+    "updated_at": "<ISO timestamp>"
+  }
+}

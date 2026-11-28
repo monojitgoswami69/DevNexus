@@ -1,10 +1,27 @@
 {
-  "extends": "../DevGraph_AI-backend/tsconfig.json",
   "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["esnext"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "rootDir": "..",
     "baseUrl": "..",
-    "paths": { "@/*": ["DevGraph_AI-backend/src/*"] },
-    "incremental": false
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "incremental": false,
+    "paths": {
+      "@/*": ["devatlas-worker/src/*"],
+      "@shared/*": ["shared/*"]
+    }
   },
-  "include": ["src/**/*.ts", "test/**/*.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.mts", "../shared/**/*.ts"],
+  "exclude": ["node_modules"]
 }

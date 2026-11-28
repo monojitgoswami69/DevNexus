@@ -1,0 +1,11 @@
+{
+  "name": "nextjs-fixture-app",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "next": "^16.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "pg": "^3.4.0"
+  }
+}

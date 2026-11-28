@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, readdir, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
+import { WORKER_JOB_STATUSES, type WorkerJobStatus } from "../../shared/job-wire";
 import { cloneGithub, collectRepository, RepositoryError, type Compatibility } from "./repository";
 import { buildStaticGraph, type StaticGraph } from "./static-graph";
 import { enrichGraph } from "./enrichment";
 
-type Status = "queued" | "running" | "graph_built" | "analyzing" | "completed" | "failed" | "cancelled";
+type Status = WorkerJobStatus;
 type Coverage = Awaited<ReturnType<typeof enrichGraph>>;
 export type Job = {
   job_id: string;
@@ -41,7 +42,7 @@ type WorkerOptions = {
 export const jobIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const terminal = (status: Status) => status === "completed" || status === "failed" || status === "cancelled";
 const reportedStatus = (status: Status) => status === "graph_built" || terminal(status);
-const jobStatuses: ReadonlySet<string> = new Set(["queued", "running", "graph_built", "analyzing", "completed", "failed", "cancelled"]);
+const jobStatuses: ReadonlySet<string> = new Set(WORKER_JOB_STATUSES);
 const interrupted = "Indexing was interrupted by a worker restart.";
 const reportAttempts = 3;
 

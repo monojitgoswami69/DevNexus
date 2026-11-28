@@ -1,0 +1,406 @@
+{
+  "analyzeAccepted": {
+    "body": {
+      "created_at": "string",
+      "error": "null",
+      "index_id": "string",
+      "job_id": "string",
+      "poll": "string",
+      "progress": {
+        "fraction": "number"
+      },
+      "repo_url": "string",
+      "status": "string",
+      "updated_at": "string"
+    },
+    "status": 202
+  },
+  "analyzeInvalid": {
+    "body": {
+      "error": "string"
+    },
+    "status": 400
+  },
+  "analyzeResult": {
+    "body": {
+      "commitsProcessed": "number",
+      "compatibility": {
+        "fraction": "number",
+        "source_files": "number",
+        "supported_files": "number",
+        "threshold": "number"
+      },
+      "created_at": "string",
+      "detected_framework": {
+        "confidence": "number",
+        "framework": "string"
+      },
+      "edges": [
+        {
+          "id": "string",
+          "label": "string",
+          "provenance": "string",
+          "source": "string",
+          "target": "string"
+        }
+      ],
+      "enrichment": {
+        "analyzed": "number",
+        "failed": "number",
+        "reason": "string",
+        "total": "number"
+      },
+      "error": "null",
+      "index_id": "string",
+      "job_id": "string",
+      "nodes": [
+        {
+          "ai_analysis": "string",
+          "columns": [
+            {
+              "data_type": "string",
+              "name": "string"
+            }
+          ],
+          "commit_history": [],
+          "engine": "string",
+          "file_path": "string",
+          "id": "string",
+          "line_range": {
+            "end": "number",
+            "start": "number"
+          },
+          "name": "string",
+          "type": "string"
+        },
+        {
+          "ai_analysis": "string",
+          "commit_history": [],
+          "complexity": "number",
+          "file_path": "string",
+          "id": "string",
+          "line_range": {
+            "end": "number",
+            "start": "number"
+          },
+          "name": "string",
+          "signature": "string",
+          "tested_by": [],
+          "type": "string",
+          "visibility": "string"
+        },
+        {
+          "ai_analysis": "string",
+          "commit_history": [],
+          "exportCount": "number",
+          "file_path": "string",
+          "id": "string",
+          "importCount": "number",
+          "language": "string",
+          "line_range": {
+            "end": "number",
+            "start": "number"
+          },
+          "name": "string",
+          "type": "string"
+        },
+        {
+          "ai_analysis": "string",
+          "commit_history": [],
+          "extends": "string",
+          "file_path": "string",
+          "id": "string",
+          "line_range": {
+            "end": "number",
+            "start": "number"
+          },
+          "name": "string",
+          "type": "string",
+          "visibility": "string"
+        },
+        {
+          "ai_analysis": "string",
+          "commit_history": [],
+          "file_path": "null",
+          "git_repo": "string",
+          "id": "string",
+          "language": "string",
+          "line_range": "null",
+          "name": "string",
+          "port": "null",
+          "type": "string"
+        },
+        {
+          "ai_analysis": "string",
+          "commit_history": [],
+          "file_path": "null",
+          "id": "string",
+          "line_range": "null",
+          "name": "string",
+          "package_name": "string",
+          "registry": "string",
+          "type": "string",
+          "version": "string"
+        },
+        {
+          "ai_analysis": "string",
+          "commit_history": [],
+          "file_path": "string",
+          "id": "string",
+          "line_range": {
+            "end": "number",
+            "start": "number"
+          },
+          "method": "string",
+          "name": "string",
+          "path": "string",
+          "type": "string"
+        }
+      ],
+      "nodesAnalyzed": "number",
+      "progress": {
+        "fraction": "number"
+      },
+      "repo_url": "string",
+      "status": "string",
+      "summary": {
+        "classes": "number",
+        "db_tables": "number",
+        "dependencies": "number",
+        "endpoints": "number",
+        "functions": "number",
+        "modules": "number",
+        "services": "number",
+        "total_components": "number"
+      },
+      "truncations": [],
+      "updated_at": "string"
+    },
+    "status": 200
+  },
+  "chatDemo": {
+    "body": {
+      "answer": "string",
+      "highlightedNodeId": "string",
+      "resolvedNodes": [
+        {
+          "id": "string",
+          "name": "string",
+          "type": "string"
+        }
+      ],
+      "toolCalls": [
+        {
+          "args": {
+            "id": "string"
+          },
+          "name": "string",
+          "result": [
+            {
+              "file_path": "null",
+              "hop_distance": "number",
+              "id": "string",
+              "name": "string",
+              "relationship": "string",
+              "type": "string",
+              "via_node_id": "string"
+            },
+            {
+              "file_path": "string",
+              "hop_distance": "number",
+              "id": "string",
+              "name": "string",
+              "relationship": "string",
+              "type": "string",
+              "via_node_id": "string"
+            }
+          ]
+        },
+        {
+          "args": {
+            "id": "string"
+          },
+          "name": "string",
+          "result": {
+            "ai_analysis": "string",
+            "commit_history": [],
+            "complexity": "number",
+            "direct_dependencies": [
+              {
+                "id": "string",
+                "name": "string",
+                "relationship": "string",
+                "type": "string"
+              }
+            ],
+            "direct_dependents": [
+              {
+                "id": "string",
+                "name": "string",
+                "relationship": "string",
+                "type": "string"
+              }
+            ],
+            "file_path": "string",
+            "id": "string",
+            "line_range": {
+              "end": "number",
+              "start": "number"
+            },
+            "name": "string",
+            "signature": "string",
+            "tested_by": [
+              "string"
+            ],
+            "type": "string",
+            "visibility": "string"
+          }
+        },
+        {
+          "args": {
+            "reason": "string"
+          },
+          "name": "string",
+          "result": {
+            "graphNodes": "number"
+          }
+        }
+      ]
+    },
+    "status": 200
+  },
+  "chatIndexed": {
+    "body": {
+      "answer": "string",
+      "highlightedNodeId": "string",
+      "resolvedNodes": [
+        {
+          "id": "string",
+          "name": "string",
+          "type": "string"
+        }
+      ],
+      "toolCalls": [
+        {
+          "args": {
+            "id": "string"
+          },
+          "name": "string",
+          "result": [
+            {
+              "ai_analysis": "string",
+              "file_path": "null",
+              "id": "string",
+              "name": "string",
+              "relationship": "string",
+              "type": "string"
+            },
+            {
+              "ai_analysis": "string",
+              "file_path": "string",
+              "id": "string",
+              "name": "string",
+              "relationship": "string",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "args": {
+            "id": "string"
+          },
+          "name": "string",
+          "result": {
+            "ai_analysis": "string",
+            "commit_history": [],
+            "complexity": "number",
+            "direct_dependencies": [
+              {
+                "id": "string",
+                "name": "string",
+                "relationship": "string",
+                "type": "string"
+              }
+            ],
+            "direct_dependents": [
+              {
+                "id": "string",
+                "name": "string",
+                "relationship": "string",
+                "type": "string"
+              }
+            ],
+            "file_path": "string",
+            "id": "string",
+            "line_range": {
+              "end": "number",
+              "start": "number"
+            },
+            "name": "string",
+            "signature": "string",
+            "tested_by": [],
+            "type": "string",
+            "visibility": "string"
+          }
+        },
+        {
+          "args": {
+            "reason": "string"
+          },
+          "name": "string",
+          "result": {
+            "graphNodes": "number"
+          }
+        }
+      ]
+    },
+    "status": 200
+  },
+  "chatInvalid": {
+    "body": {
+      "error": "string"
+    },
+    "status": 400
+  },
+  "indexCreated": {
+    "body": {
+      "id": "string",
+      "isDemoRepo": "boolean",
+      "isOwner": "boolean",
+      "lastIndexed": "string",
+      "name": "string",
+      "nodesCount": "string",
+      "progress": "number",
+      "shareCode": "string",
+      "status": "string",
+      "url": "string",
+      "visibility": "string"
+    },
+    "status": 200
+  },
+  "indexes": {
+    "body": [
+      {
+        "id": "string",
+        "isDemoRepo": "boolean",
+        "isOwner": "boolean",
+        "lastIndexed": "string",
+        "name": "string",
+        "nodesCount": "string",
+        "progress": "number",
+        "shareCode": "string",
+        "status": "string",
+        "url": "string",
+        "visibility": "string"
+      }
+    ],
+    "status": 200
+  },
+  "mode": {
+    "body": {
+      "github": "boolean",
+      "local": "boolean"
+    },
+    "status": 200
+  }
+}

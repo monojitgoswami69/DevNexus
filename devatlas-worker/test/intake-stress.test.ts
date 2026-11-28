@@ -1,14 +1,12 @@
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { parseGraphData } from "../../shared/graph-validation";
 import { collectRepository, maxSourceFiles } from "../src/repository";
 import { buildStaticGraph } from "../src/static-graph";
 
-const require = createRequire(import.meta.url);
-const { parseGraphData } = require("../../lib/graphValidation.ts") as typeof import("../../lib/graphValidation");
 const signal = () => new AbortController().signal;
 
 test("the intake cap retains production source and reports skipped files", async t => {

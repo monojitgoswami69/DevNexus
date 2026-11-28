@@ -8,15 +8,15 @@ import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const backend = fileURLToPath(new URL('../DevGraph_AI-backend/', import.meta.url));
-const gold = join(backend, 'fixtures', '__gold__');
+const worker = fileURLToPath(new URL('../devatlas-worker/', import.meta.url));
+const gold = join(worker, 'fixtures', '__gold__');
 const args = process.argv.slice(2);
 const candidate = args.length === 3 && args[0] === '--candidate';
 assert.ok(candidate || !args.length, 'Usage: verify-gold.mts [--candidate fixture existing-output-directory]');
 const fixture = args[1];
 const destination = candidate ? realpathSync(args[2]!) : undefined;
 if (destination) {
-  const protectedDir = realpathSync(join(backend, 'fixtures'));
+  const protectedDir = realpathSync(join(worker, 'fixtures'));
   assert.ok(destination !== protectedDir && !destination.startsWith(protectedDir + sep), 'Write candidates outside the fixtures tree');
   assert.ok(fixture && /^[\w-]+$/.test(fixture) && fixture !== '__gold__', 'Expected a fixture directory name');
 }
@@ -27,10 +27,10 @@ function capture(label: string) {
   const output = join(scratch, 'output');
   mkdirSync(output, { recursive: true });
   execFileSync(process.execPath, ['--import', 'tsx', 'scripts/gold-pipeline.mts', scratch, output, ...(candidate && fixture ? [fixture] : [])], {
-    cwd: backend, stdio: ['ignore', 'pipe', 'inherit'], timeout: 90_000,
+    cwd: worker, stdio: ['ignore', 'pipe', 'inherit'], timeout: 90_000,
     env: { PATH: process.env.PATH, HOME: scratch, SystemRoot: process.env.SystemRoot, TZ: 'UTC', LC_ALL: 'C',
       GIT_CONFIG_NOSYSTEM: '1', GIT_CEILING_DIRECTORIES: scratch, NODE_ENV: 'test',
-      DEVGRAPH_DISABLE_DOTENV: '1', DEVGRAPH_LOCAL_ANALYSIS: '1', GEMINI_API_KEYS: 'synthetic-test-key',
+      DEVGRAPH_DISABLE_DOTENV: '1', DEVGRAPH_LOCAL_ANALYSIS: '1', SARVAM_API_KEY: '',
       AUTH_SECRET: 'synthetic-gold-session-secret' },
   });
   return output;

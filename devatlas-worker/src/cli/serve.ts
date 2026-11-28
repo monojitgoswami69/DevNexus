@@ -59,11 +59,8 @@ async function stageWebApp(directory: string) {
   // Next reads dotenv files relative to the project. This project contains only
   // web sources and dependencies, so it cannot inherit the checkout's dotenv.
   const files = [
-    "app", "components", "lib", "public", "auth.ts", "next.config.mjs",
+    "app", "components", "lib", "public", "shared", "auth.ts", "next.config.mjs",
     "package.json", "package-lock.json", "postcss.config.js", "tailwind.config.js", "tsconfig.json",
-    "DevGraph_AI-backend/src/lib/http-methods.ts",
-    "DevGraph_AI-backend/src/lib/relationships.ts",
-    "devatlas-worker/src/compact-graph.ts", "devatlas-worker/src/graph-limits.ts",
   ];
   await Promise.all([
     ...files.map(async file => {
@@ -127,7 +124,7 @@ function webReady(value: unknown) {
 }
 
 async function prepareDemo(origin: string, signal: AbortSignal) {
-  const localPath = join(root, "DevGraph_AI-backend", "fixtures", "complex-app");
+  const localPath = join(workerRoot, "fixtures", "complex-app");
   async function post(path: string, payload: Record<string, string>) {
     const response = await fetch(`${origin}${path}`, {
       method: "POST",

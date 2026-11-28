@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { parseArgs, stripVTControlCharacters } from "node:util";
-import { compactGraph } from "../compact-graph";
+import { compactGraph } from "../../../shared/compact-graph";
 import { analyzeRepository } from "./analyze";
 import { answerGraphQuestion, hasSarvamKey } from "./chat";
 import { initConfig, loadConfig } from "./config";

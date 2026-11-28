@@ -1,6 +1,6 @@
 import { stdin, stdout } from 'node:process';
 import { createInterface, emitKeypressEvents, type Key } from 'node:readline';
-import type { GraphData, GraphEdge, GraphNode } from '../../../lib/graph/types';
+import type { GraphData, GraphEdge, GraphNode } from '../../../shared/graph-types';
 import { answerGraphQuestion } from './chat';
 
 type View = 'browse' | 'node' | 'upstream' | 'downstream' | 'chat';

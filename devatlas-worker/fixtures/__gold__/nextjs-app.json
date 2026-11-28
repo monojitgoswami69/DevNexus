@@ -1,0 +1,6145 @@
+{
+  "stage1": {
+    "failures": [],
+    "parsed": [
+      {
+        "classes": [],
+        "components": [],
+        "exports": [
+          {
+            "filePath": "app/api/users/[id]/route.ts",
+            "kind": "named",
+            "line": 4,
+            "name": "GET"
+          },
+          {
+            "filePath": "app/api/users/[id]/route.ts",
+            "kind": "named",
+            "line": 13,
+            "name": "DELETE"
+          }
+        ],
+        "file": {
+          "content": "import { NextRequest, NextResponse } from 'next/server';\nimport { getUserById, deleteUser } from '@/lib/db';\n\nexport async function GET(\n  _request: NextRequest,\n  { params }: { params: { id: string } },\n) {\n  const user = await getUserById(params.id);\n  if (!user) return NextResponse.json({ error: 'not found' }, { status: 404 });\n  return NextResponse.json(user);\n}\n\nexport async function DELETE(\n  _request: NextRequest,\n  { params }: { params: { id: string } },\n) {\n  await deleteUser(params.id);\n  return new NextResponse(null, { status: 204 });\n}\n",
+          "language": "typescript",
+          "lineCount": 20,
+          "path": "app/api/users/[id]/route.ts"
+        },
+        "framework": "unknown",
+        "functions": [
+          {
+            "callees": [
+              "getUserById",
+              "NextResponse.json"
+            ],
+            "className": null,
+            "cyclomatic": 2,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "app/api/users/[id]/route.ts",
+            "isAsync": true,
+            "isExported": true,
+            "js": {
+              "calls": [
+                {
+                  "kind": "import",
+                  "member": "getUserById",
+                  "source": "@/lib/db"
+                }
+              ],
+              "declaration": 117,
+              "exportedNames": [
+                "GET"
+              ]
+            },
+            "jsScope": {
+              "isMethod": false,
+              "parentPath": [],
+              "path": [
+                "GET@3:7"
+              ]
+            },
+            "name": "GET",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "_request",
+                "typeAnnotation": "NextRequest"
+              },
+              {
+                "defaultExpr": null,
+                "name": "{ params }",
+                "typeAnnotation": "{ params: { id: string } }"
+              }
+            ],
+            "signature": "async function GET( _request: NextRequest, { params }: { params: { id: string } }, )",
+            "span": {
+              "end": 11,
+              "start": 4
+            }
+          },
+          {
+            "callees": [
+              "deleteUser"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "app/api/users/[id]/route.ts",
+            "isAsync": true,
+            "isExported": true,
+            "js": {
+              "calls": [
+                {
+                  "kind": "import",
+                  "member": "deleteUser",
+                  "source": "@/lib/db"
+                }
+              ],
+              "declaration": 377,
+              "exportedNames": [
+                "DELETE"
+              ]
+            },
+            "jsScope": {
+              "isMethod": false,
+              "parentPath": [],
+              "path": [
+                "DELETE@12:7"
+              ]
+            },
+            "name": "DELETE",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "_request",
+                "typeAnnotation": "NextRequest"
+              },
+              {
+                "defaultExpr": null,
+                "name": "{ params }",
+                "typeAnnotation": "{ params: { id: string } }"
+              }
+            ],
+            "signature": "async function DELETE( _request: NextRequest, { params }: { params: { id: string } }, )",
+            "span": {
+              "end": 19,
+              "start": 13
+            }
+          }
+        ],
+        "imports": [
+          {
+            "filePath": "app/api/users/[id]/route.ts",
+            "isExternal": true,
+            "isRequire": false,
+            "jsBindings": [
+              {
+                "imported": "NextRequest",
+                "local": "NextRequest"
+              },
+              {
+                "imported": "NextResponse",
+                "local": "NextResponse"
+              }
+            ],
+            "names": [
+              "NextRequest",
+              "NextResponse"
+            ],
+            "source": "next/server",
+            "span": {
+              "end": 1,
+              "start": 1
+            }
+          },
+          {
+            "filePath": "app/api/users/[id]/route.ts",
+            "isExternal": false,
+            "isRequire": false,
+            "jsBindings": [
+              {
+                "imported": "getUserById",
+                "local": "getUserById"
+              },
+              {
+                "imported": "deleteUser",
+                "local": "deleteUser"
+              }
+            ],
+            "names": [
+              "getUserById",
+              "deleteUser"
+            ],
+            "source": "@/lib/db",
+            "span": {
+              "end": 2,
+              "start": 2
+            }
+          }
+        ],
+        "jobs": [],
+        "parseErrors": [],
+        "routes": [
+          {
+            "decoratedFunctionName": "GET",
+            "filePath": "app/api/users/[id]/route.ts",
+            "handlerNames": [
+              "GET"
+            ],
+            "hasInlineHandler": false,
+            "method": "GET",
+            "receiver": "nextjs",
+            "routePath": "/api/users/:id",
+            "span": {
+              "end": 11,
+              "start": 4
+            }
+          },
+          {
+            "decoratedFunctionName": "DELETE",
+            "filePath": "app/api/users/[id]/route.ts",
+            "handlerNames": [
+              "DELETE"
+            ],
+            "hasInlineHandler": false,
+            "method": "DELETE",
+            "receiver": "nextjs",
+            "routePath": "/api/users/:id",
+            "span": {
+              "end": 19,
+              "start": 13
+            }
+          }
+        ],
+        "tableAccesses": [],
+        "tableDefinitions": [],
+        "types": []
+      },
+      {
+        "classes": [],
+        "components": [],
+        "exports": [
+          {
+            "filePath": "app/api/users/route.ts",
+            "kind": "named",
+            "line": 4,
+            "name": "GET"
+          },
+          {
+            "filePath": "app/api/users/route.ts",
+            "kind": "named",
+            "line": 9,
+            "name": "POST"
+          }
+        ],
+        "file": {
+          "content": "import { NextRequest, NextResponse } from 'next/server';\nimport { getUsers, createUser } from '@/lib/db';\n\nexport async function GET() {\n  const users = await getUsers();\n  return NextResponse.json(users);\n}\n\nexport async function POST(request: NextRequest) {\n  const body = await request.json();\n  const user = await createUser(body.email);\n  return NextResponse.json(user, { status: 201 });\n}\n",
+          "language": "typescript",
+          "lineCount": 14,
+          "path": "app/api/users/route.ts"
+        },
+        "framework": "unknown",
+        "functions": [
+          {
+            "callees": [
+              "getUsers",
+              "NextResponse.json"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "app/api/users/route.ts",
+            "isAsync": true,
+            "isExported": true,
+            "js": {
+              "calls": [
+                {
+                  "kind": "import",
+                  "member": "getUsers",
+                  "source": "@/lib/db"
+                }
+              ],
+              "declaration": 114,
+              "exportedNames": [
+                "GET"
+              ]
+            },
+            "jsScope": {
+              "isMethod": false,
+              "parentPath": [],
+              "path": [
+                "GET@3:7"
+              ]
+            },
+            "name": "GET",
+            "params": [],
+            "signature": "async function GET()",
+            "span": {
+              "end": 7,
+              "start": 4
+            }
+          },
+          {
+            "callees": [
+              "request.json",
+              "createUser",
+              "NextResponse.json"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "app/api/users/route.ts",
+            "isAsync": true,
+            "isExported": true,
+            "js": {
+              "calls": [
+                {
+                  "kind": "import",
+                  "member": "createUser",
+                  "source": "@/lib/db"
+                }
+              ],
+              "declaration": 216,
+              "exportedNames": [
+                "POST"
+              ]
+            },
+            "jsScope": {
+              "isMethod": false,
+              "parentPath": [],
+              "path": [
+                "POST@8:7"
+              ]
+            },
+            "name": "POST",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "request",
+                "typeAnnotation": "NextRequest"
+              }
+            ],
+            "signature": "async function POST(request: NextRequest)",
+            "span": {
+              "end": 13,
+              "start": 9
+            }
+          }
+        ],
+        "imports": [
+          {
+            "filePath": "app/api/users/route.ts",
+            "isExternal": true,
+            "isRequire": false,
+            "jsBindings": [
+              {
+                "imported": "NextRequest",
+                "local": "NextRequest"
+              },
+              {
+                "imported": "NextResponse",
+                "local": "NextResponse"
+              }
+            ],
+            "names": [
+              "NextRequest",
+              "NextResponse"
+            ],
+            "source": "next/server",
+            "span": {
+              "end": 1,
+              "start": 1
+            }
+          },
+          {
+            "filePath": "app/api/users/route.ts",
+            "isExternal": false,
+            "isRequire": false,
+            "jsBindings": [
+              {
+                "imported": "getUsers",
+                "local": "getUsers"
+              },
+              {
+                "imported": "createUser",
+                "local": "createUser"
+              }
+            ],
+            "names": [
+              "getUsers",
+              "createUser"
+            ],
+            "source": "@/lib/db",
+            "span": {
+              "end": 2,
+              "start": 2
+            }
+          }
+        ],
+        "jobs": [],
+        "parseErrors": [],
+        "routes": [
+          {
+            "decoratedFunctionName": "GET",
+            "filePath": "app/api/users/route.ts",
+            "handlerNames": [
+              "GET"
+            ],
+            "hasInlineHandler": false,
+            "method": "GET",
+            "receiver": "nextjs",
+            "routePath": "/api/users",
+            "span": {
+              "end": 7,
+              "start": 4
+            }
+          },
+          {
+            "decoratedFunctionName": "POST",
+            "filePath": "app/api/users/route.ts",
+            "handlerNames": [
+              "POST"
+            ],
+            "hasInlineHandler": false,
+            "method": "POST",
+            "receiver": "nextjs",
+            "routePath": "/api/users",
+            "span": {
+              "end": 13,
+              "start": 9
+            }
+          }
+        ],
+        "tableAccesses": [],
+        "tableDefinitions": [],
+        "types": []
+      },
+      {
+        "classes": [],
+        "components": [],
+        "exports": [
+          {
+            "filePath": "lib/db.ts",
+            "kind": "named",
+            "line": 5,
+            "name": "getUsers"
+          },
+          {
+            "filePath": "lib/db.ts",
+            "kind": "named",
+            "line": 10,
+            "name": "createUser"
+          },
+          {
+            "filePath": "lib/db.ts",
+            "kind": "named",
+            "line": 15,
+            "name": "getUserById"
+          },
+          {
+            "filePath": "lib/db.ts",
+            "kind": "named",
+            "line": 20,
+            "name": "deleteUser"
+          }
+        ],
+        "file": {
+          "content": "import { Pool } from 'pg';\n\nconst pool = new Pool({ connectionString: process.env.DATABASE_URL });\n\nexport async function getUsers() {\n  const { rows } = await pool.query('SELECT id, email FROM users');\n  return rows;\n}\n\nexport async function createUser(email: string) {\n  const { rows } = await pool.query('INSERT INTO users (email) VALUES ($1) RETURNING *', [email]);\n  return rows[0];\n}\n\nexport async function getUserById(id: string) {\n  const { rows } = await pool.query('SELECT * FROM users WHERE id = $1', [id]);\n  return rows[0];\n}\n\nexport async function deleteUser(id: string) {\n  await pool.query('DELETE FROM users WHERE id = $1', [id]);\n}\n",
+          "language": "typescript",
+          "lineCount": 23,
+          "path": "lib/db.ts"
+        },
+        "framework": "unknown",
+        "functions": [
+          {
+            "callees": [
+              "pool.query"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "lib/db.ts",
+            "isAsync": true,
+            "isExported": true,
+            "js": {
+              "calls": [],
+              "declaration": 107,
+              "exportedNames": [
+                "getUsers"
+              ]
+            },
+            "jsScope": {
+              "isMethod": false,
+              "parentPath": [],
+              "path": [
+                "getUsers@4:7"
+              ]
+            },
+            "name": "getUsers",
+            "params": [],
+            "signature": "async function getUsers()",
+            "span": {
+              "end": 8,
+              "start": 5
+            }
+          },
+          {
+            "callees": [
+              "pool.query"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "lib/db.ts",
+            "isAsync": true,
+            "isExported": true,
+            "js": {
+              "calls": [],
+              "declaration": 228,
+              "exportedNames": [
+                "createUser"
+              ]
+            },
+            "jsScope": {
+              "isMethod": false,
+              "parentPath": [],
+              "path": [
+                "createUser@9:7"
+              ]
+            },
+            "name": "createUser",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "email",
+                "typeAnnotation": "string"
+              }
+            ],
+            "signature": "async function createUser(email: string)",
+            "span": {
+              "end": 13,
+              "start": 10
+            }
+          },
+          {
+            "callees": [
+              "pool.query"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "lib/db.ts",
+            "isAsync": true,
+            "isExported": true,
+            "js": {
+              "calls": [],
+              "declaration": 398,
+              "exportedNames": [
+                "getUserById"
+              ]
+            },
+            "jsScope": {
+              "isMethod": false,
+              "parentPath": [],
+              "path": [
+                "getUserById@14:7"
+              ]
+            },
+            "name": "getUserById",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "id",
+                "typeAnnotation": "string"
+              }
+            ],
+            "signature": "async function getUserById(id: string)",
+            "span": {
+              "end": 18,
+              "start": 15
+            }
+          },
+          {
+            "callees": [
+              "pool.query"
+            ],
+            "className": null,
+            "cyclomatic": 1,
+            "decorators": [],
+            "docstring": null,
+            "filePath": "lib/db.ts",
+            "isAsync": true,
+            "isExported": true,
+            "js": {
+              "calls": [],
+              "declaration": 547,
+              "exportedNames": [
+                "deleteUser"
+              ]
+            },
+            "jsScope": {
+              "isMethod": false,
+              "parentPath": [],
+              "path": [
+                "deleteUser@19:7"
+              ]
+            },
+            "name": "deleteUser",
+            "params": [
+              {
+                "defaultExpr": null,
+                "name": "id",
+                "typeAnnotation": "string"
+              }
+            ],
+            "signature": "async function deleteUser(id: string)",
+            "span": {
+              "end": 22,
+              "start": 20
+            }
+          }
+        ],
+        "imports": [
+          {
+            "filePath": "lib/db.ts",
+            "isExternal": true,
+            "isRequire": false,
+            "jsBindings": [
+              {
+                "imported": "Pool",
+                "local": "Pool"
+              }
+            ],
+            "names": [
+              "Pool"
+            ],
+            "source": "pg",
+            "span": {
+              "end": 1,
+              "start": 1
+            }
+          }
+        ],
+        "jobs": [],
+        "parseErrors": [],
+        "routes": [],
+        "tableAccesses": [
+          {
+            "accessType": "READ",
+            "enclosingFunction": "getUsers",
+            "filePath": "lib/db.ts",
+            "line": 6,
+            "tableName": "users"
+          },
+          {
+            "accessType": "WRITE",
+            "enclosingFunction": "createUser",
+            "filePath": "lib/db.ts",
+            "line": 11,
+            "tableName": "users"
+          },
+          {
+            "accessType": "READ",
+            "enclosingFunction": "getUserById",
+            "filePath": "lib/db.ts",
+            "line": 16,
+            "tableName": "users"
+          },
+          {
+            "accessType": "WRITE",
+            "enclosingFunction": "deleteUser",
+            "filePath": "lib/db.ts",
+            "line": 21,
+            "tableName": "users"
+          }
+        ],
+        "tableDefinitions": [],
+        "types": []
+      }
+    ],
+    "skipped": [
+      "package.json"
+    ]
+  },
+  "stage2": {
+    "frameworkByFile": {
+      "app/api/users/[id]/route.ts": {
+        "confidence": 1,
+        "framework": "nextjs",
+        "signals": [
+          "imports 'next/server'",
+          "2 app/router.<method>() registration(s)",
+          "Next.js App Router route file (app/**/route.ts)",
+          "2 module export(s)",
+          "next present in package.json"
+        ]
+      },
+      "app/api/users/route.ts": {
+        "confidence": 1,
+        "framework": "nextjs",
+        "signals": [
+          "imports 'next/server'",
+          "2 app/router.<method>() registration(s)",
+          "Next.js App Router route file (app/**/route.ts)",
+          "2 module export(s)",
+          "next present in package.json"
+        ]
+      },
+      "lib/db.ts": {
+        "confidence": 0.6,
+        "framework": "nodejs",
+        "signals": [
+          "4 module export(s)",
+          "defines functions without route registration"
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "allowUnresolvedHandler": true,
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-delete-5wwjtr",
+              "name": "DELETE",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app/api/users/[id]/route.ts",
+          "id": "api-delete-api-users-id-5wwjtr",
+          "line_range": {
+            "end": 19,
+            "start": 13
+          },
+          "method": "DELETE",
+          "name": "DELETE /api/users/:id",
+          "path": "/api/users/:id",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "export async function DELETE(\n  _request: NextRequest,\n  { params }: { params: { id: string } },\n) {\n  await deleteUser(params.id);\n  return new NextResponse(null, { status: 204 });\n}",
+        "sourceFile": "app/api/users/[id]/route.ts"
+      },
+      {
+        "allowUnresolvedHandler": true,
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-get-5wwjtr",
+              "name": "GET",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app/api/users/[id]/route.ts",
+          "id": "api-get-api-users-id-5wwjtr",
+          "line_range": {
+            "end": 11,
+            "start": 4
+          },
+          "method": "GET",
+          "name": "GET /api/users/:id",
+          "path": "/api/users/:id",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "export async function GET(\n  _request: NextRequest,\n  { params }: { params: { id: string } },\n) {\n  const user = await getUserById(params.id);\n  if (!user) return NextResponse.json({ error: 'not found' }, { status: 404 });\n  return NextResponse.json(user);\n}",
+        "sourceFile": "app/api/users/[id]/route.ts"
+      },
+      {
+        "allowUnresolvedHandler": true,
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-get-y5ajkx",
+              "name": "GET",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app/api/users/route.ts",
+          "id": "api-get-api-users-y5ajkx",
+          "line_range": {
+            "end": 7,
+            "start": 4
+          },
+          "method": "GET",
+          "name": "GET /api/users",
+          "path": "/api/users",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "export async function GET() {\n  const users = await getUsers();\n  return NextResponse.json(users);\n}",
+        "sourceFile": "app/api/users/route.ts"
+      },
+      {
+        "allowUnresolvedHandler": true,
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-post-y5ajkx",
+              "name": "POST",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app/api/users/route.ts",
+          "id": "api-post-api-users-y5ajkx",
+          "line_range": {
+            "end": 13,
+            "start": 9
+          },
+          "method": "POST",
+          "name": "POST /api/users",
+          "path": "/api/users",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "export async function POST(request: NextRequest) {\n  const body = await request.json();\n  const user = await createUser(body.email);\n  return NextResponse.json(user, { status: 201 });\n}",
+        "sourceFile": "app/api/users/route.ts"
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "columns": [],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-getusers-1wj6ae",
+              "name": "getUsers",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            },
+            {
+              "id": "fn-createuser-1wj6ae",
+              "name": "createUser",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            },
+            {
+              "id": "fn-getuserbyid-1wj6ae",
+              "name": "getUserById",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            },
+            {
+              "id": "fn-deleteuser-1wj6ae",
+              "name": "deleteUser",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            }
+          ],
+          "engine": "PostgreSQL",
+          "file_path": "lib/db.ts",
+          "id": "db-users",
+          "line_range": {
+            "end": 6,
+            "start": 6
+          },
+          "name": "users",
+          "type": "DBTable"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "lib/db.ts"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-post-y5ajkx",
+              "name": "POST",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "lib/db.ts",
+          "id": "fn-createuser-1wj6ae",
+          "line_range": {
+            "end": 13,
+            "start": 10
+          },
+          "name": "createUser",
+          "signature": "async function createUser(email: string)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "export async function createUser(email: string) {\n  const { rows } = await pool.query('INSERT INTO users (email) VALUES ($1) RETURNING *', [email]);\n  return rows[0];\n}",
+        "sourceFile": "lib/db.ts"
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-deleteuser-1wj6ae",
+              "name": "deleteUser",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-delete-api-users-id-5wwjtr",
+              "name": "DELETE /api/users/:id",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app/api/users/[id]/route.ts",
+          "id": "fn-delete-5wwjtr",
+          "line_range": {
+            "end": 19,
+            "start": 13
+          },
+          "name": "DELETE",
+          "signature": "async function DELETE( _request: NextRequest, { params }: { params: { id: string } }, )",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "export async function DELETE(\n  _request: NextRequest,\n  { params }: { params: { id: string } },\n) {\n  await deleteUser(params.id);\n  return new NextResponse(null, { status: 204 });\n}",
+        "sourceFile": "app/api/users/[id]/route.ts"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-delete-5wwjtr",
+              "name": "DELETE",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "lib/db.ts",
+          "id": "fn-deleteuser-1wj6ae",
+          "line_range": {
+            "end": 22,
+            "start": 20
+          },
+          "name": "deleteUser",
+          "signature": "async function deleteUser(id: string)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "export async function deleteUser(id: string) {\n  await pool.query('DELETE FROM users WHERE id = $1', [id]);\n}",
+        "sourceFile": "lib/db.ts"
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 2,
+          "direct_dependencies": [
+            {
+              "id": "fn-getuserbyid-1wj6ae",
+              "name": "getUserById",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-next",
+              "name": "next",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-api-users-id-5wwjtr",
+              "name": "GET /api/users/:id",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app/api/users/[id]/route.ts",
+          "id": "fn-get-5wwjtr",
+          "line_range": {
+            "end": 11,
+            "start": 4
+          },
+          "name": "GET",
+          "signature": "async function GET( _request: NextRequest, { params }: { params: { id: string } }, )",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "export async function GET(\n  _request: NextRequest,\n  { params }: { params: { id: string } },\n) {\n  const user = await getUserById(params.id);\n  if (!user) return NextResponse.json({ error: 'not found' }, { status: 404 });\n  return NextResponse.json(user);\n}",
+        "sourceFile": "app/api/users/[id]/route.ts"
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-getusers-1wj6ae",
+              "name": "getUsers",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-next",
+              "name": "next",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-api-users-y5ajkx",
+              "name": "GET /api/users",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app/api/users/route.ts",
+          "id": "fn-get-y5ajkx",
+          "line_range": {
+            "end": 7,
+            "start": 4
+          },
+          "name": "GET",
+          "signature": "async function GET()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "export async function GET() {\n  const users = await getUsers();\n  return NextResponse.json(users);\n}",
+        "sourceFile": "app/api/users/route.ts"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-get-5wwjtr",
+              "name": "GET",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "lib/db.ts",
+          "id": "fn-getuserbyid-1wj6ae",
+          "line_range": {
+            "end": 18,
+            "start": 15
+          },
+          "name": "getUserById",
+          "signature": "async function getUserById(id: string)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "export async function getUserById(id: string) {\n  const { rows } = await pool.query('SELECT * FROM users WHERE id = $1', [id]);\n  return rows[0];\n}",
+        "sourceFile": "lib/db.ts"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-get-y5ajkx",
+              "name": "GET",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "lib/db.ts",
+          "id": "fn-getusers-1wj6ae",
+          "line_range": {
+            "end": 8,
+            "start": 5
+          },
+          "name": "getUsers",
+          "signature": "async function getUsers()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "export async function getUsers() {\n  const { rows } = await pool.query('SELECT id, email FROM users');\n  return rows;\n}",
+        "sourceFile": "lib/db.ts"
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-createuser-1wj6ae",
+              "name": "createUser",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-next",
+              "name": "next",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-post-api-users-y5ajkx",
+              "name": "POST /api/users",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app/api/users/route.ts",
+          "id": "fn-post-y5ajkx",
+          "line_range": {
+            "end": 13,
+            "start": 9
+          },
+          "name": "POST",
+          "signature": "async function POST(request: NextRequest)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "export async function POST(request: NextRequest) {\n  const body = await request.json();\n  const user = await createUser(body.email);\n  return NextResponse.json(user, { status: 201 });\n}",
+        "sourceFile": "app/api/users/route.ts"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "mod-route-5wwjtr",
+              "name": "route.ts",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-route-y5ajkx",
+              "name": "route.ts",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "exportCount": 4,
+          "file_path": "lib/db.ts",
+          "id": "mod-db-1wj6ae",
+          "importCount": 1,
+          "language": "TypeScript",
+          "line_range": {
+            "end": 23,
+            "start": 1
+          },
+          "name": "db.ts",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "lib/db.ts"
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "mod-db-1wj6ae",
+              "name": "db.ts",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 2,
+          "file_path": "app/api/users/[id]/route.ts",
+          "id": "mod-route-5wwjtr",
+          "importCount": 2,
+          "language": "TypeScript",
+          "line_range": {
+            "end": 20,
+            "start": 1
+          },
+          "name": "route.ts",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "app/api/users/[id]/route.ts"
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "mod-db-1wj6ae",
+              "name": "db.ts",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 2,
+          "file_path": "app/api/users/route.ts",
+          "id": "mod-route-y5ajkx",
+          "importCount": 2,
+          "language": "TypeScript",
+          "line_range": {
+            "end": 14,
+            "start": 1
+          },
+          "name": "route.ts",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "app/api/users/route.ts"
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "USES",
+              "type": "Service"
+            },
+            {
+              "id": "fn-get-5wwjtr",
+              "name": "GET",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-get-y5ajkx",
+              "name": "GET",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-post-y5ajkx",
+              "name": "POST",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-next",
+          "line_range": null,
+          "name": "next",
+          "package_name": "next",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^16.0.0"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-pg",
+          "line_range": null,
+          "name": "pg",
+          "package_name": "pg",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^3.4.0"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-react",
+          "line_range": null,
+          "name": "react",
+          "package_name": "react",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^19.0.0"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-react-dom",
+          "line_range": null,
+          "name": "react-dom",
+          "package_name": "react-dom",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^19.0.0"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-get-5wwjtr",
+              "name": "GET",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-5wwjtr",
+              "name": "DELETE",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-get-y5ajkx",
+              "name": "GET",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-post-y5ajkx",
+              "name": "POST",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-getusers-1wj6ae",
+              "name": "getUsers",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-createuser-1wj6ae",
+              "name": "createUser",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-getuserbyid-1wj6ae",
+              "name": "getUserById",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-deleteuser-1wj6ae",
+              "name": "deleteUser",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "api-get-api-users-id-5wwjtr",
+              "name": "GET /api/users/:id",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-delete-api-users-id-5wwjtr",
+              "name": "DELETE /api/users/:id",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-get-api-users-y5ajkx",
+              "name": "GET /api/users",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-post-api-users-y5ajkx",
+              "name": "POST /api/users",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "pkg-next",
+              "name": "next",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-react",
+              "name": "react",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-react-dom",
+              "name": "react-dom",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-pg",
+              "name": "pg",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-route-5wwjtr",
+              "name": "route.ts",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-route-y5ajkx",
+              "name": "route.ts",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-db-1wj6ae",
+              "name": "db.ts",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/nextjs-app",
+          "id": "srv-nextjs-app",
+          "language": "TypeScript",
+          "line_range": null,
+          "name": "nextjs-app",
+          "port": null,
+          "type": "Service"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      }
+    ],
+    "repoFramework": {
+      "confidence": 1,
+      "framework": "nextjs"
+    },
+    "truncations": []
+  },
+  "stage3": {
+    "nodes": [
+      {
+        "allowUnresolvedHandler": true,
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-delete-5wwjtr",
+              "name": "DELETE",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app/api/users/[id]/route.ts",
+          "id": "api-delete-api-users-id-5wwjtr",
+          "line_range": {
+            "end": 19,
+            "start": 13
+          },
+          "method": "DELETE",
+          "name": "DELETE /api/users/:id",
+          "path": "/api/users/:id",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "export async function DELETE(\n  _request: NextRequest,\n  { params }: { params: { id: string } },\n) {\n  await deleteUser(params.id);\n  return new NextResponse(null, { status: 204 });\n}",
+        "sourceFile": "app/api/users/[id]/route.ts"
+      },
+      {
+        "allowUnresolvedHandler": true,
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-get-5wwjtr",
+              "name": "GET",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app/api/users/[id]/route.ts",
+          "id": "api-get-api-users-id-5wwjtr",
+          "line_range": {
+            "end": 11,
+            "start": 4
+          },
+          "method": "GET",
+          "name": "GET /api/users/:id",
+          "path": "/api/users/:id",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "export async function GET(\n  _request: NextRequest,\n  { params }: { params: { id: string } },\n) {\n  const user = await getUserById(params.id);\n  if (!user) return NextResponse.json({ error: 'not found' }, { status: 404 });\n  return NextResponse.json(user);\n}",
+        "sourceFile": "app/api/users/[id]/route.ts"
+      },
+      {
+        "allowUnresolvedHandler": true,
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-get-y5ajkx",
+              "name": "GET",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app/api/users/route.ts",
+          "id": "api-get-api-users-y5ajkx",
+          "line_range": {
+            "end": 7,
+            "start": 4
+          },
+          "method": "GET",
+          "name": "GET /api/users",
+          "path": "/api/users",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "export async function GET() {\n  const users = await getUsers();\n  return NextResponse.json(users);\n}",
+        "sourceFile": "app/api/users/route.ts"
+      },
+      {
+        "allowUnresolvedHandler": true,
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-post-y5ajkx",
+              "name": "POST",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app/api/users/route.ts",
+          "id": "api-post-api-users-y5ajkx",
+          "line_range": {
+            "end": 13,
+            "start": 9
+          },
+          "method": "POST",
+          "name": "POST /api/users",
+          "path": "/api/users",
+          "type": "APIEndpoint"
+        },
+        "sourceExcerpt": "export async function POST(request: NextRequest) {\n  const body = await request.json();\n  const user = await createUser(body.email);\n  return NextResponse.json(user, { status: 201 });\n}",
+        "sourceFile": "app/api/users/route.ts"
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "columns": [],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-getusers-1wj6ae",
+              "name": "getUsers",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            },
+            {
+              "id": "fn-createuser-1wj6ae",
+              "name": "createUser",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            },
+            {
+              "id": "fn-getuserbyid-1wj6ae",
+              "name": "getUserById",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            },
+            {
+              "id": "fn-deleteuser-1wj6ae",
+              "name": "deleteUser",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            }
+          ],
+          "engine": "PostgreSQL",
+          "file_path": "lib/db.ts",
+          "id": "db-users",
+          "line_range": {
+            "end": 6,
+            "start": 6
+          },
+          "name": "users",
+          "type": "DBTable"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "lib/db.ts"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-post-y5ajkx",
+              "name": "POST",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "lib/db.ts",
+          "id": "fn-createuser-1wj6ae",
+          "line_range": {
+            "end": 13,
+            "start": 10
+          },
+          "name": "createUser",
+          "signature": "async function createUser(email: string)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "export async function createUser(email: string) {\n  const { rows } = await pool.query('INSERT INTO users (email) VALUES ($1) RETURNING *', [email]);\n  return rows[0];\n}",
+        "sourceFile": "lib/db.ts"
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-deleteuser-1wj6ae",
+              "name": "deleteUser",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-delete-api-users-id-5wwjtr",
+              "name": "DELETE /api/users/:id",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app/api/users/[id]/route.ts",
+          "id": "fn-delete-5wwjtr",
+          "line_range": {
+            "end": 19,
+            "start": 13
+          },
+          "name": "DELETE",
+          "signature": "async function DELETE( _request: NextRequest, { params }: { params: { id: string } }, )",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "export async function DELETE(\n  _request: NextRequest,\n  { params }: { params: { id: string } },\n) {\n  await deleteUser(params.id);\n  return new NextResponse(null, { status: 204 });\n}",
+        "sourceFile": "app/api/users/[id]/route.ts"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-delete-5wwjtr",
+              "name": "DELETE",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "lib/db.ts",
+          "id": "fn-deleteuser-1wj6ae",
+          "line_range": {
+            "end": 22,
+            "start": 20
+          },
+          "name": "deleteUser",
+          "signature": "async function deleteUser(id: string)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "export async function deleteUser(id: string) {\n  await pool.query('DELETE FROM users WHERE id = $1', [id]);\n}",
+        "sourceFile": "lib/db.ts"
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 2,
+          "direct_dependencies": [
+            {
+              "id": "fn-getuserbyid-1wj6ae",
+              "name": "getUserById",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-next",
+              "name": "next",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-api-users-id-5wwjtr",
+              "name": "GET /api/users/:id",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app/api/users/[id]/route.ts",
+          "id": "fn-get-5wwjtr",
+          "line_range": {
+            "end": 11,
+            "start": 4
+          },
+          "name": "GET",
+          "signature": "async function GET( _request: NextRequest, { params }: { params: { id: string } }, )",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "export async function GET(\n  _request: NextRequest,\n  { params }: { params: { id: string } },\n) {\n  const user = await getUserById(params.id);\n  if (!user) return NextResponse.json({ error: 'not found' }, { status: 404 });\n  return NextResponse.json(user);\n}",
+        "sourceFile": "app/api/users/[id]/route.ts"
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-getusers-1wj6ae",
+              "name": "getUsers",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-next",
+              "name": "next",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-api-users-y5ajkx",
+              "name": "GET /api/users",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app/api/users/route.ts",
+          "id": "fn-get-y5ajkx",
+          "line_range": {
+            "end": 7,
+            "start": 4
+          },
+          "name": "GET",
+          "signature": "async function GET()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "export async function GET() {\n  const users = await getUsers();\n  return NextResponse.json(users);\n}",
+        "sourceFile": "app/api/users/route.ts"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-get-5wwjtr",
+              "name": "GET",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "lib/db.ts",
+          "id": "fn-getuserbyid-1wj6ae",
+          "line_range": {
+            "end": 18,
+            "start": 15
+          },
+          "name": "getUserById",
+          "signature": "async function getUserById(id: string)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "export async function getUserById(id: string) {\n  const { rows } = await pool.query('SELECT * FROM users WHERE id = $1', [id]);\n  return rows[0];\n}",
+        "sourceFile": "lib/db.ts"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-get-y5ajkx",
+              "name": "GET",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "lib/db.ts",
+          "id": "fn-getusers-1wj6ae",
+          "line_range": {
+            "end": 8,
+            "start": 5
+          },
+          "name": "getUsers",
+          "signature": "async function getUsers()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "export async function getUsers() {\n  const { rows } = await pool.query('SELECT id, email FROM users');\n  return rows;\n}",
+        "sourceFile": "lib/db.ts"
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-createuser-1wj6ae",
+              "name": "createUser",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-next",
+              "name": "next",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-post-api-users-y5ajkx",
+              "name": "POST /api/users",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app/api/users/route.ts",
+          "id": "fn-post-y5ajkx",
+          "line_range": {
+            "end": 13,
+            "start": 9
+          },
+          "name": "POST",
+          "signature": "async function POST(request: NextRequest)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        "sourceExcerpt": "export async function POST(request: NextRequest) {\n  const body = await request.json();\n  const user = await createUser(body.email);\n  return NextResponse.json(user, { status: 201 });\n}",
+        "sourceFile": "app/api/users/route.ts"
+      },
+      {
+        "framework": "nodejs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "mod-route-5wwjtr",
+              "name": "route.ts",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-route-y5ajkx",
+              "name": "route.ts",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "exportCount": 4,
+          "file_path": "lib/db.ts",
+          "id": "mod-db-1wj6ae",
+          "importCount": 1,
+          "language": "TypeScript",
+          "line_range": {
+            "end": 23,
+            "start": 1
+          },
+          "name": "db.ts",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "lib/db.ts"
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "mod-db-1wj6ae",
+              "name": "db.ts",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 2,
+          "file_path": "app/api/users/[id]/route.ts",
+          "id": "mod-route-5wwjtr",
+          "importCount": 2,
+          "language": "TypeScript",
+          "line_range": {
+            "end": 20,
+            "start": 1
+          },
+          "name": "route.ts",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "app/api/users/[id]/route.ts"
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "mod-db-1wj6ae",
+              "name": "db.ts",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 2,
+          "file_path": "app/api/users/route.ts",
+          "id": "mod-route-y5ajkx",
+          "importCount": 2,
+          "language": "TypeScript",
+          "line_range": {
+            "end": 14,
+            "start": 1
+          },
+          "name": "route.ts",
+          "type": "Module"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": "app/api/users/route.ts"
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "USES",
+              "type": "Service"
+            },
+            {
+              "id": "fn-get-5wwjtr",
+              "name": "GET",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-get-y5ajkx",
+              "name": "GET",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-post-y5ajkx",
+              "name": "POST",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-next",
+          "line_range": null,
+          "name": "next",
+          "package_name": "next",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^16.0.0"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-pg",
+          "line_range": null,
+          "name": "pg",
+          "package_name": "pg",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^3.4.0"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-react",
+          "line_range": null,
+          "name": "react",
+          "package_name": "react",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^19.0.0"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-react-dom",
+          "line_range": null,
+          "name": "react-dom",
+          "package_name": "react-dom",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^19.0.0"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      },
+      {
+        "framework": "nextjs",
+        "node": {
+          "ai_analysis": "",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-get-5wwjtr",
+              "name": "GET",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-5wwjtr",
+              "name": "DELETE",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-get-y5ajkx",
+              "name": "GET",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-post-y5ajkx",
+              "name": "POST",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-getusers-1wj6ae",
+              "name": "getUsers",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-createuser-1wj6ae",
+              "name": "createUser",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-getuserbyid-1wj6ae",
+              "name": "getUserById",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-deleteuser-1wj6ae",
+              "name": "deleteUser",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "api-get-api-users-id-5wwjtr",
+              "name": "GET /api/users/:id",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-delete-api-users-id-5wwjtr",
+              "name": "DELETE /api/users/:id",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-get-api-users-y5ajkx",
+              "name": "GET /api/users",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-post-api-users-y5ajkx",
+              "name": "POST /api/users",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "pkg-next",
+              "name": "next",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-react",
+              "name": "react",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-react-dom",
+              "name": "react-dom",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-pg",
+              "name": "pg",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-route-5wwjtr",
+              "name": "route.ts",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-route-y5ajkx",
+              "name": "route.ts",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-db-1wj6ae",
+              "name": "db.ts",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/nextjs-app",
+          "id": "srv-nextjs-app",
+          "language": "TypeScript",
+          "line_range": null,
+          "name": "nextjs-app",
+          "port": null,
+          "type": "Service"
+        },
+        "sourceExcerpt": "",
+        "sourceFile": null
+      }
+    ],
+    "report": {
+      "checked": 21,
+      "counts": {},
+      "issues": [],
+      "passed": true,
+      "quarantinedIds": []
+    }
+  },
+  "staticResult": {
+    "commitsProcessed": 0,
+    "detected_framework": {
+      "confidence": 1,
+      "framework": "nextjs"
+    },
+    "edges": [
+      {
+        "id": "e33",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-delete-api-users-id-5wwjtr",
+        "target": "fn-delete-5wwjtr"
+      },
+      {
+        "id": "e32",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-get-api-users-id-5wwjtr",
+        "target": "fn-get-5wwjtr"
+      },
+      {
+        "id": "e34",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-get-api-users-y5ajkx",
+        "target": "fn-get-y5ajkx"
+      },
+      {
+        "id": "e35",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-post-api-users-y5ajkx",
+        "target": "fn-post-y5ajkx"
+      },
+      {
+        "id": "e29",
+        "label": "WRITES_TO",
+        "provenance": "extracted",
+        "source": "fn-createuser-1wj6ae",
+        "target": "db-users"
+      },
+      {
+        "id": "e23",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-delete-5wwjtr",
+        "target": "fn-deleteuser-1wj6ae"
+      },
+      {
+        "id": "e31",
+        "label": "WRITES_TO",
+        "provenance": "extracted",
+        "source": "fn-deleteuser-1wj6ae",
+        "target": "db-users"
+      },
+      {
+        "id": "e21",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-get-5wwjtr",
+        "target": "fn-getuserbyid-1wj6ae"
+      },
+      {
+        "id": "e22",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-get-5wwjtr",
+        "target": "pkg-next"
+      },
+      {
+        "id": "e24",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-get-y5ajkx",
+        "target": "fn-getusers-1wj6ae"
+      },
+      {
+        "id": "e25",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-get-y5ajkx",
+        "target": "pkg-next"
+      },
+      {
+        "id": "e30",
+        "label": "READS_FROM",
+        "provenance": "extracted",
+        "source": "fn-getuserbyid-1wj6ae",
+        "target": "db-users"
+      },
+      {
+        "id": "e28",
+        "label": "READS_FROM",
+        "provenance": "extracted",
+        "source": "fn-getusers-1wj6ae",
+        "target": "db-users"
+      },
+      {
+        "id": "e26",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-post-y5ajkx",
+        "target": "fn-createuser-1wj6ae"
+      },
+      {
+        "id": "e27",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-post-y5ajkx",
+        "target": "pkg-next"
+      },
+      {
+        "id": "e36",
+        "label": "IMPORTS",
+        "provenance": "extracted",
+        "source": "mod-route-5wwjtr",
+        "target": "mod-db-1wj6ae"
+      },
+      {
+        "id": "e37",
+        "label": "IMPORTS",
+        "provenance": "extracted",
+        "source": "mod-route-y5ajkx",
+        "target": "mod-db-1wj6ae"
+      },
+      {
+        "id": "e10",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "api-delete-api-users-id-5wwjtr"
+      },
+      {
+        "id": "e9",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "api-get-api-users-id-5wwjtr"
+      },
+      {
+        "id": "e11",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "api-get-api-users-y5ajkx"
+      },
+      {
+        "id": "e12",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "api-post-api-users-y5ajkx"
+      },
+      {
+        "id": "e13",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "db-users"
+      },
+      {
+        "id": "e6",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "fn-createuser-1wj6ae"
+      },
+      {
+        "id": "e2",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "fn-delete-5wwjtr"
+      },
+      {
+        "id": "e8",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "fn-deleteuser-1wj6ae"
+      },
+      {
+        "id": "e1",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "fn-get-5wwjtr"
+      },
+      {
+        "id": "e3",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "fn-get-y5ajkx"
+      },
+      {
+        "id": "e7",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "fn-getuserbyid-1wj6ae"
+      },
+      {
+        "id": "e5",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "fn-getusers-1wj6ae"
+      },
+      {
+        "id": "e4",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "fn-post-y5ajkx"
+      },
+      {
+        "id": "e20",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "mod-db-1wj6ae"
+      },
+      {
+        "id": "e18",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "mod-route-5wwjtr"
+      },
+      {
+        "id": "e19",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "mod-route-y5ajkx"
+      },
+      {
+        "id": "e14",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "pkg-next"
+      },
+      {
+        "id": "e17",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "pkg-pg"
+      },
+      {
+        "id": "e15",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "pkg-react"
+      },
+      {
+        "id": "e16",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "pkg-react-dom"
+      }
+    ],
+    "framework_by_file": {
+      "app/api/users/[id]/route.ts": {
+        "confidence": 1,
+        "framework": "nextjs",
+        "signals": [
+          "imports 'next/server'",
+          "2 app/router.<method>() registration(s)",
+          "Next.js App Router route file (app/**/route.ts)",
+          "2 module export(s)",
+          "next present in package.json"
+        ]
+      },
+      "app/api/users/route.ts": {
+        "confidence": 1,
+        "framework": "nextjs",
+        "signals": [
+          "imports 'next/server'",
+          "2 app/router.<method>() registration(s)",
+          "Next.js App Router route file (app/**/route.ts)",
+          "2 module export(s)",
+          "next present in package.json"
+        ]
+      },
+      "lib/db.ts": {
+        "confidence": 0.6,
+        "framework": "nodejs",
+        "signals": [
+          "4 module export(s)",
+          "defines functions without route registration"
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-delete-5wwjtr",
+            "name": "DELETE",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "app/api/users/[id]/route.ts",
+        "id": "api-delete-api-users-id-5wwjtr",
+        "line_range": {
+          "end": 19,
+          "start": 13
+        },
+        "method": "DELETE",
+        "name": "DELETE /api/users/:id",
+        "path": "/api/users/:id",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-get-5wwjtr",
+            "name": "GET",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "app/api/users/[id]/route.ts",
+        "id": "api-get-api-users-id-5wwjtr",
+        "line_range": {
+          "end": 11,
+          "start": 4
+        },
+        "method": "GET",
+        "name": "GET /api/users/:id",
+        "path": "/api/users/:id",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-get-y5ajkx",
+            "name": "GET",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "app/api/users/route.ts",
+        "id": "api-get-api-users-y5ajkx",
+        "line_range": {
+          "end": 7,
+          "start": 4
+        },
+        "method": "GET",
+        "name": "GET /api/users",
+        "path": "/api/users",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-post-y5ajkx",
+            "name": "POST",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "app/api/users/route.ts",
+        "id": "api-post-api-users-y5ajkx",
+        "line_range": {
+          "end": 13,
+          "start": 9
+        },
+        "method": "POST",
+        "name": "POST /api/users",
+        "path": "/api/users",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "columns": [],
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-getusers-1wj6ae",
+            "name": "getUsers",
+            "relationship": "READS_FROM",
+            "type": "Function"
+          },
+          {
+            "id": "fn-createuser-1wj6ae",
+            "name": "createUser",
+            "relationship": "WRITES_TO",
+            "type": "Function"
+          },
+          {
+            "id": "fn-getuserbyid-1wj6ae",
+            "name": "getUserById",
+            "relationship": "READS_FROM",
+            "type": "Function"
+          },
+          {
+            "id": "fn-deleteuser-1wj6ae",
+            "name": "deleteUser",
+            "relationship": "WRITES_TO",
+            "type": "Function"
+          }
+        ],
+        "engine": "PostgreSQL",
+        "file_path": "lib/db.ts",
+        "id": "db-users",
+        "line_range": {
+          "end": 6,
+          "start": 6
+        },
+        "name": "users",
+        "type": "DBTable"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "WRITES_TO",
+            "type": "DBTable"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-post-y5ajkx",
+            "name": "POST",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "file_path": "lib/db.ts",
+        "id": "fn-createuser-1wj6ae",
+        "line_range": {
+          "end": 13,
+          "start": 10
+        },
+        "name": "createUser",
+        "signature": "async function createUser(email: string)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "fn-deleteuser-1wj6ae",
+            "name": "deleteUser",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-delete-api-users-id-5wwjtr",
+            "name": "DELETE /api/users/:id",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "app/api/users/[id]/route.ts",
+        "id": "fn-delete-5wwjtr",
+        "line_range": {
+          "end": 19,
+          "start": 13
+        },
+        "name": "DELETE",
+        "signature": "async function DELETE( _request: NextRequest, { params }: { params: { id: string } }, )",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "WRITES_TO",
+            "type": "DBTable"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-delete-5wwjtr",
+            "name": "DELETE",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "file_path": "lib/db.ts",
+        "id": "fn-deleteuser-1wj6ae",
+        "line_range": {
+          "end": 22,
+          "start": 20
+        },
+        "name": "deleteUser",
+        "signature": "async function deleteUser(id: string)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 2,
+        "direct_dependencies": [
+          {
+            "id": "fn-getuserbyid-1wj6ae",
+            "name": "getUserById",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "pkg-next",
+            "name": "next",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-get-api-users-id-5wwjtr",
+            "name": "GET /api/users/:id",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "app/api/users/[id]/route.ts",
+        "id": "fn-get-5wwjtr",
+        "line_range": {
+          "end": 11,
+          "start": 4
+        },
+        "name": "GET",
+        "signature": "async function GET( _request: NextRequest, { params }: { params: { id: string } }, )",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "fn-getusers-1wj6ae",
+            "name": "getUsers",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "pkg-next",
+            "name": "next",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-get-api-users-y5ajkx",
+            "name": "GET /api/users",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "app/api/users/route.ts",
+        "id": "fn-get-y5ajkx",
+        "line_range": {
+          "end": 7,
+          "start": 4
+        },
+        "name": "GET",
+        "signature": "async function GET()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "READS_FROM",
+            "type": "DBTable"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-get-5wwjtr",
+            "name": "GET",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "file_path": "lib/db.ts",
+        "id": "fn-getuserbyid-1wj6ae",
+        "line_range": {
+          "end": 18,
+          "start": 15
+        },
+        "name": "getUserById",
+        "signature": "async function getUserById(id: string)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "READS_FROM",
+            "type": "DBTable"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-get-y5ajkx",
+            "name": "GET",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "file_path": "lib/db.ts",
+        "id": "fn-getusers-1wj6ae",
+        "line_range": {
+          "end": 8,
+          "start": 5
+        },
+        "name": "getUsers",
+        "signature": "async function getUsers()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "fn-createuser-1wj6ae",
+            "name": "createUser",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "pkg-next",
+            "name": "next",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-post-api-users-y5ajkx",
+            "name": "POST /api/users",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "app/api/users/route.ts",
+        "id": "fn-post-y5ajkx",
+        "line_range": {
+          "end": 13,
+          "start": 9
+        },
+        "name": "POST",
+        "signature": "async function POST(request: NextRequest)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "mod-route-5wwjtr",
+            "name": "route.ts",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          },
+          {
+            "id": "mod-route-y5ajkx",
+            "name": "route.ts",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "exportCount": 4,
+        "file_path": "lib/db.ts",
+        "id": "mod-db-1wj6ae",
+        "importCount": 1,
+        "language": "TypeScript",
+        "line_range": {
+          "end": 23,
+          "start": 1
+        },
+        "name": "db.ts",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "mod-db-1wj6ae",
+            "name": "db.ts",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "exportCount": 2,
+        "file_path": "app/api/users/[id]/route.ts",
+        "id": "mod-route-5wwjtr",
+        "importCount": 2,
+        "language": "TypeScript",
+        "line_range": {
+          "end": 20,
+          "start": 1
+        },
+        "name": "route.ts",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "mod-db-1wj6ae",
+            "name": "db.ts",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "exportCount": 2,
+        "file_path": "app/api/users/route.ts",
+        "id": "mod-route-y5ajkx",
+        "importCount": 2,
+        "language": "TypeScript",
+        "line_range": {
+          "end": 14,
+          "start": 1
+        },
+        "name": "route.ts",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "USES",
+            "type": "Service"
+          },
+          {
+            "id": "fn-get-5wwjtr",
+            "name": "GET",
+            "relationship": "USES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-get-y5ajkx",
+            "name": "GET",
+            "relationship": "USES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-post-y5ajkx",
+            "name": "POST",
+            "relationship": "USES",
+            "type": "Function"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-next",
+        "line_range": null,
+        "name": "next",
+        "package_name": "next",
+        "registry": "npm",
+        "type": "ExternalPackage",
+        "version": "^16.0.0"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-pg",
+        "line_range": null,
+        "name": "pg",
+        "package_name": "pg",
+        "registry": "npm",
+        "type": "ExternalPackage",
+        "version": "^3.4.0"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-react",
+        "line_range": null,
+        "name": "react",
+        "package_name": "react",
+        "registry": "npm",
+        "type": "ExternalPackage",
+        "version": "^19.0.0"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-react-dom",
+        "line_range": null,
+        "name": "react-dom",
+        "package_name": "react-dom",
+        "registry": "npm",
+        "type": "ExternalPackage",
+        "version": "^19.0.0"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-get-5wwjtr",
+            "name": "GET",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-delete-5wwjtr",
+            "name": "DELETE",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-get-y5ajkx",
+            "name": "GET",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-post-y5ajkx",
+            "name": "POST",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-getusers-1wj6ae",
+            "name": "getUsers",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-createuser-1wj6ae",
+            "name": "createUser",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-getuserbyid-1wj6ae",
+            "name": "getUserById",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-deleteuser-1wj6ae",
+            "name": "deleteUser",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "api-get-api-users-id-5wwjtr",
+            "name": "GET /api/users/:id",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-delete-api-users-id-5wwjtr",
+            "name": "DELETE /api/users/:id",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-get-api-users-y5ajkx",
+            "name": "GET /api/users",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-post-api-users-y5ajkx",
+            "name": "POST /api/users",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "CONTAINS",
+            "type": "DBTable"
+          },
+          {
+            "id": "pkg-next",
+            "name": "next",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-react",
+            "name": "react",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-react-dom",
+            "name": "react-dom",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-pg",
+            "name": "pg",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "mod-route-5wwjtr",
+            "name": "route.ts",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          },
+          {
+            "id": "mod-route-y5ajkx",
+            "name": "route.ts",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          },
+          {
+            "id": "mod-db-1wj6ae",
+            "name": "db.ts",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          }
+        ],
+        "direct_dependents": [],
+        "file_path": null,
+        "git_repo": "https://github.com/gold-fixtures/nextjs-app",
+        "id": "srv-nextjs-app",
+        "language": "TypeScript",
+        "line_range": null,
+        "name": "nextjs-app",
+        "port": null,
+        "type": "Service"
+      }
+    ],
+    "reports": {
+      "verification": {
+        "checked": 21,
+        "counts": {},
+        "issues": [],
+        "passed": true,
+        "quarantinedIds": []
+      }
+    },
+    "summary": {
+      "classes": 0,
+      "db_tables": 1,
+      "dependencies": 4,
+      "endpoints": 4,
+      "functions": 8,
+      "modules": 3,
+      "services": 1,
+      "total_components": 21
+    },
+    "truncations": []
+  },
+  "worker": {
+    "commitsProcessed": 0,
+    "compatibility": {
+      "fraction": 1,
+      "source_files": 3,
+      "supported_files": 3,
+      "threshold": 0.5
+    },
+    "created_at": "<ISO timestamp>",
+    "detected_framework": {
+      "confidence": 1,
+      "framework": "nextjs"
+    },
+    "edges": [
+      {
+        "id": "e33",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-delete-api-users-id-5wwjtr",
+        "target": "fn-delete-5wwjtr"
+      },
+      {
+        "id": "e32",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-get-api-users-id-5wwjtr",
+        "target": "fn-get-5wwjtr"
+      },
+      {
+        "id": "e34",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-get-api-users-y5ajkx",
+        "target": "fn-get-y5ajkx"
+      },
+      {
+        "id": "e35",
+        "label": "HANDLES",
+        "provenance": "extracted",
+        "source": "api-post-api-users-y5ajkx",
+        "target": "fn-post-y5ajkx"
+      },
+      {
+        "id": "e29",
+        "label": "WRITES_TO",
+        "provenance": "extracted",
+        "source": "fn-createuser-1wj6ae",
+        "target": "db-users"
+      },
+      {
+        "id": "e23",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-delete-5wwjtr",
+        "target": "fn-deleteuser-1wj6ae"
+      },
+      {
+        "id": "e31",
+        "label": "WRITES_TO",
+        "provenance": "extracted",
+        "source": "fn-deleteuser-1wj6ae",
+        "target": "db-users"
+      },
+      {
+        "id": "e21",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-get-5wwjtr",
+        "target": "fn-getuserbyid-1wj6ae"
+      },
+      {
+        "id": "e22",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-get-5wwjtr",
+        "target": "pkg-next"
+      },
+      {
+        "id": "e24",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-get-y5ajkx",
+        "target": "fn-getusers-1wj6ae"
+      },
+      {
+        "id": "e25",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-get-y5ajkx",
+        "target": "pkg-next"
+      },
+      {
+        "id": "e30",
+        "label": "READS_FROM",
+        "provenance": "extracted",
+        "source": "fn-getuserbyid-1wj6ae",
+        "target": "db-users"
+      },
+      {
+        "id": "e28",
+        "label": "READS_FROM",
+        "provenance": "extracted",
+        "source": "fn-getusers-1wj6ae",
+        "target": "db-users"
+      },
+      {
+        "id": "e26",
+        "label": "CALLS",
+        "provenance": "resolved",
+        "source": "fn-post-y5ajkx",
+        "target": "fn-createuser-1wj6ae"
+      },
+      {
+        "id": "e27",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "fn-post-y5ajkx",
+        "target": "pkg-next"
+      },
+      {
+        "id": "e36",
+        "label": "IMPORTS",
+        "provenance": "extracted",
+        "source": "mod-route-5wwjtr",
+        "target": "mod-db-1wj6ae"
+      },
+      {
+        "id": "e37",
+        "label": "IMPORTS",
+        "provenance": "extracted",
+        "source": "mod-route-y5ajkx",
+        "target": "mod-db-1wj6ae"
+      },
+      {
+        "id": "e10",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "api-delete-api-users-id-5wwjtr"
+      },
+      {
+        "id": "e9",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "api-get-api-users-id-5wwjtr"
+      },
+      {
+        "id": "e11",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "api-get-api-users-y5ajkx"
+      },
+      {
+        "id": "e12",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "api-post-api-users-y5ajkx"
+      },
+      {
+        "id": "e13",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "db-users"
+      },
+      {
+        "id": "e6",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "fn-createuser-1wj6ae"
+      },
+      {
+        "id": "e2",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "fn-delete-5wwjtr"
+      },
+      {
+        "id": "e8",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "fn-deleteuser-1wj6ae"
+      },
+      {
+        "id": "e1",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "fn-get-5wwjtr"
+      },
+      {
+        "id": "e3",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "fn-get-y5ajkx"
+      },
+      {
+        "id": "e7",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "fn-getuserbyid-1wj6ae"
+      },
+      {
+        "id": "e5",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "fn-getusers-1wj6ae"
+      },
+      {
+        "id": "e4",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "fn-post-y5ajkx"
+      },
+      {
+        "id": "e20",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "mod-db-1wj6ae"
+      },
+      {
+        "id": "e18",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "mod-route-5wwjtr"
+      },
+      {
+        "id": "e19",
+        "label": "CONTAINS",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "mod-route-y5ajkx"
+      },
+      {
+        "id": "e14",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "pkg-next"
+      },
+      {
+        "id": "e17",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "pkg-pg"
+      },
+      {
+        "id": "e15",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "pkg-react"
+      },
+      {
+        "id": "e16",
+        "label": "USES",
+        "provenance": "extracted",
+        "source": "srv-nextjs-app",
+        "target": "pkg-react-dom"
+      }
+    ],
+    "enrichedCoverage": {
+      "analyzed": 21,
+      "failed": 0,
+      "total": 21
+    },
+    "enrichedSample": {
+      "edges": [
+        {
+          "id": "e33",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-delete-api-users-id-5wwjtr",
+          "target": "fn-delete-5wwjtr"
+        },
+        {
+          "id": "e32",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-get-api-users-id-5wwjtr",
+          "target": "fn-get-5wwjtr"
+        },
+        {
+          "id": "e34",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-get-api-users-y5ajkx",
+          "target": "fn-get-y5ajkx"
+        },
+        {
+          "id": "e35",
+          "label": "HANDLES",
+          "provenance": "extracted",
+          "source": "api-post-api-users-y5ajkx",
+          "target": "fn-post-y5ajkx"
+        },
+        {
+          "id": "e29",
+          "label": "WRITES_TO",
+          "provenance": "extracted",
+          "source": "fn-createuser-1wj6ae",
+          "target": "db-users"
+        },
+        {
+          "id": "e23",
+          "label": "CALLS",
+          "provenance": "resolved",
+          "source": "fn-delete-5wwjtr",
+          "target": "fn-deleteuser-1wj6ae"
+        },
+        {
+          "id": "e31",
+          "label": "WRITES_TO",
+          "provenance": "extracted",
+          "source": "fn-deleteuser-1wj6ae",
+          "target": "db-users"
+        },
+        {
+          "id": "e21",
+          "label": "CALLS",
+          "provenance": "resolved",
+          "source": "fn-get-5wwjtr",
+          "target": "fn-getuserbyid-1wj6ae"
+        },
+        {
+          "id": "e22",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "fn-get-5wwjtr",
+          "target": "pkg-next"
+        },
+        {
+          "id": "e24",
+          "label": "CALLS",
+          "provenance": "resolved",
+          "source": "fn-get-y5ajkx",
+          "target": "fn-getusers-1wj6ae"
+        },
+        {
+          "id": "e25",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "fn-get-y5ajkx",
+          "target": "pkg-next"
+        },
+        {
+          "id": "e30",
+          "label": "READS_FROM",
+          "provenance": "extracted",
+          "source": "fn-getuserbyid-1wj6ae",
+          "target": "db-users"
+        },
+        {
+          "id": "e28",
+          "label": "READS_FROM",
+          "provenance": "extracted",
+          "source": "fn-getusers-1wj6ae",
+          "target": "db-users"
+        },
+        {
+          "id": "e26",
+          "label": "CALLS",
+          "provenance": "resolved",
+          "source": "fn-post-y5ajkx",
+          "target": "fn-createuser-1wj6ae"
+        },
+        {
+          "id": "e27",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "fn-post-y5ajkx",
+          "target": "pkg-next"
+        },
+        {
+          "id": "e36",
+          "label": "IMPORTS",
+          "provenance": "extracted",
+          "source": "mod-route-5wwjtr",
+          "target": "mod-db-1wj6ae"
+        },
+        {
+          "id": "e37",
+          "label": "IMPORTS",
+          "provenance": "extracted",
+          "source": "mod-route-y5ajkx",
+          "target": "mod-db-1wj6ae"
+        },
+        {
+          "id": "e10",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-nextjs-app",
+          "target": "api-delete-api-users-id-5wwjtr"
+        },
+        {
+          "id": "e9",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-nextjs-app",
+          "target": "api-get-api-users-id-5wwjtr"
+        },
+        {
+          "id": "e11",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-nextjs-app",
+          "target": "api-get-api-users-y5ajkx"
+        },
+        {
+          "id": "e12",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-nextjs-app",
+          "target": "api-post-api-users-y5ajkx"
+        },
+        {
+          "id": "e13",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-nextjs-app",
+          "target": "db-users"
+        },
+        {
+          "id": "e6",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-nextjs-app",
+          "target": "fn-createuser-1wj6ae"
+        },
+        {
+          "id": "e2",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-nextjs-app",
+          "target": "fn-delete-5wwjtr"
+        },
+        {
+          "id": "e8",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-nextjs-app",
+          "target": "fn-deleteuser-1wj6ae"
+        },
+        {
+          "id": "e1",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-nextjs-app",
+          "target": "fn-get-5wwjtr"
+        },
+        {
+          "id": "e3",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-nextjs-app",
+          "target": "fn-get-y5ajkx"
+        },
+        {
+          "id": "e7",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-nextjs-app",
+          "target": "fn-getuserbyid-1wj6ae"
+        },
+        {
+          "id": "e5",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-nextjs-app",
+          "target": "fn-getusers-1wj6ae"
+        },
+        {
+          "id": "e4",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-nextjs-app",
+          "target": "fn-post-y5ajkx"
+        },
+        {
+          "id": "e20",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-nextjs-app",
+          "target": "mod-db-1wj6ae"
+        },
+        {
+          "id": "e18",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-nextjs-app",
+          "target": "mod-route-5wwjtr"
+        },
+        {
+          "id": "e19",
+          "label": "CONTAINS",
+          "provenance": "extracted",
+          "source": "srv-nextjs-app",
+          "target": "mod-route-y5ajkx"
+        },
+        {
+          "id": "e14",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "srv-nextjs-app",
+          "target": "pkg-next"
+        },
+        {
+          "id": "e17",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "srv-nextjs-app",
+          "target": "pkg-pg"
+        },
+        {
+          "id": "e15",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "srv-nextjs-app",
+          "target": "pkg-react"
+        },
+        {
+          "id": "e16",
+          "label": "USES",
+          "provenance": "extracted",
+          "source": "srv-nextjs-app",
+          "target": "pkg-react-dom"
+        }
+      ],
+      "nodes": [
+        {
+          "ai_analysis": "Fixture analysis 52ed1e1ef8f4276c",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-delete-5wwjtr",
+              "name": "DELETE",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app/api/users/[id]/route.ts",
+          "id": "api-delete-api-users-id-5wwjtr",
+          "line_range": {
+            "end": 19,
+            "start": 13
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 52ed1e1ef8f4276c"
+            }
+          },
+          "method": "DELETE",
+          "name": "DELETE /api/users/:id",
+          "path": "/api/users/:id",
+          "type": "APIEndpoint"
+        },
+        {
+          "ai_analysis": "Fixture analysis 1ed79d7c1abe8c08",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-get-5wwjtr",
+              "name": "GET",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app/api/users/[id]/route.ts",
+          "id": "api-get-api-users-id-5wwjtr",
+          "line_range": {
+            "end": 11,
+            "start": 4
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 1ed79d7c1abe8c08"
+            }
+          },
+          "method": "GET",
+          "name": "GET /api/users/:id",
+          "path": "/api/users/:id",
+          "type": "APIEndpoint"
+        },
+        {
+          "ai_analysis": "Fixture analysis 36e1a7e879297f7b",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-get-y5ajkx",
+              "name": "GET",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app/api/users/route.ts",
+          "id": "api-get-api-users-y5ajkx",
+          "line_range": {
+            "end": 7,
+            "start": 4
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 36e1a7e879297f7b"
+            }
+          },
+          "method": "GET",
+          "name": "GET /api/users",
+          "path": "/api/users",
+          "type": "APIEndpoint"
+        },
+        {
+          "ai_analysis": "Fixture analysis 715df2711ec15f56",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-post-y5ajkx",
+              "name": "POST",
+              "relationship": "HANDLES",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "file_path": "app/api/users/route.ts",
+          "id": "api-post-api-users-y5ajkx",
+          "line_range": {
+            "end": 13,
+            "start": 9
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 715df2711ec15f56"
+            }
+          },
+          "method": "POST",
+          "name": "POST /api/users",
+          "path": "/api/users",
+          "type": "APIEndpoint"
+        },
+        {
+          "ai_analysis": "Fixture analysis 3472f6a53e277934",
+          "columns": [],
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-getusers-1wj6ae",
+              "name": "getUsers",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            },
+            {
+              "id": "fn-createuser-1wj6ae",
+              "name": "createUser",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            },
+            {
+              "id": "fn-getuserbyid-1wj6ae",
+              "name": "getUserById",
+              "relationship": "READS_FROM",
+              "type": "Function"
+            },
+            {
+              "id": "fn-deleteuser-1wj6ae",
+              "name": "deleteUser",
+              "relationship": "WRITES_TO",
+              "type": "Function"
+            }
+          ],
+          "engine": "PostgreSQL",
+          "file_path": "lib/db.ts",
+          "id": "db-users",
+          "line_range": {
+            "end": 6,
+            "start": 6
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 3472f6a53e277934"
+            }
+          },
+          "name": "users",
+          "type": "DBTable"
+        },
+        {
+          "ai_analysis": "Fixture analysis ebf77e2f701d50c5",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-post-y5ajkx",
+              "name": "POST",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "lib/db.ts",
+          "id": "fn-createuser-1wj6ae",
+          "line_range": {
+            "end": 13,
+            "start": 10
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis ebf77e2f701d50c5"
+            }
+          },
+          "name": "createUser",
+          "signature": "async function createUser(email: string)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis 40a9a0b85461927b",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-deleteuser-1wj6ae",
+              "name": "deleteUser",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-delete-api-users-id-5wwjtr",
+              "name": "DELETE /api/users/:id",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app/api/users/[id]/route.ts",
+          "id": "fn-delete-5wwjtr",
+          "line_range": {
+            "end": 19,
+            "start": 13
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 40a9a0b85461927b"
+            }
+          },
+          "name": "DELETE",
+          "signature": "async function DELETE( _request: NextRequest, { params }: { params: { id: string } }, )",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis bbd36a073e8e9bbc",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "WRITES_TO",
+              "type": "DBTable"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-delete-5wwjtr",
+              "name": "DELETE",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "lib/db.ts",
+          "id": "fn-deleteuser-1wj6ae",
+          "line_range": {
+            "end": 22,
+            "start": 20
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis bbd36a073e8e9bbc"
+            }
+          },
+          "name": "deleteUser",
+          "signature": "async function deleteUser(id: string)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis 070d3639f9f23181",
+          "commit_history": [],
+          "complexity": 2,
+          "direct_dependencies": [
+            {
+              "id": "fn-getuserbyid-1wj6ae",
+              "name": "getUserById",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-next",
+              "name": "next",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-api-users-id-5wwjtr",
+              "name": "GET /api/users/:id",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app/api/users/[id]/route.ts",
+          "id": "fn-get-5wwjtr",
+          "line_range": {
+            "end": 11,
+            "start": 4
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 070d3639f9f23181"
+            }
+          },
+          "name": "GET",
+          "signature": "async function GET( _request: NextRequest, { params }: { params: { id: string } }, )",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis f524cc2a0731e566",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-getusers-1wj6ae",
+              "name": "getUsers",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-next",
+              "name": "next",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-get-api-users-y5ajkx",
+              "name": "GET /api/users",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app/api/users/route.ts",
+          "id": "fn-get-y5ajkx",
+          "line_range": {
+            "end": 7,
+            "start": 4
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis f524cc2a0731e566"
+            }
+          },
+          "name": "GET",
+          "signature": "async function GET()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis 00f38229687ff756",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-get-5wwjtr",
+              "name": "GET",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "lib/db.ts",
+          "id": "fn-getuserbyid-1wj6ae",
+          "line_range": {
+            "end": 18,
+            "start": 15
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 00f38229687ff756"
+            }
+          },
+          "name": "getUserById",
+          "signature": "async function getUserById(id: string)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis 9b1dcff864a1d0cb",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "READS_FROM",
+              "type": "DBTable"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "fn-get-y5ajkx",
+              "name": "GET",
+              "relationship": "CALLS",
+              "type": "Function"
+            }
+          ],
+          "file_path": "lib/db.ts",
+          "id": "fn-getusers-1wj6ae",
+          "line_range": {
+            "end": 8,
+            "start": 5
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 9b1dcff864a1d0cb"
+            }
+          },
+          "name": "getUsers",
+          "signature": "async function getUsers()",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis f21ac7f4955c63d7",
+          "commit_history": [],
+          "complexity": 1,
+          "direct_dependencies": [
+            {
+              "id": "fn-createuser-1wj6ae",
+              "name": "createUser",
+              "relationship": "CALLS",
+              "type": "Function"
+            },
+            {
+              "id": "pkg-next",
+              "name": "next",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "api-post-api-users-y5ajkx",
+              "name": "POST /api/users",
+              "relationship": "HANDLES",
+              "type": "APIEndpoint"
+            }
+          ],
+          "file_path": "app/api/users/route.ts",
+          "id": "fn-post-y5ajkx",
+          "line_range": {
+            "end": 13,
+            "start": 9
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis f21ac7f4955c63d7"
+            }
+          },
+          "name": "POST",
+          "signature": "async function POST(request: NextRequest)",
+          "tested_by": [],
+          "type": "Function",
+          "visibility": "public"
+        },
+        {
+          "ai_analysis": "Fixture analysis 52c91ddba3544265",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            },
+            {
+              "id": "mod-route-5wwjtr",
+              "name": "route.ts",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-route-y5ajkx",
+              "name": "route.ts",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "exportCount": 4,
+          "file_path": "lib/db.ts",
+          "id": "mod-db-1wj6ae",
+          "importCount": 1,
+          "language": "TypeScript",
+          "line_range": {
+            "end": 23,
+            "start": 1
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 52c91ddba3544265"
+            }
+          },
+          "name": "db.ts",
+          "type": "Module"
+        },
+        {
+          "ai_analysis": "Fixture analysis 2736e4695389670c",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "mod-db-1wj6ae",
+              "name": "db.ts",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 2,
+          "file_path": "app/api/users/[id]/route.ts",
+          "id": "mod-route-5wwjtr",
+          "importCount": 2,
+          "language": "TypeScript",
+          "line_range": {
+            "end": 20,
+            "start": 1
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 2736e4695389670c"
+            }
+          },
+          "name": "route.ts",
+          "type": "Module"
+        },
+        {
+          "ai_analysis": "Fixture analysis 214855999a0ad97f",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "mod-db-1wj6ae",
+              "name": "db.ts",
+              "relationship": "IMPORTS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "CONTAINS",
+              "type": "Service"
+            }
+          ],
+          "exportCount": 2,
+          "file_path": "app/api/users/route.ts",
+          "id": "mod-route-y5ajkx",
+          "importCount": 2,
+          "language": "TypeScript",
+          "line_range": {
+            "end": 14,
+            "start": 1
+          },
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 214855999a0ad97f"
+            }
+          },
+          "name": "route.ts",
+          "type": "Module"
+        },
+        {
+          "ai_analysis": "Fixture analysis 745e6c7261f6240f",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "USES",
+              "type": "Service"
+            },
+            {
+              "id": "fn-get-5wwjtr",
+              "name": "GET",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-get-y5ajkx",
+              "name": "GET",
+              "relationship": "USES",
+              "type": "Function"
+            },
+            {
+              "id": "fn-post-y5ajkx",
+              "name": "POST",
+              "relationship": "USES",
+              "type": "Function"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-next",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 745e6c7261f6240f"
+            }
+          },
+          "name": "next",
+          "package_name": "next",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^16.0.0"
+        },
+        {
+          "ai_analysis": "Fixture analysis 725f798571e25d2b",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-pg",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis 725f798571e25d2b"
+            }
+          },
+          "name": "pg",
+          "package_name": "pg",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^3.4.0"
+        },
+        {
+          "ai_analysis": "Fixture analysis d9e79db282355f0b",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-react",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis d9e79db282355f0b"
+            }
+          },
+          "name": "react",
+          "package_name": "react",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^19.0.0"
+        },
+        {
+          "ai_analysis": "Fixture analysis a299ae15e065a0e2",
+          "commit_history": [],
+          "direct_dependencies": [],
+          "direct_dependents": [
+            {
+              "id": "srv-nextjs-app",
+              "name": "nextjs-app",
+              "relationship": "USES",
+              "type": "Service"
+            }
+          ],
+          "file_path": null,
+          "id": "pkg-react-dom",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis a299ae15e065a0e2"
+            }
+          },
+          "name": "react-dom",
+          "package_name": "react-dom",
+          "registry": "npm",
+          "type": "ExternalPackage",
+          "version": "^19.0.0"
+        },
+        {
+          "ai_analysis": "Fixture analysis c79656c5bad8938d",
+          "commit_history": [],
+          "direct_dependencies": [
+            {
+              "id": "fn-get-5wwjtr",
+              "name": "GET",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-delete-5wwjtr",
+              "name": "DELETE",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-get-y5ajkx",
+              "name": "GET",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-post-y5ajkx",
+              "name": "POST",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-getusers-1wj6ae",
+              "name": "getUsers",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-createuser-1wj6ae",
+              "name": "createUser",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-getuserbyid-1wj6ae",
+              "name": "getUserById",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "fn-deleteuser-1wj6ae",
+              "name": "deleteUser",
+              "relationship": "CONTAINS",
+              "type": "Function"
+            },
+            {
+              "id": "api-get-api-users-id-5wwjtr",
+              "name": "GET /api/users/:id",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-delete-api-users-id-5wwjtr",
+              "name": "DELETE /api/users/:id",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-get-api-users-y5ajkx",
+              "name": "GET /api/users",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "api-post-api-users-y5ajkx",
+              "name": "POST /api/users",
+              "relationship": "CONTAINS",
+              "type": "APIEndpoint"
+            },
+            {
+              "id": "db-users",
+              "name": "users",
+              "relationship": "CONTAINS",
+              "type": "DBTable"
+            },
+            {
+              "id": "pkg-next",
+              "name": "next",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-react",
+              "name": "react",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-react-dom",
+              "name": "react-dom",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "pkg-pg",
+              "name": "pg",
+              "relationship": "USES",
+              "type": "ExternalPackage"
+            },
+            {
+              "id": "mod-route-5wwjtr",
+              "name": "route.ts",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-route-y5ajkx",
+              "name": "route.ts",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            },
+            {
+              "id": "mod-db-1wj6ae",
+              "name": "db.ts",
+              "relationship": "CONTAINS",
+              "type": "Module"
+            }
+          ],
+          "direct_dependents": [],
+          "file_path": null,
+          "git_repo": "https://github.com/gold-fixtures/nextjs-app",
+          "id": "srv-nextjs-app",
+          "language": "TypeScript",
+          "line_range": null,
+          "metadata": {
+            "ai_analysis": {
+              "dependencies": [],
+              "findings": [],
+              "summary": "Fixture analysis c79656c5bad8938d"
+            }
+          },
+          "name": "nextjs-app",
+          "port": null,
+          "type": "Service"
+        }
+      ]
+    },
+    "enrichment": {
+      "analyzed": 0,
+      "failed": 21,
+      "reason": "Sarvam API key is missing",
+      "total": 21
+    },
+    "error": null,
+    "framework_by_file": {
+      "app/api/users/[id]/route.ts": {
+        "confidence": 1,
+        "framework": "nextjs",
+        "signals": [
+          "imports 'next/server'",
+          "2 app/router.<method>() registration(s)",
+          "Next.js App Router route file (app/**/route.ts)",
+          "2 module export(s)",
+          "next present in package.json"
+        ]
+      },
+      "app/api/users/route.ts": {
+        "confidence": 1,
+        "framework": "nextjs",
+        "signals": [
+          "imports 'next/server'",
+          "2 app/router.<method>() registration(s)",
+          "Next.js App Router route file (app/**/route.ts)",
+          "2 module export(s)",
+          "next present in package.json"
+        ]
+      },
+      "lib/db.ts": {
+        "confidence": 0.6,
+        "framework": "nodejs",
+        "signals": [
+          "4 module export(s)",
+          "defines functions without route registration"
+        ]
+      }
+    },
+    "index_id": "fixture-index",
+    "job_id": "<job UUID>",
+    "nodes": [
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-delete-5wwjtr",
+            "name": "DELETE",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "app/api/users/[id]/route.ts",
+        "id": "api-delete-api-users-id-5wwjtr",
+        "line_range": {
+          "end": 19,
+          "start": 13
+        },
+        "method": "DELETE",
+        "name": "DELETE /api/users/:id",
+        "path": "/api/users/:id",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-get-5wwjtr",
+            "name": "GET",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "app/api/users/[id]/route.ts",
+        "id": "api-get-api-users-id-5wwjtr",
+        "line_range": {
+          "end": 11,
+          "start": 4
+        },
+        "method": "GET",
+        "name": "GET /api/users/:id",
+        "path": "/api/users/:id",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-get-y5ajkx",
+            "name": "GET",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "app/api/users/route.ts",
+        "id": "api-get-api-users-y5ajkx",
+        "line_range": {
+          "end": 7,
+          "start": 4
+        },
+        "method": "GET",
+        "name": "GET /api/users",
+        "path": "/api/users",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-post-y5ajkx",
+            "name": "POST",
+            "relationship": "HANDLES",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "file_path": "app/api/users/route.ts",
+        "id": "api-post-api-users-y5ajkx",
+        "line_range": {
+          "end": 13,
+          "start": 9
+        },
+        "method": "POST",
+        "name": "POST /api/users",
+        "path": "/api/users",
+        "type": "APIEndpoint"
+      },
+      {
+        "ai_analysis": "",
+        "columns": [],
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-getusers-1wj6ae",
+            "name": "getUsers",
+            "relationship": "READS_FROM",
+            "type": "Function"
+          },
+          {
+            "id": "fn-createuser-1wj6ae",
+            "name": "createUser",
+            "relationship": "WRITES_TO",
+            "type": "Function"
+          },
+          {
+            "id": "fn-getuserbyid-1wj6ae",
+            "name": "getUserById",
+            "relationship": "READS_FROM",
+            "type": "Function"
+          },
+          {
+            "id": "fn-deleteuser-1wj6ae",
+            "name": "deleteUser",
+            "relationship": "WRITES_TO",
+            "type": "Function"
+          }
+        ],
+        "engine": "PostgreSQL",
+        "file_path": "lib/db.ts",
+        "id": "db-users",
+        "line_range": {
+          "end": 6,
+          "start": 6
+        },
+        "name": "users",
+        "type": "DBTable"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "WRITES_TO",
+            "type": "DBTable"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-post-y5ajkx",
+            "name": "POST",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "file_path": "lib/db.ts",
+        "id": "fn-createuser-1wj6ae",
+        "line_range": {
+          "end": 13,
+          "start": 10
+        },
+        "name": "createUser",
+        "signature": "async function createUser(email: string)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "fn-deleteuser-1wj6ae",
+            "name": "deleteUser",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-delete-api-users-id-5wwjtr",
+            "name": "DELETE /api/users/:id",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "app/api/users/[id]/route.ts",
+        "id": "fn-delete-5wwjtr",
+        "line_range": {
+          "end": 19,
+          "start": 13
+        },
+        "name": "DELETE",
+        "signature": "async function DELETE( _request: NextRequest, { params }: { params: { id: string } }, )",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "WRITES_TO",
+            "type": "DBTable"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-delete-5wwjtr",
+            "name": "DELETE",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "file_path": "lib/db.ts",
+        "id": "fn-deleteuser-1wj6ae",
+        "line_range": {
+          "end": 22,
+          "start": 20
+        },
+        "name": "deleteUser",
+        "signature": "async function deleteUser(id: string)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 2,
+        "direct_dependencies": [
+          {
+            "id": "fn-getuserbyid-1wj6ae",
+            "name": "getUserById",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "pkg-next",
+            "name": "next",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-get-api-users-id-5wwjtr",
+            "name": "GET /api/users/:id",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "app/api/users/[id]/route.ts",
+        "id": "fn-get-5wwjtr",
+        "line_range": {
+          "end": 11,
+          "start": 4
+        },
+        "name": "GET",
+        "signature": "async function GET( _request: NextRequest, { params }: { params: { id: string } }, )",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "fn-getusers-1wj6ae",
+            "name": "getUsers",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "pkg-next",
+            "name": "next",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-get-api-users-y5ajkx",
+            "name": "GET /api/users",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "app/api/users/route.ts",
+        "id": "fn-get-y5ajkx",
+        "line_range": {
+          "end": 7,
+          "start": 4
+        },
+        "name": "GET",
+        "signature": "async function GET()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "READS_FROM",
+            "type": "DBTable"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-get-5wwjtr",
+            "name": "GET",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "file_path": "lib/db.ts",
+        "id": "fn-getuserbyid-1wj6ae",
+        "line_range": {
+          "end": 18,
+          "start": 15
+        },
+        "name": "getUserById",
+        "signature": "async function getUserById(id: string)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "READS_FROM",
+            "type": "DBTable"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "fn-get-y5ajkx",
+            "name": "GET",
+            "relationship": "CALLS",
+            "type": "Function"
+          }
+        ],
+        "file_path": "lib/db.ts",
+        "id": "fn-getusers-1wj6ae",
+        "line_range": {
+          "end": 8,
+          "start": 5
+        },
+        "name": "getUsers",
+        "signature": "async function getUsers()",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "complexity": 1,
+        "direct_dependencies": [
+          {
+            "id": "fn-createuser-1wj6ae",
+            "name": "createUser",
+            "relationship": "CALLS",
+            "type": "Function"
+          },
+          {
+            "id": "pkg-next",
+            "name": "next",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "api-post-api-users-y5ajkx",
+            "name": "POST /api/users",
+            "relationship": "HANDLES",
+            "type": "APIEndpoint"
+          }
+        ],
+        "file_path": "app/api/users/route.ts",
+        "id": "fn-post-y5ajkx",
+        "line_range": {
+          "end": 13,
+          "start": 9
+        },
+        "name": "POST",
+        "signature": "async function POST(request: NextRequest)",
+        "tested_by": [],
+        "type": "Function",
+        "visibility": "public"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          },
+          {
+            "id": "mod-route-5wwjtr",
+            "name": "route.ts",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          },
+          {
+            "id": "mod-route-y5ajkx",
+            "name": "route.ts",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "exportCount": 4,
+        "file_path": "lib/db.ts",
+        "id": "mod-db-1wj6ae",
+        "importCount": 1,
+        "language": "TypeScript",
+        "line_range": {
+          "end": 23,
+          "start": 1
+        },
+        "name": "db.ts",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "mod-db-1wj6ae",
+            "name": "db.ts",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "exportCount": 2,
+        "file_path": "app/api/users/[id]/route.ts",
+        "id": "mod-route-5wwjtr",
+        "importCount": 2,
+        "language": "TypeScript",
+        "line_range": {
+          "end": 20,
+          "start": 1
+        },
+        "name": "route.ts",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "mod-db-1wj6ae",
+            "name": "db.ts",
+            "relationship": "IMPORTS",
+            "type": "Module"
+          }
+        ],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "CONTAINS",
+            "type": "Service"
+          }
+        ],
+        "exportCount": 2,
+        "file_path": "app/api/users/route.ts",
+        "id": "mod-route-y5ajkx",
+        "importCount": 2,
+        "language": "TypeScript",
+        "line_range": {
+          "end": 14,
+          "start": 1
+        },
+        "name": "route.ts",
+        "type": "Module"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "USES",
+            "type": "Service"
+          },
+          {
+            "id": "fn-get-5wwjtr",
+            "name": "GET",
+            "relationship": "USES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-get-y5ajkx",
+            "name": "GET",
+            "relationship": "USES",
+            "type": "Function"
+          },
+          {
+            "id": "fn-post-y5ajkx",
+            "name": "POST",
+            "relationship": "USES",
+            "type": "Function"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-next",
+        "line_range": null,
+        "name": "next",
+        "package_name": "next",
+        "registry": "npm",
+        "type": "ExternalPackage",
+        "version": "^16.0.0"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-pg",
+        "line_range": null,
+        "name": "pg",
+        "package_name": "pg",
+        "registry": "npm",
+        "type": "ExternalPackage",
+        "version": "^3.4.0"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-react",
+        "line_range": null,
+        "name": "react",
+        "package_name": "react",
+        "registry": "npm",
+        "type": "ExternalPackage",
+        "version": "^19.0.0"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [],
+        "direct_dependents": [
+          {
+            "id": "srv-nextjs-app",
+            "name": "nextjs-app",
+            "relationship": "USES",
+            "type": "Service"
+          }
+        ],
+        "file_path": null,
+        "id": "pkg-react-dom",
+        "line_range": null,
+        "name": "react-dom",
+        "package_name": "react-dom",
+        "registry": "npm",
+        "type": "ExternalPackage",
+        "version": "^19.0.0"
+      },
+      {
+        "ai_analysis": "",
+        "commit_history": [],
+        "direct_dependencies": [
+          {
+            "id": "fn-get-5wwjtr",
+            "name": "GET",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-delete-5wwjtr",
+            "name": "DELETE",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-get-y5ajkx",
+            "name": "GET",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-post-y5ajkx",
+            "name": "POST",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-getusers-1wj6ae",
+            "name": "getUsers",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-createuser-1wj6ae",
+            "name": "createUser",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-getuserbyid-1wj6ae",
+            "name": "getUserById",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "fn-deleteuser-1wj6ae",
+            "name": "deleteUser",
+            "relationship": "CONTAINS",
+            "type": "Function"
+          },
+          {
+            "id": "api-get-api-users-id-5wwjtr",
+            "name": "GET /api/users/:id",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-delete-api-users-id-5wwjtr",
+            "name": "DELETE /api/users/:id",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-get-api-users-y5ajkx",
+            "name": "GET /api/users",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "api-post-api-users-y5ajkx",
+            "name": "POST /api/users",
+            "relationship": "CONTAINS",
+            "type": "APIEndpoint"
+          },
+          {
+            "id": "db-users",
+            "name": "users",
+            "relationship": "CONTAINS",
+            "type": "DBTable"
+          },
+          {
+            "id": "pkg-next",
+            "name": "next",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-react",
+            "name": "react",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-react-dom",
+            "name": "react-dom",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "pkg-pg",
+            "name": "pg",
+            "relationship": "USES",
+            "type": "ExternalPackage"
+          },
+          {
+            "id": "mod-route-5wwjtr",
+            "name": "route.ts",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          },
+          {
+            "id": "mod-route-y5ajkx",
+            "name": "route.ts",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          },
+          {
+            "id": "mod-db-1wj6ae",
+            "name": "db.ts",
+            "relationship": "CONTAINS",
+            "type": "Module"
+          }
+        ],
+        "direct_dependents": [],
+        "file_path": null,
+        "git_repo": "<fixture:nextjs-app>",
+        "id": "srv-nextjs-app",
+        "language": "TypeScript",
+        "line_range": null,
+        "name": "nextjs-app",
+        "port": null,
+        "type": "Service"
+      }
+    ],
+    "nodesAnalyzed": 0,
+    "progress": {
+      "fraction": 1
+    },
+    "repo_url": "<fixture:nextjs-app>",
+    "reports": {
+      "verification": {
+        "checked": 21,
+        "counts": {},
+        "issues": [],
+        "passed": true,
+        "quarantinedIds": []
+      }
+    },
+    "status": "completed",
+    "summary": {
+      "classes": 0,
+      "db_tables": 1,
+      "dependencies": 4,
+      "endpoints": 4,
+      "functions": 8,
+      "modules": 3,
+      "services": 1,
+      "total_components": 21
+    },
+    "truncations": [],
+    "updated_at": "<ISO timestamp>"
+  }
+}

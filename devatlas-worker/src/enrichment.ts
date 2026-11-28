@@ -1,9 +1,6 @@
-import { createRequire } from "node:module";
 import { setTimeout as delay } from "node:timers/promises";
-
-const require = createRequire(import.meta.url);
-const { SarvamAI, SarvamAIError } = require("sarvamai") as typeof import("sarvamai");
-const { SARVAM_MODEL, sarvamCompletion } = require("../../lib/sarvam.ts") as typeof import("../../lib/sarvam");
+import { SarvamAI, SarvamAIError } from "sarvamai";
+import { SARVAM_MODEL, sarvamCompletion } from "./sarvam";
 
 interface Node {
   id: string;
