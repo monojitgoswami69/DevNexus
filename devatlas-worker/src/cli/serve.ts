@@ -1,13 +1,13 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { cp, mkdir, mkdtemp, rm, symlink } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { createRequire } from "node:module";
-import { homedir, tmpdir } from "node:os";
-import { basename, dirname, join, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { normalizeLocalPath } from "../repository";
+import { canonicalProjectDir, loadSavedProject } from "./storage";
 
 interface ServeConfig {
   port: number;
@@ -22,14 +22,12 @@ const require = createRequire(import.meta.url);
 
 function parseFlags(args: string[], config: ServeConfig) {
   let { port, openBrowser } = config;
-  let enrich = false;
   let demo = false;
   let mode: "dev" | "start" | undefined;
   let targetPath: string | undefined;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
     if (arg === "--no-open") openBrowser = false;
-    else if (arg === "--enrich") enrich = true;
     else if (arg === "--demo") demo = true;
     else if (arg === "--dev" || arg === "--start") {
       const nextMode = arg === "--dev" ? "dev" : "start";
@@ -45,7 +43,7 @@ function parseFlags(args: string[], config: ServeConfig) {
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error("The web port must be an integer from 1 to 65535.");
   }
-  return { port, openBrowser, enrich, demo, targetPath, mode: mode ?? "dev" };
+  return { port, openBrowser, demo, targetPath, mode: mode ?? "dev" };
 }
 
 async function probePort(port: number) {
@@ -163,25 +161,60 @@ async function prepareWorkspace(origin: string, localPath: string, workspaceName
   return `${origin}/explorer?index=${id}`;
 }
 
+async function seedSavedIndex(webDataDir: string, saved: NonNullable<Awaited<ReturnType<typeof loadSavedProject>>>): Promise<string> {
+  await mkdir(webDataDir, { recursive: true });
+  const now = new Date().toISOString();
+  const indexId = `idx-${saved.meta.graphId}`;
+  const store = {
+    version: 1,
+    users: [{
+      id: "local-user",
+      githubId: 0,
+      username: "local",
+      name: "Local User",
+      avatarUrl: null,
+      email: null,
+      githubToken: null,
+    }],
+    indexes: [{
+      id: indexId,
+      userId: "local-user",
+      repoName: saved.meta.projectName,
+      repoUrl: saved.projectDir,
+      visibility: "private",
+      status: "completed",
+      progress: 100,
+      shareCode: `local-${saved.meta.graphId}`,
+      lastIndexed: saved.meta.analyzedAt,
+      nodesCount: String(saved.graph.nodes.length),
+      errorMessage: null,
+      graphData: saved.graph,
+      createdAt: now,
+      updatedAt: now,
+    }],
+    sharedAccess: [],
+  };
+  await writeFile(join(webDataDir, "data.json"), `${JSON.stringify(store)}\n`, { mode: 0o600 });
+  return indexId;
+}
+
 export async function runServe(args: string[], env: NodeJS.ProcessEnv, config: ServeConfig): Promise<void> {
   const flags = parseFlags(args, config);
-  if (flags.enrich && !env.SARVAM_API_KEY?.trim()) {
-    throw new Error("Set SARVAM_API_KEY or sarvamApiKey in devatlas config before using --enrich.");
-  }
+  let saved: Awaited<ReturnType<typeof loadSavedProject>> = null;
   let workspacePath: string;
   let workspaceName: string;
+
   if (flags.demo) {
     workspacePath = join(workerRoot, "fixtures", "complex-app");
     workspaceName = "Developer Portal Demo";
   } else {
-    const rawTarget = flags.targetPath ?? ".";
-    const expanded = rawTarget === "~" ? homedir()
-      : rawTarget.startsWith("~/") ? join(homedir(), rawTarget.slice(2))
-      : resolve(rawTarget);
-    const verified = await normalizeLocalPath(expanded, resolve(config.home));
-    if (!verified) throw new Error("Enter a readable local project directory.");
-    workspacePath = verified;
-    workspaceName = basename(workspacePath) || "workspace";
+    const projectDir = await canonicalProjectDir(flags.targetPath ?? ".");
+    saved = await loadSavedProject(projectDir);
+    if (!saved) {
+      throw new Error(`No saved graph found in ${projectDir}/.devatlas. Run \`devatlas analyze\` first.`);
+    }
+    workspacePath = projectDir;
+    workspaceName = saved.meta.projectName;
   }
   const next = createRequire(join(root, "package.json")).resolve("next/dist/bin/next");
   const tsx = require.resolve("tsx");
@@ -260,16 +293,23 @@ export async function runServe(args: string[], env: NodeJS.ProcessEnv, config: S
     start("DevAtlas worker", ["--import", tsx, "src/server.ts"], workerRoot, {
       ...localEnv, TSX_TSCONFIG_PATH: join(workerRoot, "tsconfig.json"),
       HOST: host, NODE_ENV: "development", PORT: String(workerPort),
-      ...(!flags.enrich ? { SARVAM_API_KEY: "" } : {}),
+      SARVAM_API_KEY: "",
     });
     await waitForJson(`${workerUrl}/api/health`, workerReady, abort.signal, 30_000);
+
+    let seededIndexId: string | undefined;
+    if (saved) {
+      seededIndexId = await seedSavedIndex(join(data, "web"), saved);
+    }
 
     start("Next.js web server", [
       next, flags.mode, ...(flags.mode === "dev" ? ["--webpack"] : []), "--hostname", host, "--port", String(flags.port),
     ], directory, webEnv);
     await waitForJson(`${uiUrl}/api/mode`, webReady, abort.signal, 90_000);
 
-    const entryUrl = await prepareWorkspace(uiUrl, workspacePath, workspaceName, abort.signal);
+    const entryUrl = seededIndexId
+      ? `${uiUrl}/explorer?index=${encodeURIComponent(seededIndexId)}`
+      : await prepareWorkspace(uiUrl, workspacePath, workspaceName, abort.signal);
     console.log(`DevAtlas workspace: ${workspaceName} (${workspacePath})`);
     console.log(`DevAtlas web UI: ${entryUrl}`);
     if (flags.demo) console.log('Try asking “What depends on validateToken?”');

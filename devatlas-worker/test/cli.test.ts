@@ -1,38 +1,46 @@
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { analyzeRepository } from "../src/cli/analyze";
-import { GraphBrowser } from "../src/cli/tui";
-import type { GraphData } from "../../shared/graph-types";
+import { inspectProjectStatus, loadSavedProject } from "../src/cli/storage";
 
 const bin = fileURLToPath(new URL("../bin/devatlas.mjs", import.meta.url));
 const repository = fileURLToPath(new URL("../fixtures/express-app", import.meta.url));
 const run = promisify(execFile);
 
-test("CLI indexes a local directory, exports the canonical graph, and answers a graph query without an account", async t => {
-  const home = await mkdtemp(join(tmpdir(), "devatlas-cli-test-"));
+test("help and doctor distinguish required setup from optional features without leaking secrets", async t => {
+  const home = await mkdtemp(join(tmpdir(), "devatlas-help-doctor-"));
   t.after(() => rm(home, { recursive: true, force: true }));
-  const env = { ...process.env, DEVATLAS_HOME: home, SARVAM_API_KEY: "", NODE_NO_WARNINGS: "1" };
-  const invoke = (args: string[]) => run(process.execPath, [bin, ...args], { cwd: repository, env, timeout: 20_000 });
-  const output = join(home, "snapshot.json");
-  const { stdout } = await invoke(["analyze", ".", "--json", "--out", output]);
-  assert.equal(await readFile(output, "utf8"), stdout);
-  const graph = JSON.parse(stdout);
-  assert.equal(graph.summary.total_components, graph.nodes.length);
-  assert.ok(graph.nodes.some((node: { name: string }) => node.name === "GET /v1/orders"));
-  assert.ok(graph.edges.some((edge: { label: string }) => edge.label === "HANDLES"));
-  await assert.rejects(invoke(["analyze", ".", "--out", output]), /EEXIST/);
-  const answer = await invoke(["chat", ".", "What depends on listOrders?"]);
-  assert.match(answer.stdout, /GET \/v1\/orders/);
-  assert.match(answer.stdout, /Node: fn-listorders-/);
-  const cwdAnswer = await invoke(["chat", "What depends on listOrders?"]);
-  assert.match(cwdAnswer.stdout, /GET \/v1\/orders/);
-  assert.match(cwdAnswer.stdout, /Node: fn-listorders-/);
+  const project = join(home, "project");
+  await mkdir(project);
+  const env = {
+    ...process.env,
+    DEVATLAS_HOME: join(home, "config"),
+    SARVAM_API_KEY: "super-secret-doctor-key",
+    NODE_NO_WARNINGS: "1",
+  };
+  const helpRes = await run(process.execPath, [bin, "help"], { cwd: project, env, timeout: 20_000 });
+  assert.match(helpRes.stdout, /devatlas doctor/);
+  assert.match(helpRes.stdout, /devatlas analyze/);
+  assert.match(helpRes.stdout, /devatlas status/);
+  assert.match(helpRes.stdout, /devatlas enrich/);
+  assert.match(helpRes.stdout, /devatlas chat/);
+  assert.match(helpRes.stdout, /devatlas serve/);
+  assert.doesNotMatch(helpRes.stdout, /\btui\b/i);
+
+  const doctorRes = await run(process.execPath, [bin, "doctor", project], { cwd: project, env, timeout: 20_000 });
+  assert.match(doctorRes.stdout, /Required:/);
+  assert.match(doctorRes.stdout, /✓ Node\.js runtime:/);
+  assert.match(doctorRes.stdout, /✓ Git CLI:/);
+  assert.match(doctorRes.stdout, /✓ Project storage:/);
+  assert.match(doctorRes.stdout, /Optional:/);
+  assert.match(doctorRes.stdout, /Sarvam AI key: configured/);
+  assert.doesNotMatch(doctorRes.stdout + doctorRes.stderr, /super-secret-doctor-key/);
 });
 
 test("CLI config initializes privately, uses optional settings, and conceals the key", async t => {
@@ -52,6 +60,228 @@ test("CLI config initializes privately, uses optional settings, and conceals the
   assert.doesNotMatch(stdout + stderr, /synthetic-key-do-not-print/);
 });
 
+test("CLI workflow in temp project: prereq guards, analyze without creds, status, reopen, chat, and failed reanalysis safety", async t => {
+  const home = await mkdtemp(join(tmpdir(), "devatlas-workflow-test-"));
+  t.after(() => rm(home, { recursive: true, force: true }));
+  const project = join(home, "repo");
+  await cp(repository, project, { recursive: true });
+  const env = {
+    ...process.env,
+    DEVATLAS_HOME: join(home, "config"),
+    SARVAM_API_KEY: "synthetic-key",
+    DEVATLAS_EMBEDDINGS: "0",
+    NODE_NO_WARNINGS: "1",
+  };
+
+  // enrich and serve fail clearly before analyze
+  await assert.rejects(
+    run(process.execPath, [bin, "enrich", project], { env, timeout: 20_000 }),
+    /Run `devatlas analyze` first/,
+  );
+  await assert.rejects(
+    run(process.execPath, [bin, "serve", project, "--no-open"], { env, timeout: 20_000 }),
+    /Run `devatlas analyze` first/,
+  );
+
+  // analyze without credentials (offline local static graph)
+  const noCredEnv = { ...env, SARVAM_API_KEY: "" };
+  const analyzeRes = await run(process.execPath, [bin, "analyze", project], { env: noCredEnv, timeout: 20_000 });
+  assert.match(analyzeRes.stdout, /Saved static graph to .*\.devatlas/);
+  assert.match(analyzeRes.stderr, /Embeddings step skipped or failed; static graph remains saved/);
+
+  const statusRes = await run(process.execPath, [bin, "status", project], { env: noCredEnv, timeout: 20_000 });
+  assert.match(statusRes.stdout, /✓ Analyzed:/);
+  assert.match(statusRes.stdout, /Embedded: missing/);
+  assert.match(statusRes.stdout, /Enriched: missing/);
+
+  const reopened = await loadSavedProject(project);
+  assert.ok(reopened?.graph.nodes.some((n) => n.name === "GET /v1/orders"));
+
+  // interactive multi-turn chat without credentials
+  const chatChild = spawn(process.execPath, [bin, "chat", project], {
+    env: noCredEnv,
+    stdio: ["pipe", "pipe", "pipe"],
+  });
+  let chatOut = "";
+  let chatErr = "";
+  chatChild.stdout.setEncoding("utf8");
+  chatChild.stderr.setEncoding("utf8");
+  chatChild.stdout.on("data", (d: string) => { chatOut += d; });
+  chatChild.stderr.on("data", (d: string) => { chatErr += d; });
+  chatChild.stdin.write("What depends on listOrders?\n/exit\n");
+  chatChild.stdin.end();
+  const [chatCode] = await new Promise<[number | null, NodeJS.Signals | null]>((res) =>
+    chatChild.once("close", (c, s) => res([c, s])));
+  assert.equal(chatCode, 0, chatErr);
+  assert.match(chatOut, /Sarvam API key not configured/);
+  assert.match(chatOut, /GET \/v1\/orders/);
+  assert.match(chatOut, /Exposed node\(s\):/);
+  assert.match(chatOut, /fn-listorders-.*\| listOrders \(Function\)/);
+
+  // failed reanalysis preserves last usable graph
+  const savedBeforeFail = await readFile(join(project, ".devatlas", "graph.json"), "utf8");
+  for (const entry of await import("node:fs/promises").then((m) => m.readdir(project))) {
+    if (entry !== ".devatlas") await rm(join(project, entry), { recursive: true, force: true });
+  }
+  await writeFile(join(project, "notes.txt"), "not code\n");
+  await assert.rejects(
+    run(process.execPath, [bin, "analyze", project], { env: noCredEnv, timeout: 20_000 }),
+  );
+  assert.equal(await readFile(join(project, ".devatlas", "graph.json"), "utf8"), savedBeforeFail);
+});
+
+test("model-backed interactive CLI chat uses CLI tools (exposeNode, no browser tools) and hides source text", async t => {
+  const home = await mkdtemp(join(tmpdir(), "devatlas-cli-chat-test-"));
+  t.after(() => rm(home, { recursive: true, force: true }));
+  const project = join(home, "repo");
+  await mkdir(project);
+  const sourceMarker = "private-source-marker-only-in-function-body";
+  await writeFile(join(project, "fixture.ts"), `export function choosePath() { return "${sourceMarker}"; }\n`);
+
+  const noCredEnv = { ...process.env, DEVATLAS_HOME: join(home, "config"), SARVAM_API_KEY: "", DEVATLAS_EMBEDDINGS: "0", NODE_NO_WARNINGS: "1" };
+  await run(process.execPath, [bin, "analyze", project], { env: noCredEnv, timeout: 20_000 });
+
+  const mock = join(home, "sarvam-mock.mjs");
+  await writeFile(mock, `
+import assert from "node:assert/strict";
+let nodeId;
+const model = "deepseekv4.1-flash-1017";
+globalThis.fetch = async (url, request) => {
+  const payload = JSON.parse(request.body);
+  assert.equal(String(url), "https://api.sarvam.ai/v2/chat/completions");
+  assert.equal(new Headers(request.headers).get("api-subscription-key"), "synthetic-chat-key");
+  assert.ok(!request.body.includes(${JSON.stringify(sourceMarker)}));
+  const result = (message, finish_reason) => Response.json({
+    id:"test", model, created:1, object:"chat.completion",
+    choices:[{index:0, finish_reason, message:{role:"assistant",...message}}],
+  });
+  const output = (name, id) => result({content:null, tool_calls:[
+    {type:"function", id, function:{name,arguments:JSON.stringify({id:nodeId})}},
+  ]}, "tool_calls");
+  const responses = payload.messages.filter(message => message.role === "tool");
+  if (!responses.length) {
+    const names = payload.tools.map(t => t.function.name);
+    assert.ok(names.includes("getNode"));
+    assert.ok(names.includes("searchNodes"));
+    assert.ok(names.includes("exposeNode"));
+    assert.ok(!names.includes("highlightNode"), "CLI chat must not send browser highlightNode tool");
+    assert.ok(!names.includes("analyzeBlastRadius"), "CLI chat must not send browser analyzeBlastRadius tool");
+    assert.ok(!names.includes("predictGraphChangelog"), "CLI chat must not send browser predictGraphChangelog tool");
+    nodeId = /fn-choosepath-[a-z0-9-]+/.exec(request.body)?.[0];
+    assert.ok(nodeId);
+    return output("getNode", "find-node");
+  }
+  if (responses.length === 1) return output("exposeNode", "expose-node");
+  assert.equal(JSON.parse(responses[1].content).result.exposed, true);
+  return result({content:"choosePath is a public helper function."}, "stop");
+};
+`);
+  const env = {
+    ...process.env,
+    DEVATLAS_HOME: join(home, "config"),
+    SARVAM_API_KEY: "synthetic-chat-key",
+    SARVAM_MODEL: "deepseekv4.1-flash-1017",
+    NODE_NO_WARNINGS: "1",
+  };
+  const chatChild = spawn(process.execPath, ["--import", mock, bin, "chat", project], {
+    env,
+    stdio: ["pipe", "pipe", "pipe"],
+  });
+  let stdout = "";
+  let stderr = "";
+  chatChild.stdout.setEncoding("utf8");
+  chatChild.stderr.setEncoding("utf8");
+  chatChild.stdout.on("data", (d: string) => { stdout += d; });
+  chatChild.stderr.on("data", (d: string) => { stderr += d; });
+  chatChild.stdin.write("Explain choosePath\n/exit\n");
+  chatChild.stdin.end();
+  const [code] = await new Promise<[number | null, NodeJS.Signals | null]>((res) =>
+    chatChild.once("close", (c, s) => res([c, s])));
+  assert.equal(code, 0, stderr);
+  assert.match(stdout, /choosePath is a public helper function\./);
+  assert.match(stdout, /fn-choosepath-[a-z0-9-]+\s*\|\s*choosePath\s*\(Function\)\s*\|\s*fixture\.ts:1-1/);
+});
+
+test("devatlas enrich supports partial coverage, resumption, and stale invalidation on reanalysis", async t => {
+  const home = await mkdtemp(join(tmpdir(), "devatlas-enrich-resume-"));
+  t.after(() => rm(home, { recursive: true, force: true }));
+  const project = join(home, "repo");
+  await mkdir(project);
+  await writeFile(join(project, "app.ts"), "export function alpha() { return 1; }\nexport function beta() { return alpha(); }\n");
+
+  const baseEnv = {
+    ...process.env,
+    DEVATLAS_HOME: join(home, "config"),
+    SARVAM_API_KEY: "",
+    DEVATLAS_EMBEDDINGS: "0",
+    NODE_NO_WARNINGS: "1",
+  };
+  await run(process.execPath, [bin, "analyze", project], { env: baseEnv, timeout: 20_000 });
+
+  const sarvamMock = join(home, "enrich-mock.mjs");
+  await writeFile(sarvamMock, `
+globalThis.fetch = async (url, init) => {
+  const body = JSON.parse(init.body);
+  const userMsg = JSON.parse(body.messages[1].content);
+  return Response.json({
+    id: "mock", model: body.model, created: 1, object: "chat.completion",
+    choices: [{
+      index: 0,
+      finish_reason: "stop",
+      message: {
+        role: "assistant",
+        content: JSON.stringify({
+          summary: "Analyzed " + userMsg.node.name,
+          findings: [],
+          dependencies: [],
+        }),
+      },
+    }],
+  });
+};
+`);
+
+  // Partial enrichment with request cap = 1
+  const partialEnv = { ...baseEnv, SARVAM_API_KEY: "enrich-key", SARVAM_ENRICHMENT_MAX_REQUESTS: "1" };
+  await run(process.execPath, ["--import", sarvamMock, bin, "enrich", project], { env: partialEnv, timeout: 20_000 });
+  const partialStatus = await run(process.execPath, [bin, "status", project], { env: baseEnv, timeout: 20_000 });
+  assert.match(partialStatus.stdout, /Enriched: partial \(1\/\d+ nodes/);
+
+  // Resume enrichment cleanly without cap
+  const fullEnv = { ...baseEnv, SARVAM_API_KEY: "enrich-key", SARVAM_ENRICHMENT_MAX_REQUESTS: "" };
+  await run(process.execPath, ["--import", sarvamMock, bin, "enrich", project], { env: fullEnv, timeout: 20_000 });
+  const fullStatus = await run(process.execPath, [bin, "status", project], { env: baseEnv, timeout: 20_000 });
+  assert.match(fullStatus.stdout, /✓ Enriched:/);
+
+  // Reanalysis after code edit invalidates stale enrichment
+  await writeFile(join(project, "app.ts"), "export function alpha() { return 1; }\nexport function beta() { return alpha(); }\nexport function gamma() { return beta(); }\n");
+  await run(process.execPath, [bin, "analyze", project], { env: baseEnv, timeout: 20_000 });
+  const postEditStatus = await inspectProjectStatus(project);
+  assert.equal(postEditStatus.enriched.state, "missing");
+});
+
+test("analyzeRepository persists 384-dim embeddings into .devatlas/embeddings.json", async t => {
+  const home = await mkdtemp(join(tmpdir(), "devatlas-cli-embed-"));
+  t.after(() => rm(home, { recursive: true, force: true }));
+  const project = join(home, "repo");
+  await cp(repository, project, { recursive: true });
+  const { graph, meta } = await analyzeRepository({
+    target: project,
+    home: join(home, "config"),
+    enrich: false,
+    signal: new AbortController().signal,
+    embedder: async texts => texts.map((_, index) => Array.from({ length: 384 }, (__, dim) => (dim === index % 384 ? 1 : 0))),
+  });
+  assert.equal(graph.embeddings?.dims, 384);
+  assert.equal(graph.embeddings?.model, "Xenova/bge-small-en-v1.5");
+  assert.equal(Object.keys(graph.embeddings?.vectors ?? {}).length, graph.nodes.length);
+
+  const status = await inspectProjectStatus(project);
+  assert.equal(status.analyzed.graphId, meta.graphId);
+  assert.equal(status.embedded.state, "complete");
+  assert.equal(status.embedded.covered, graph.nodes.length);
+});
+
 test("CLI analysis handles SIGTERM as an abort", async t => {
   const home = await mkdtemp(join(tmpdir(), "devatlas-sigterm-test-"));
   t.after(() => rm(home, { recursive: true, force: true }));
@@ -67,7 +297,7 @@ test("CLI analysis handles SIGTERM as an abort", async t => {
   child.stderr.setEncoding("utf8");
   child.stderr.on("data", (chunk: string) => {
     stderr += chunk;
-    if (stderr.includes("Indexing ")) ready();
+    if (stderr.includes("Analyzing ")) ready();
   });
   await indexing;
   child.kill("SIGTERM");
@@ -75,153 +305,4 @@ test("CLI analysis handles SIGTERM as an abort", async t => {
     child.once("close", (exitCode, exitSignal) => resolve([exitCode, exitSignal])));
   assert.equal(signal, null);
   assert.equal(code, 130);
-});
-
-test("model-backed terminal chat calls graph tools and leaves source text off the wire", async t => {
-  const home = await mkdtemp(join(tmpdir(), "devatlas-chat-test-"));
-  t.after(() => rm(home, { recursive: true, force: true }));
-  const sourceMarker = "private-source-marker-only-in-function-body";
-  await writeFile(join(home, "fixture.ts"), `export function choosePath() { return "${sourceMarker}"; }\n`);
-  const mock = join(home, "sarvam-mock.mjs");
-  await writeFile(mock, `
-import assert from "node:assert/strict";
-let nodeId;
-const model = "deepseekv4.1-flash-1017";
-globalThis.fetch = async (url, request) => {
-  const payload = JSON.parse(request.body);
-  assert.equal(String(url), "https://api.sarvam.ai/v2/chat/completions");
-  assert.equal(new Headers(request.headers).get("api-subscription-key"), "synthetic-chat-key");
-  assert.equal(payload.model, model);
-  assert.ok(!request.body.includes(${JSON.stringify(sourceMarker)}));
-  const result = (message, finish_reason) => Response.json({
-    id:"test", model, created:1, object:"chat.completion",
-    choices:[{index:0, finish_reason, message:{role:"assistant",...message}}],
-  });
-  const output = (name, id) => result({content:null, tool_calls:[
-    {type:"function", id, function:{name,arguments:JSON.stringify({id:nodeId})}},
-  ]}, "tool_calls");
-  const responses = payload.messages.filter(message => message.role === "tool");
-  if (!responses.length) {
-    assert.ok(payload.tools.some(tool => tool.function.name === "getNode"));
-    assert.ok(payload.tools.some(tool => tool.function.name === "searchNodes"));
-    assert.ok(payload.tools.some(tool => tool.function.name === "getGraphSummary"));
-    assert.ok(payload.tools.some(tool => tool.function.name === "listNodesByType"));
-    assert.ok(payload.tools.some(tool => tool.function.name === "findPath"));
-    nodeId = /fn-choosepath-[a-z0-9-]+/.exec(request.body)?.[0];
-    assert.ok(nodeId);
-    return output("getNode", "find-node");
-  }
-  assert.equal(JSON.parse(responses[0].content).result.name, "choosePath");
-  assert.equal(responses[0].tool_call_id, "find-node");
-  if (responses.length === 1) return output("highlightNode", "show-node");
-  assert.equal(JSON.parse(responses[1].content).result.highlighted, true);
-  assert.equal(responses[1].tool_call_id, "show-node");
-  return result({content:"choosePath is the requested function."}, "stop");
-};
-
-`);
-  const env = {
-    ...process.env, DEVATLAS_HOME: join(home, "config"), SARVAM_API_KEY: "synthetic-chat-key",
-    SARVAM_MODEL: "deepseekv4.1-flash-1017", NODE_NO_WARNINGS: "1",
-  };
-  const { stdout } = await run(process.execPath, [
-    "--import", mock, bin, "chat", home, "Explain choosePath and highlight it.",
-  ], { env, timeout: 20_000 });
-  assert.match(stdout, /choosePath is the requested function\./);
-  assert.match(stdout, /Node: fn-choosepath-/);
-});
-
-test("TUI GraphBrowser supports back navigation stack, filter clearing, and neighborhood sorting", () => {
-  const graph: GraphData = {
-    nodes: [
-      {
-        id: "fn-a", name: "alpha", type: "Function", file_path: "a.ts", line_range: { start: 1, end: 5 },
-        signature: "function alpha()", visibility: "public", complexity: 1, tested_by: [],
-        direct_dependencies: [], direct_dependents: [], commit_history: [], ai_analysis: "",
-      },
-      {
-        id: "fn-b", name: "beta", type: "Function", file_path: "b.ts", line_range: { start: 1, end: 5 },
-        signature: "function beta()", visibility: "public", complexity: 1, tested_by: [],
-        direct_dependencies: [], direct_dependents: [], commit_history: [], ai_analysis: "",
-      },
-    ],
-    edges: [{ id: "e1", source: "fn-a", target: "fn-b", label: "CALLS" }],
-  };
-  const browser = new GraphBrowser(graph);
-  browser.filterBy("search", "beta");
-  assert.equal(browser.entries().length, 1);
-  browser.open(browser.entries()[0]?.node);
-  assert.equal(browser.view, "node");
-  assert.equal(browser.node?.id, "fn-b");
-
-  browser.neighborhood("upstream");
-  assert.equal(browser.view, "upstream");
-  assert.equal(browser.entries()[0]?.node.id, "fn-a");
-
-  browser.open(browser.entries()[0]?.node);
-  assert.equal(browser.view, "node");
-  assert.equal(browser.node?.id, "fn-a");
-
-  browser.back();
-  assert.equal(browser.view, "upstream");
-  assert.equal(browser.node?.id, "fn-b");
-
-  browser.back();
-  assert.equal(browser.view, "node");
-  assert.equal(browser.node?.id, "fn-b");
-
-  browser.back();
-  assert.equal(browser.view, "browse");
-  browser.clearFilters();
-  assert.equal(browser.entries().length, 2);
-});
-
-test("devatlas tui command mode navigates, chats, highlights, and quits cleanly", async t => {
-  const home = await mkdtemp(join(tmpdir(), "devatlas-tui-test-"));
-  t.after(() => rm(home, { recursive: true, force: true }));
-  const env = { ...process.env, DEVATLAS_HOME: home, SARVAM_API_KEY: "", NODE_NO_WARNINGS: "1" };
-  const child = spawn(process.execPath, [bin, "tui"], { cwd: repository, env, stdio: ["pipe", "pipe", "pipe"] });
-  let stdout = "";
-  let stderr = "";
-  child.stdout.setEncoding("utf8");
-  child.stderr.setEncoding("utf8");
-  child.stdout.on("data", (chunk: string) => { stdout += chunk; });
-  child.stderr.on("data", (chunk: string) => { stderr += chunk; });
-  child.stdin.write([
-    "search listOrders",
-    "open 1",
-    "upstream",
-    "back",
-    "chat Give me an architectural overview",
-    "chat What depends on listOrders?",
-    "highlight",
-    "quit",
-    "",
-  ].join("\n"));
-  child.stdin.end();
-  const [code] = await new Promise<[number | null, NodeJS.Signals | null]>((resolve) =>
-    child.once("close", (exitCode, exitSignal) => resolve([exitCode, exitSignal])));
-  assert.equal(code, 0, stderr);
-  assert.match(stderr, /express-app/);
-  assert.match(stdout, /Search: listorders/i);
-  assert.match(stdout, /\[Function\] listOrders/);
-  assert.match(stdout, /Upstream · listOrders/);
-  assert.match(stdout, /This repository graph has \*\*\d+ nodes\*\*/);
-  assert.match(stdout, /Use highlight to open the referenced node\./);
-  assert.match(stdout, /GET \/v1\/orders/);
-});
-
-test("analyzeRepository attaches 384-dim embeddings for TUI/CLI RAG", async t => {
-  const home = await mkdtemp(join(tmpdir(), "devatlas-cli-embed-"));
-  t.after(() => rm(home, { recursive: true, force: true }));
-  const { graph } = await analyzeRepository({
-    target: repository,
-    home,
-    enrich: false,
-    signal: new AbortController().signal,
-    embedder: async texts => texts.map((_, index) => Array.from({ length: 384 }, (__, dim) => (dim === index % 384 ? 1 : 0))),
-  });
-  assert.equal(graph.embeddings?.dims, 384);
-  assert.equal(graph.embeddings?.model, "Xenova/bge-small-en-v1.5");
-  assert.equal(Object.keys(graph.embeddings?.vectors ?? {}).length, graph.nodes.length);
 });

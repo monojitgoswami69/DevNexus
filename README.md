@@ -12,10 +12,12 @@ The worker indexes the bundled Developer Portal fixture (`devatlas-worker/fixtur
 
 1. Ask **What depends on validateToken?** The explorer highlights the function. Follow the upstream call chain through the user service and route handlers to see which endpoints a change reaches.
 2. Ask **What does getUser depend on?** Open the matched node and inspect its database relationship and source location.
-3. Switch to the terminal and explore the same repository:
+3. Or analyze and query from the terminal using the simplified CLI workflow:
 
 ```sh
-node devatlas-worker/bin/devatlas.mjs tui devatlas-worker/fixtures/complex-app
+node devatlas-worker/bin/devatlas.mjs analyze devatlas-worker/fixtures/complex-app
+node devatlas-worker/bin/devatlas.mjs status devatlas-worker/fixtures/complex-app
+node devatlas-worker/bin/devatlas.mjs chat devatlas-worker/fixtures/complex-app
 ```
 
 ## Run the web GUI
@@ -35,22 +37,25 @@ The worker requires at least 50% of recognized programming-source files to use P
 
 For an existing hosted database, apply [the index run-tracking migration](drizzle/0004_index_analysis_run.sql) before upgrading the frontend and worker together.
 
-## Run the terminal explorer
+## Run the CLI workflow
 
 Install the dependencies in the two packages (`npm ci` in root and `devatlas-worker/`). Use the CLI straight from a checkout, or run `npm link` in `devatlas-worker/` to register the `devatlas` command.
 
 ```sh
-node devatlas-worker/bin/devatlas.mjs tui devatlas-worker/fixtures/express-app
-node devatlas-worker/bin/devatlas.mjs analyze /absolute/project/path --json
-node devatlas-worker/bin/devatlas.mjs chat /absolute/project/path "What depends on listOrders?"
-node devatlas-worker/bin/devatlas.mjs serve --no-open
+node devatlas-worker/bin/devatlas.mjs help
+node devatlas-worker/bin/devatlas.mjs doctor .
+node devatlas-worker/bin/devatlas.mjs analyze .
+node devatlas-worker/bin/devatlas.mjs status .
+node devatlas-worker/bin/devatlas.mjs enrich .
+node devatlas-worker/bin/devatlas.mjs chat .
+node devatlas-worker/bin/devatlas.mjs serve . --no-open
 ```
 
-The terminal explorer indexes the current directory if you omit the path. Use **↑/↓** to move, **Enter** to open a node, **/** to search, **f** to filter by node type, **u/d** to follow incoming or outgoing edges, and **c** to ask the graph a question. Press **Enter** on a chat reply to open its referenced node and **q** to quit. Redirected input supports commands such as `search listOrders`, `open 1`, `upstream`, and `chat What depends on listOrders?`.
+`devatlas analyze` saves the static graph and 384-dim embeddings into `.devatlas/` inside the project directory (`graph.json`, `meta.json`, `embeddings.json`, and optional `enrichment.json`). Downstream embeddings and enrichment track the graph ID so stale artifacts from an earlier graph are automatically invalidated on reanalysis.
 
-`devatlas config init` creates `~/.devatlas/config.json`. Set `sarvamApiKey` there or provide `SARVAM_API_KEY` in the shell to use Sarvam for chat. If your key is in the checkout’s `.env`, pass `node --env-file=.env devatlas-worker/bin/devatlas.mjs` followed by the command and its arguments. The chat tool reads the graph. If you explicitly pass `--enrich`, the worker sends bounded source excerpts to Sarvam for per-node analysis. Local graph chat and static indexing work without a key. Set `SARVAM_ENRICHMENT_MAX_REQUESTS` to cap paid enrichment attempts per job, including retries. The worker reports partial coverage when it reaches that cap. Set `DEVATLAS_HOME` to an absolute directory to override the config and local data root.
+`devatlas config init` creates `~/.devatlas/config.json`. Set `sarvamApiKey` there or provide `SARVAM_API_KEY` in the shell to use Sarvam for `devatlas enrich`, `analyze --enrich`, and model-backed `devatlas chat`. Local static analysis, embeddings, status checks, and graph chat work without a key. Set `SARVAM_ENRICHMENT_MAX_REQUESTS` to cap paid enrichment attempts per run, including retries; `devatlas status` reports partial coverage and the stop reason, and `devatlas enrich` resumes from completed nodes. Set `DEVATLAS_HOME` to an absolute directory to override the user config directory.
 
-`devatlas serve` stages an isolated Next.js copy (including `shared/`) alongside a local `devatlas-worker` instance and opens the console at [http://127.0.0.1:4321/console](http://127.0.0.1:4321/console). Paste a local directory path to index it and open it in the browser explorer. The local worker and web server bind to loopback and use their own data directory. Use `--port N` for another port, `--no-open` to skip opening the browser, or `--start` to build and run a production copy. The local browser worker builds static graphs by default. Use `serve --enrich` to enable per-node Sarvam analysis for that session. Press **Ctrl+C** to stop both services.
+`devatlas serve [path]` opens an already analyzed project's saved graph (including any saved AI summaries and embeddings) directly in the browser Explorer at [http://127.0.0.1:4321](http://127.0.0.1:4321). Use `--port N` for another port, `--no-open` to skip opening the browser, `--start` to run a production build, or `--demo` to launch the bundled demo workspace. Press **Ctrl+C** to stop both services.
 
 ### Configuration by service
 

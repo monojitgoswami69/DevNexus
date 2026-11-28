@@ -36,6 +36,9 @@ __pycache__/
 *.sw?
 *.tsbuildinfo
 
+# DevAtlas CLI project storage
+.devatlas/
+
 # Agent/session + OS junk
 .backboard/
 .metadata_never_index

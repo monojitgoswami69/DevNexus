@@ -31,11 +31,20 @@ export interface ToolCallLog {
 
 export type { BlastRadiusData, ChangelogDiffData } from './chatContract';
 
+export interface ExposedNodeInfo {
+  id: string;
+  name: string;
+  type: string;
+  file_path?: string;
+  line_range?: { start: number; end: number };
+}
+
 export interface ChatResult {
   answer: string;
   resolvedNodes: { id: string; name: string; type: string }[];
   toolCalls: ToolCallLog[];
   highlightedNodeId: string | null;
+  exposedNodes?: ExposedNodeInfo[];
   predictedChangelog?: ChangelogDiffData | null;
   blastRadius?: BlastRadiusData | null;
 }
@@ -410,6 +419,30 @@ const TOOL_DECLARATIONS: StrictFunctionDeclaration[] = [
 ];
 
 const CHAT_TOOLS: SarvamAI.ChatCompletionTool[] = TOOL_DECLARATIONS.map((definition) => ({
+  type: 'function',
+  function: definition,
+}));
+
+const BROWSER_ONLY_TOOLS = new Set(['highlightNode', 'analyzeBlastRadius', 'predictGraphChangelog']);
+
+const EXPOSE_NODE_DECLARATION: StrictFunctionDeclaration = {
+  name: 'exposeNode',
+  description: 'Expose a relevant graph node to the terminal user so its node ID, name, type, file path, and line range are printed below the answer.',
+  strict: true,
+  parameters: {
+    type: 'object',
+    properties: {
+      id: { type: 'string', description: 'The node ID to expose in the terminal' }
+    },
+    required: ['id'],
+    additionalProperties: false,
+  }
+};
+
+const CLI_TOOLS: SarvamAI.ChatCompletionTool[] = [
+  ...TOOL_DECLARATIONS.filter((definition) => !BROWSER_ONLY_TOOLS.has(definition.name)),
+  EXPOSE_NODE_DECLARATION,
+].map((definition) => ({
   type: 'function',
   function: definition,
 }));
@@ -1407,23 +1440,47 @@ export async function processQuery(
   query: string,
   conversationHistory: { role: 'user' | 'bot'; text: string }[] = [],
   graphContext?: ChatGraphContext,
-  options: { localOnly?: boolean; signal?: AbortSignal } = {},
+  options: { localOnly?: boolean; signal?: AbortSignal; toolProfile?: 'gui' | 'cli' } = {},
 ): Promise<ChatResult> {
   options.signal?.throwIfAborted();
+  const isCliProfile = options.toolProfile === 'cli';
   const conversational = /^(hi|hello|hey|yo|sup|thanks|thank you|thx|bye|goodbye|help|what can you do|who are you)\b/i.test(query.trim())
     || query.trim().length < 4;
   const resolvedNodes = conversational ? [] : await resolveNodes(query, graphContext);
+  const toExposed = (node: GraphNode): ExposedNodeInfo => ({
+    id: node.id,
+    name: node.name,
+    type: node.type,
+    ...(node.file_path ? { file_path: node.file_path } : {}),
+    ...(node.line_range ? { line_range: node.line_range } : {}),
+  });
   const apiKey = options.localOnly ? undefined : getSarvamKey();
   if (!apiKey) {
-    return localFallbackResult(query, conversationHistory, graphContext, resolvedNodes,
+    const fallback = localFallbackResult(query, conversationHistory, graphContext, resolvedNodes,
       options.localOnly ? 'Local-only mode' : 'Sarvam API key is unavailable');
+    if (isCliProfile) {
+      const target = fallback.highlightedNodeId
+        ? resolveGraphContext(graphContext).nodes.find((n) => n.id === fallback.highlightedNodeId)
+        : undefined;
+      return {
+        ...fallback,
+        blastRadius: null,
+        predictedChangelog: null,
+        exposedNodes: target ? [toExposed(target)] : [],
+      };
+    }
+    return fallback;
   }
 
   const resolvedNodesList = resolvedNodes.map(({ id, name, type }) => ({ id, name, type }));
   const resolutionContext = resolvedNodesList.length
     ? `\n\nCandidate graph nodes (name, type, and ID): ${JSON.stringify(resolvedNodesList)}\nUse these IDs when checking the graph.`
     : conversational ? '' : '\n\nNo specific graph node matched the query.';
-  const messages: SarvamAI.ChatCompletionRequestMessage[] = [{ role: 'system', content: SYSTEM_PROMPT }];
+  const activeSystemPrompt = isCliProfile
+    ? `${SYSTEM_PROMPT}\n\n## Terminal Mode Rules\n- You are running in terminal chat mode with NO browser canvas or visual modals.\n- NEVER reference UI highlights, canvas rings, or changelog comparison modals.\n- Use \`exposeNode(id)\` instead of \`highlightNode\` to print a node's ID, name, type, file_path, and line_range in the terminal.\n- Use \`getDependents(id)\` and \`getDependencies(id)\` for impact and dependency questions.`
+    : SYSTEM_PROMPT;
+  const activeTools = isCliProfile ? CLI_TOOLS : CHAT_TOOLS;
+  const messages: SarvamAI.ChatCompletionRequestMessage[] = [{ role: 'system', content: activeSystemPrompt }];
   for (const { role, text } of conversationHistory.slice(-6)) {
     messages.push({ role: role === 'user' ? 'user' : 'assistant', content: text });
   }
@@ -1433,6 +1490,7 @@ export async function processQuery(
   const seenCallIds = new Set<string>();
   let highlightedNodeId: string | null = null;
   let highlightToolCalled = false;
+  const exposedNodesMap = new Map<string, ExposedNodeInfo>();
   let predictedChangelog: ChangelogDiffData | null = null;
   let forceStructuredFinal = false;
   const deadline = AbortSignal.timeout(55_000);
@@ -1449,7 +1507,7 @@ export async function processQuery(
         ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
         max_tokens: 1_200,
         ...(canCallTools
-          ? { tools: CHAT_TOOLS, tool_choice: 'auto' }
+          ? { tools: activeTools, tool_choice: 'auto' }
           : { tool_choice: 'none', ...(!conversational ? { response_format: CHAT_RESPONSE_FORMAT } : {}) }),
       }, signal);
       const choice = response.choices?.[0];
@@ -1464,9 +1522,9 @@ export async function processQuery(
         if (!answer || choice.finish_reason === 'length' || choice.finish_reason === 'content_filter') {
           throw new Error('Incomplete Sarvam answer');
         }
-        const blastRadii = getBlastRadii({ toolCalls });
+        const blastRadii = isCliProfile ? [] : getBlastRadii({ toolCalls });
         const blastRadius = blastRadii.length === 1 ? blastRadii[0] ?? null : null;
-        const issue = hasMetricConsistencyIssue(answer, blastRadii, predictedChangelog);
+        const issue = isCliProfile ? null : hasMetricConsistencyIssue(answer, blastRadii, predictedChangelog);
         if (issue && !forceStructuredFinal && step < maxCompletions - 1) {
           forceStructuredFinal = true;
           messages.push({ role: 'assistant', content: answer });
@@ -1489,8 +1547,9 @@ export async function processQuery(
           resolvedNodes: resolvedNodesList,
           toolCalls,
           highlightedNodeId: blastRadii.length > 1 ? null : finalHighlight,
-          predictedChangelog,
-          blastRadius,
+          ...(isCliProfile ? { exposedNodes: [...exposedNodesMap.values()] } : {}),
+          predictedChangelog: isCliProfile ? null : predictedChangelog,
+          blastRadius: isCliProfile ? null : blastRadius,
         };
       }
 
@@ -1515,7 +1574,20 @@ export async function processQuery(
         const args = isRecord(parsed) ? parsed : {};
         const name = tool.name;
         let result: unknown;
-        if (name === 'highlightNode') {
+        if (isCliProfile && BROWSER_ONLY_TOOLS.has(name)) {
+          result = { error: `Tool '${name}' is only available in browser Explorer mode.` };
+        } else if (name === 'exposeNode') {
+          highlightToolCalled = true;
+          const node = resolveGraphContext(graphContext).nodes.find((candidate) => candidate.id === args.id);
+          if (node) {
+            highlightedNodeId = node.id;
+            const info = toExposed(node);
+            exposedNodesMap.set(node.id, info);
+            result = { exposed: true, ...info };
+          } else {
+            result = { error: 'Node to expose was not found' };
+          }
+        } else if (name === 'highlightNode') {
           highlightToolCalled = true;
           const node = resolveGraphContext(graphContext).nodes.find((candidate) => candidate.id === args.id);
           highlightedNodeId = node?.id ?? null;
@@ -1557,7 +1629,7 @@ export async function processQuery(
     options.signal?.throwIfAborted();
   }
 
-  const blastRadii = getBlastRadii({ toolCalls });
+  const blastRadii = isCliProfile ? [] : getBlastRadii({ toolCalls });
   if (blastRadii.length > 1) {
     const store = activeNodeStoreFor(graphContext);
     const summaries = blastRadii.map((blast) => {
@@ -1575,5 +1647,17 @@ export async function processQuery(
     };
   }
 
-  return localFallbackResult(query, conversationHistory, graphContext, resolvedNodes, 'Sarvam request unavailable');
+  const fallback = localFallbackResult(query, conversationHistory, graphContext, resolvedNodes, 'Sarvam request unavailable');
+  if (isCliProfile) {
+    const target = fallback.highlightedNodeId
+      ? resolveGraphContext(graphContext).nodes.find((n) => n.id === fallback.highlightedNodeId)
+      : undefined;
+    return {
+      ...fallback,
+      blastRadius: null,
+      predictedChangelog: null,
+      exposedNodes: target ? [toExposed(target)] : [],
+    };
+  }
+  return fallback;
 }

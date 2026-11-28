@@ -16,7 +16,7 @@ const utf8 = new TextDecoder("utf-8", { fatal: true });
 export const compatibilityThreshold = 0.5;
 
 const ignoredDirectories = new Set([
-  ".git", ".github", "node_modules", "bower_components", "vendor", ".venv", "venv", "site-packages",
+  ".git", ".github", ".devatlas", "node_modules", "bower_components", "vendor", ".venv", "venv", "site-packages",
   "__pycache__", ".next", ".nuxt", ".output", "dist", "build", "out", "coverage", "target", "obj",
   ".turbo", ".cache", ".yarn", ".idea", ".vscode",
 ]);
