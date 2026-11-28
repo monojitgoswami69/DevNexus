@@ -545,6 +545,7 @@ export class JobWorker {
       }
       job.enrichment = coverage;
       job.nodesAnalyzed = coverage.analyzed;
+      await rm(sourcesFile(this.directory, job.job_id), { force: true }).catch(() => {});
       this.transition(job, "completed", 1);
       await this.persistReportedTransition(job);
     } catch {

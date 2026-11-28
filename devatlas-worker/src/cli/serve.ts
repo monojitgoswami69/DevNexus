@@ -3,10 +3,11 @@ import { randomBytes } from "node:crypto";
 import { cp, mkdir, mkdtemp, rm, symlink } from "node:fs/promises";
 import { createServer } from "node:net";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { homedir, tmpdir } from "node:os";
+import { basename, dirname, join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
+import { normalizeLocalPath } from "../repository";
 
 interface ServeConfig {
   port: number;
@@ -24,6 +25,7 @@ function parseFlags(args: string[], config: ServeConfig) {
   let enrich = false;
   let demo = false;
   let mode: "dev" | "start" | undefined;
+  let targetPath: string | undefined;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
     if (arg === "--no-open") openBrowser = false;
@@ -35,12 +37,15 @@ function parseFlags(args: string[], config: ServeConfig) {
       mode = nextMode;
     } else if (arg === "--port" || arg.startsWith("--port=")) {
       port = Number(arg === "--port" ? args[++i] : arg.slice("--port=".length));
+    } else if (!arg.startsWith("-") && targetPath === undefined) {
+      targetPath = arg;
     } else throw new Error(`Unknown serve option: ${arg}`);
   }
+  if (demo && targetPath !== undefined) throw new Error("Choose either --demo or a directory path.");
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error("The web port must be an integer from 1 to 65535.");
   }
-  return { port, openBrowser, enrich, demo, mode: mode ?? "dev" };
+  return { port, openBrowser, enrich, demo, targetPath, mode: mode ?? "dev" };
 }
 
 async function probePort(port: number) {
@@ -123,8 +128,7 @@ function webReady(value: unknown) {
     && "local" in value && value.local === true && "github" in value && value.github === false;
 }
 
-async function prepareDemo(origin: string, signal: AbortSignal) {
-  const localPath = join(workerRoot, "fixtures", "complex-app");
+async function prepareWorkspace(origin: string, localPath: string, workspaceName: string, signal: AbortSignal) {
   async function post(path: string, payload: Record<string, string>) {
     const response = await fetch(`${origin}${path}`, {
       method: "POST",
@@ -135,27 +139,27 @@ async function prepareDemo(origin: string, signal: AbortSignal) {
     const result = await response.json();
     if (!response.ok) {
       const error = result && typeof result === "object" && "error" in result ? result.error : null;
-      throw new Error(typeof error === "string" ? error : `Demo request failed (${response.status}).`);
+      throw new Error(typeof error === "string" ? error : `Workspace indexing request failed (${response.status}).`);
     }
     if (!result || typeof result !== "object" || Array.isArray(result)) {
-      throw new Error("The console returned an invalid demo response.");
+      throw new Error("The web server returned an invalid workspace response.");
     }
     return result as Record<string, unknown>;
   }
-  const index = await post("/api/indexes", { repoName: "Developer Portal Demo", repoUrl: localPath });
-  if (typeof index.id !== "string") throw new Error("The console did not return a demo index ID.");
+  const index = await post("/api/indexes", { repoName: workspaceName, repoUrl: localPath });
+  if (typeof index.id !== "string") throw new Error("The web server did not return a workspace index ID.");
   const id = encodeURIComponent(index.id);
   const job = await post("/api/analyze", { index_id: index.id, local_path: localPath });
-  if (typeof job.job_id !== "string") throw new Error("The worker did not return a demo job ID.");
+  if (typeof job.job_id !== "string") throw new Error("The worker did not return a workspace job ID.");
   const query = new URLSearchParams({ job_id: job.job_id, index_id: index.id, view: "status" });
   await waitForJson(`${origin}/api/analyze?${query}`, (value) => {
     if (typeof value !== "object" || value === null) return false;
     if ("graph_available" in value && value.graph_available === true) return true;
     if ("status" in value && (value.status === "failed" || value.status === "cancelled")) {
-      throw new Error("error" in value && typeof value.error === "string" ? value.error : `Demo indexing ${value.status}.`);
+      throw new Error("error" in value && typeof value.error === "string" ? value.error : `Workspace indexing ${value.status}.`);
     }
     return false;
-  }, signal, 45_000);
+  }, signal, 90_000);
   return `${origin}/explorer?index=${id}`;
 }
 
@@ -163,6 +167,21 @@ export async function runServe(args: string[], env: NodeJS.ProcessEnv, config: S
   const flags = parseFlags(args, config);
   if (flags.enrich && !env.SARVAM_API_KEY?.trim()) {
     throw new Error("Set SARVAM_API_KEY or sarvamApiKey in devatlas config before using --enrich.");
+  }
+  let workspacePath: string;
+  let workspaceName: string;
+  if (flags.demo) {
+    workspacePath = join(workerRoot, "fixtures", "complex-app");
+    workspaceName = "Developer Portal Demo";
+  } else {
+    const rawTarget = flags.targetPath ?? ".";
+    const expanded = rawTarget === "~" ? homedir()
+      : rawTarget.startsWith("~/") ? join(homedir(), rawTarget.slice(2))
+      : resolve(rawTarget);
+    const verified = await normalizeLocalPath(expanded, resolve(config.home));
+    if (!verified) throw new Error("Enter a readable local project directory.");
+    workspacePath = verified;
+    workspaceName = basename(workspacePath) || "workspace";
   }
   const next = createRequire(join(root, "package.json")).resolve("next/dist/bin/next");
   const tsx = require.resolve("tsx");
@@ -172,7 +191,7 @@ export async function runServe(args: string[], env: NodeJS.ProcessEnv, config: S
   const uiUrl = `http://${host}:${flags.port}`;
   const workerUrl = `http://${host}:${workerPort}`;
   const directory = await mkdtemp(join(tmpdir(), "devatlas-web-"));
-  const data = flags.demo ? join(directory, "demo-data") : resolve(config.home);
+  const data = join(directory, "workspace-data");
   const localEnv = { ...env };
   for (const key of Object.keys(localEnv)) {
     if (/^(?:AUTH_|NEXTAUTH_|GITHUB_|DATABASE_|POSTGRES_|PG[A-Z]|NEON_|NEXT_PRIVATE_)/i.test(key)) {
@@ -250,9 +269,9 @@ export async function runServe(args: string[], env: NodeJS.ProcessEnv, config: S
     ], directory, webEnv);
     await waitForJson(`${uiUrl}/api/mode`, webReady, abort.signal, 90_000);
 
-    const entryUrl = flags.demo ? await prepareDemo(uiUrl, abort.signal) : `${uiUrl}/console`;
+    const entryUrl = await prepareWorkspace(uiUrl, workspacePath, workspaceName, abort.signal);
+    console.log(`DevAtlas workspace: ${workspaceName} (${workspacePath})`);
     console.log(`DevAtlas web UI: ${entryUrl}`);
-    console.log(`Local data: ${data}`);
     if (flags.demo) console.log('Try asking “What depends on validateToken?”');
     if (flags.openBrowser) launchBrowser(entryUrl);
     abort.signal.throwIfAborted();

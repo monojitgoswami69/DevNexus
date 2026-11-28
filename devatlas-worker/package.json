@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "tsx watch --tsconfig tsconfig.json src/server.ts",
+    "dev": "node --env-file-if-exists=.env --env-file-if-exists=.env.local ./node_modules/.bin/tsx watch --tsconfig tsconfig.json src/server.ts",
     "start": "tsx --tsconfig tsconfig.json src/server.ts",
     "build": "tsc --noEmit -p tsconfig.json",
     "test": "tsx --tsconfig tsconfig.json --test test/*.test.ts && npm run test:parser",

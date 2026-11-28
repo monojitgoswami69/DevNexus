@@ -1,4 +1,5 @@
 import { writeFile } from "node:fs/promises";
+import { basename, resolve } from "node:path";
 import { parseArgs, stripVTControlCharacters } from "node:util";
 import { compactGraph } from "../../../shared/compact-graph";
 import { analyzeRepository } from "./analyze";
@@ -7,11 +8,11 @@ import { initConfig, loadConfig } from "./config";
 
 const usage = `DevAtlas
 
-  devatlas tui [path|GitHub URL] [--enrich]     Browse a repository and chat
+  devatlas tui [path|GitHub URL] [--enrich]        Browse a workspace (default: current folder)
   devatlas analyze [path|GitHub URL] [--json] [--out FILE] [--enrich]
-  devatlas chat <path|GitHub URL> <question>    Ask one graph question
-  devatlas serve [--demo] [--port N] [--no-open] [--dev|--start] [--enrich]
-  devatlas config [init]                       Show settings or create config.json
+  devatlas chat [path|GitHub URL] <question>       Ask a graph question (default: current folder)
+  devatlas serve [path] [--demo] [--port N] [--no-open] [--dev|--start] [--enrich]
+  devatlas config [init]                          Show settings or create config.json
   devatlas help
 
 Paths default to the current directory. A local workspace needs no sign-in.
@@ -55,17 +56,22 @@ async function main() {
     ...(command === "analyze" ? { json: { type: "boolean" } as const, out: { type: "string" } as const } : {}),
   };
   const { values, positionals } = parseArgs({ args, options, allowPositionals: true });
-  const [target = ".", ...questionWords] = positionals;
+  const [target, questionWords] = command === "chat"
+    ? positionals.length === 1
+      ? [".", positionals]
+      : [positionals[0] ?? ".", positionals.slice(1)]
+    : [positionals[0] ?? ".", positionals.slice(1)];
   if (command === "chat" ? !questionWords.length : questionWords.length > 0) {
-    throw new Error(command === "chat" ? "Usage: devatlas chat <path|GitHub URL> <question>" : "Pass a single repository path or URL.");
+    throw new Error(command === "chat" ? "Usage: devatlas chat [path|GitHub URL] <question>" : "Pass a single repository path or URL.");
   }
+  const workspace = target === "." ? basename(process.cwd()) : basename(resolve(target));
   if (values.enrich && !hasSarvamKey()) throw new Error("Set SARVAM_API_KEY or sarvamApiKey in devatlas config before using --enrich.");
 
   const controller = new AbortController();
   const abort = () => controller.abort();
   process.once("SIGINT", abort);
   process.once("SIGTERM", abort);
-  console.error(`Indexing ${terminalText(target)}…`);
+  console.error(`Indexing ${terminalText(workspace)} (${terminalText(target)})…`);
   const { graph, summary } = await analyzeRepository({
     target, home: config.home, enrich: values.enrich === true, signal: controller.signal,
     onEnrichmentProgress(done, total, analyzed) {
@@ -83,9 +89,9 @@ async function main() {
     return;
   }
   if (command === "tui") {
-    console.error(`${graph.nodes.length} nodes, ${graph.edges.length} edges · ${hasSarvamKey() ? "Sarvam available" : "local graph chat"}`);
+    console.error(`${workspace} · ${graph.nodes.length} nodes, ${graph.edges.length} edges · ${hasSarvamKey() ? "Sarvam available" : "local graph chat"}`);
     const { runTui } = await import("./tui");
-    await runTui(graph);
+    await runTui(graph, workspace);
     return;
   }
 

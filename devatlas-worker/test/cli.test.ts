@@ -6,6 +6,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { GraphBrowser } from "../src/cli/tui";
+import type { GraphData } from "../../shared/graph-types";
 
 const bin = fileURLToPath(new URL("../bin/devatlas.mjs", import.meta.url));
 const repository = fileURLToPath(new URL("../fixtures/express-app", import.meta.url));
@@ -27,6 +29,9 @@ test("CLI indexes a local directory, exports the canonical graph, and answers a 
   const answer = await invoke(["chat", ".", "What depends on listOrders?"]);
   assert.match(answer.stdout, /GET \/v1\/orders/);
   assert.match(answer.stdout, /Node: fn-listorders-/);
+  const cwdAnswer = await invoke(["chat", "What depends on listOrders?"]);
+  assert.match(cwdAnswer.stdout, /GET \/v1\/orders/);
+  assert.match(cwdAnswer.stdout, /Node: fn-listorders-/);
 });
 
 test("CLI config initializes privately, uses optional settings, and conceals the key", async t => {
@@ -119,4 +124,82 @@ globalThis.fetch = async (url, request) => {
   ], { env, timeout: 20_000 });
   assert.match(stdout, /choosePath is the requested function\./);
   assert.match(stdout, /Node: fn-choosepath-/);
+});
+
+test("TUI GraphBrowser supports back navigation stack, filter clearing, and neighborhood sorting", () => {
+  const graph: GraphData = {
+    nodes: [
+      {
+        id: "fn-a", name: "alpha", type: "Function", file_path: "a.ts", line_range: { start: 1, end: 5 },
+        signature: "function alpha()", visibility: "public", complexity: 1, tested_by: [],
+        direct_dependencies: [], direct_dependents: [], commit_history: [], ai_analysis: "",
+      },
+      {
+        id: "fn-b", name: "beta", type: "Function", file_path: "b.ts", line_range: { start: 1, end: 5 },
+        signature: "function beta()", visibility: "public", complexity: 1, tested_by: [],
+        direct_dependencies: [], direct_dependents: [], commit_history: [], ai_analysis: "",
+      },
+    ],
+    edges: [{ id: "e1", source: "fn-a", target: "fn-b", label: "CALLS" }],
+  };
+  const browser = new GraphBrowser(graph);
+  browser.filterBy("search", "beta");
+  assert.equal(browser.entries().length, 1);
+  browser.open(browser.entries()[0]?.node);
+  assert.equal(browser.view, "node");
+  assert.equal(browser.node?.id, "fn-b");
+
+  browser.neighborhood("upstream");
+  assert.equal(browser.view, "upstream");
+  assert.equal(browser.entries()[0]?.node.id, "fn-a");
+
+  browser.open(browser.entries()[0]?.node);
+  assert.equal(browser.view, "node");
+  assert.equal(browser.node?.id, "fn-a");
+
+  browser.back();
+  assert.equal(browser.view, "upstream");
+  assert.equal(browser.node?.id, "fn-b");
+
+  browser.back();
+  assert.equal(browser.view, "node");
+  assert.equal(browser.node?.id, "fn-b");
+
+  browser.back();
+  assert.equal(browser.view, "browse");
+  browser.clearFilters();
+  assert.equal(browser.entries().length, 2);
+});
+
+test("devatlas tui command mode navigates, chats, highlights, and quits cleanly", async t => {
+  const home = await mkdtemp(join(tmpdir(), "devatlas-tui-test-"));
+  t.after(() => rm(home, { recursive: true, force: true }));
+  const env = { ...process.env, DEVATLAS_HOME: home, SARVAM_API_KEY: "", NODE_NO_WARNINGS: "1" };
+  const child = spawn(process.execPath, [bin, "tui"], { cwd: repository, env, stdio: ["pipe", "pipe", "pipe"] });
+  let stdout = "";
+  let stderr = "";
+  child.stdout.setEncoding("utf8");
+  child.stderr.setEncoding("utf8");
+  child.stdout.on("data", (chunk: string) => { stdout += chunk; });
+  child.stderr.on("data", (chunk: string) => { stderr += chunk; });
+  child.stdin.write([
+    "search listOrders",
+    "open 1",
+    "upstream",
+    "back",
+    "chat What depends on listOrders?",
+    "highlight",
+    "quit",
+    "",
+  ].join("\n"));
+  child.stdin.end();
+  const [code] = await new Promise<[number | null, NodeJS.Signals | null]>((resolve) =>
+    child.once("close", (exitCode, exitSignal) => resolve([exitCode, exitSignal])));
+  assert.equal(code, 0, stderr);
+  assert.match(stderr, /express-app/);
+  assert.match(stdout, /Search: listorders/i);
+  assert.match(stdout, /\[Function\] listOrders/);
+  assert.match(stdout, /Upstream · listOrders/);
+  assert.match(stdout, /Use highlight to open the referenced node\./);
+  assert.match(stdout, /GET \/v1\/orders/);
 });
