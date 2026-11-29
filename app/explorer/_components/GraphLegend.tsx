@@ -21,7 +21,7 @@ export function GraphLegend({ theme, isChatOpen, chatWidth, isLegendOpen, setIsL
           <div
             className={`flex flex-col bg-[#E5E9F0] dark:bg-[#3B4252] border-3 border-black rounded-lg overflow-hidden transition-all duration-300 ease-in-out ${
               isLegendOpen
-                ? 'w-72 max-h-[380px] p-3.5'
+                ? 'w-fit min-w-[316px] max-w-[calc(100vw-3rem)] max-h-[380px]'
                 : 'w-[115px] max-h-[38px] py-1.5 px-3'
             }`}
           >
@@ -30,7 +30,7 @@ export function GraphLegend({ theme, isChatOpen, chatWidth, isLegendOpen, setIsL
             type="button"
             onClick={() => setIsLegendOpen(!isLegendOpen)}
             className={`flex w-full items-center justify-between gap-2.5 cursor-pointer select-none transition-all duration-300 shrink-0 ${
-              isLegendOpen ? 'border-b border-black/15 dark:border-white/15 pb-2 mb-2.5' : ''
+              isLegendOpen ? 'px-3.5 pt-3.5 pb-2 border-b border-black/15 dark:border-white/15' : ''
             }`}
             title={isLegendOpen ? "Collapse Legend" : "Expand Legend"}
           >
@@ -42,10 +42,10 @@ export function GraphLegend({ theme, isChatOpen, chatWidth, isLegendOpen, setIsL
             </span>
           </button>
 
-          {/* Content Wrapper */}
-          <div className={`min-h-0 flex-1 transition-opacity duration-200 overflow-y-auto ${isLegendOpen ? 'opacity-100 delay-100' : 'opacity-0 pointer-events-none'}`}>
-            {/* 6 Visual Node Shapes */}
-            <div className="grid grid-cols-2 gap-x-3 gap-y-2 mb-2 font-bold border-b border-black/15 dark:border-white/15 pb-2.5 text-[11px]">
+          {/* Content Wrapper: full card width so scrollbar hugs the far-right wall with inner padding */}
+          <div className={`min-h-0 flex-1 transition-opacity duration-200 overflow-y-auto overflow-x-hidden px-3.5 pt-2.5 pb-3.5 ${isLegendOpen ? 'opacity-100 delay-100' : 'opacity-0 pointer-events-none'}`}>
+            {/* Visual Node Shapes */}
+            <div className="grid grid-cols-2 gap-x-5 gap-y-2 mb-2 font-bold border-b border-black/15 dark:border-white/15 pb-2.5 text-[11px] whitespace-nowrap">
 
               {/* 1. Service (Hexagon) */}
               <div className="flex items-center gap-2">

@@ -49,11 +49,11 @@ type DirectoryBlock = Block & { positioned: Placed<NodeBlock>[] };
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 const NODE_RADIUS = 26;
-const NODE_SPACING = 68;
-const FILE_GAP = 18;
-const DIRECTORY_GAP = 30;
-const AREA_GAP = 70;
-const AREA_PADDING = 28;
+const NODE_SPACING = 86;
+const FILE_GAP = 34;
+const DIRECTORY_GAP = 56;
+const AREA_GAP = 140;
+const AREA_PADDING = 46;
 
 function compare(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
@@ -364,7 +364,9 @@ export function computeAtlasLayout(nodes: GraphNode[], edges: GraphEdge[]): {
     return { group, positioned: content.positioned, radius: content.radius + AREA_PADDING };
   });
 
-  for (const { x, y, block } of pack(areas, AREA_GAP, 'repository').positioned) {
+  const averageRadius = areas.reduce((sum, area) => sum + area.radius, 0) / Math.max(1, areas.length);
+  const areaGap = AREA_GAP + Math.min(360, averageRadius * 0.35);
+  for (const { x, y, block } of pack(areas, areaGap, 'repository').positioned) {
     const { group, radius } = block;
     regions.push({
       id: group.id, label: group.label, anchorId: group.anchorId, nodeCount: group.nodeCount,

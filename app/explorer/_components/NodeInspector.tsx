@@ -69,7 +69,7 @@ export function NodeInspector({ setSelectedNodeId, selectedNode, directDependent
               <X className="w-4 h-4 stroke-[2.5]" />
             </button>
 
-            <div className="max-h-[75vh] sm:max-h-[540px] p-4 sm:p-6 flex flex-col overflow-y-auto clip-scrollbar-corners">
+            <div className="max-h-[75vh] sm:max-h-[540px] p-4 sm:p-6 flex flex-col overflow-y-auto overflow-x-hidden clip-scrollbar-corners">
             {/* POPUP CONTENTS (STRICT SCHEMA SPECIFICATION SECTIONS) */}
             <div className="space-y-5">
 
@@ -296,13 +296,13 @@ export function NodeInspector({ setSelectedNodeId, selectedNode, directDependent
               </div>
 
               {/* 5. DIRECT DEPENDENTS */}
-              <div className="bg-[#ECEFF4] dark:bg-[#1E2536] border-2 border-black p-3.5 shadow-neo-sm space-y-2 rounded-xl">
-                <h4 className="font-extrabold text-[11px] uppercase tracking-wider text-[#BF616A] dark:text-[#FF5555] flex items-center gap-1.5 font-sans border-b border-black pb-1">
+              <div className="bg-[#ECEFF4] dark:bg-[#1E2536] border-2 border-black shadow-neo-sm rounded-xl overflow-hidden">
+                <h4 className="font-extrabold text-[11px] uppercase tracking-wider text-[#BF616A] dark:text-[#FF5555] flex items-center gap-1.5 font-sans border-b border-black px-3.5 pt-3 pb-1.5">
                   <GitFork className="w-3.5 h-3.5 rotate-180" />
                   <span>Direct Dependents ({directDependents.length})</span>
                 </h4>
 
-                <div className="space-y-1.5 max-h-36 overflow-y-auto p-1">
+                <div className="space-y-1.5 max-h-36 overflow-y-auto overflow-x-hidden px-3.5 py-2.5">
                   {directDependents.length > 0 ? (
                     <GraphListPage key={selectedNode.id} items={directDependents}>{page => page.map(dep => (
                       <div
@@ -321,13 +321,13 @@ export function NodeInspector({ setSelectedNodeId, selectedNode, directDependent
               </div>
 
               {/* 6. DIRECT DEPENDENCIES */}
-              <div className="bg-[#ECEFF4] dark:bg-[#2E3440] border-2 border-black p-3.5 shadow-neo-sm space-y-2 rounded-xl">
-                <h4 className="font-extrabold text-[11px] uppercase tracking-wider text-[#88C0D0] flex items-center gap-1.5 font-sans border-b border-black pb-1">
+              <div className="bg-[#ECEFF4] dark:bg-[#2E3440] border-2 border-black shadow-neo-sm rounded-xl overflow-hidden">
+                <h4 className="font-extrabold text-[11px] uppercase tracking-wider text-[#88C0D0] flex items-center gap-1.5 font-sans border-b border-black px-3.5 pt-3 pb-1.5">
                   <GitFork className="w-3.5 h-3.5" />
                   <span>Direct Dependencies ({directDependencies.length})</span>
                 </h4>
 
-                <div className="space-y-1.5 max-h-36 overflow-y-auto p-1">
+                <div className="space-y-1.5 max-h-36 overflow-y-auto overflow-x-hidden px-3.5 py-2.5">
                   {directDependencies.length > 0 ? (
                     <GraphListPage key={selectedNode.id} items={directDependencies}>{page => page.map(dep => (
                       <div
@@ -346,13 +346,13 @@ export function NodeInspector({ setSelectedNodeId, selectedNode, directDependent
               </div>
 
               {/* 7. COMMIT HISTORY EVOLUTION */}
-              <div className="bg-[#ECEFF4] dark:bg-[#2E3440] border-2 border-black p-3.5 shadow-neo-sm space-y-2 rounded-xl">
-                <h4 className="font-extrabold text-[11px] uppercase tracking-wider text-[#D08770] flex items-center gap-1.5 font-sans border-b border-black pb-1">
+              <div className="bg-[#ECEFF4] dark:bg-[#2E3440] border-2 border-black shadow-neo-sm rounded-xl overflow-hidden">
+                <h4 className="font-extrabold text-[11px] uppercase tracking-wider text-[#D08770] flex items-center gap-1.5 font-sans border-b border-black px-3.5 pt-3 pb-1.5">
                   <Clock className="w-3.5 h-3.5" />
                   <span>Commit Evolution ({selectedNode.commit_history.length})</span>
                 </h4>
 
-                <div className="space-y-2 p-1 pr-2 max-h-48 overflow-y-auto">
+                <div className="space-y-2 px-3.5 py-2.5 max-h-48 overflow-y-auto overflow-x-hidden">
                   {selectedNode.commit_history.length > 0 ? (
                     <GraphListPage key={selectedNode.id} items={selectedNode.commit_history}>{page => page.map(item => (
                       <div key={item.sha} className="bg-[#E5E9F0] dark:bg-[#3B4252] border border-black p-2.5 space-y-1 drop-shadow-[2px_2px_0px_#000000] text-[11px] rounded-lg overflow-hidden">

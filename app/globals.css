@@ -111,9 +111,10 @@ button:focus {
   background: #88C0D0;
 }
 
-/* Full-height scrollbar matching popup card rounded corners */
+/* Clean sleek scrollbar matching popup card rounded corners */
 .clip-scrollbar-corners::-webkit-scrollbar {
-  width: 10px;
+  width: 6px;
+  height: 6px;
 }
 
 .clip-scrollbar-corners::-webkit-scrollbar-button {
@@ -128,23 +129,25 @@ button:focus {
 
 .clip-scrollbar-corners::-webkit-scrollbar-track {
   background: transparent;
-  border-left: 2px solid #000000;
-  border-top-right-radius: 14px;
-  border-bottom-right-radius: 14px;
+  margin: 8px 0;
 }
 
 .clip-scrollbar-corners::-webkit-scrollbar-thumb {
-  background: #EBCB8B;
-  border-left: 2px solid #000000;
-  border-top-right-radius: 14px;
-  border-bottom-right-radius: 14px;
+  background: rgba(76, 86, 106, 0.35);
+  border-radius: 9999px;
 }
 
 .dark .clip-scrollbar-corners::-webkit-scrollbar-thumb {
-  background: #EBCB8B;
-  border-left: 2px solid #000000;
-  border-top-right-radius: 14px;
-  border-bottom-right-radius: 14px;
+  background: rgba(216, 222, 233, 0.3);
+  border-radius: 9999px;
+}
+
+.clip-scrollbar-corners::-webkit-scrollbar-thumb:hover {
+  background: rgba(76, 86, 106, 0.6);
+}
+
+.dark .clip-scrollbar-corners::-webkit-scrollbar-thumb:hover {
+  background: rgba(216, 222, 233, 0.55);
 }
 
 /* Flash-Free Smooth View Transition Animation */
@@ -186,30 +189,40 @@ button:focus {
     linear-gradient(to bottom, rgba(236, 239, 244, 0.04) 1px, transparent 1px);
 }
 
-/* Neobrutalist Custom scrollbars — Left Border Flush */
+/* Clean thin pill scrollbars across panels */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(76, 86, 106, 0.35) transparent;
+}
+
+.dark * {
+  scrollbar-color: rgba(216, 222, 233, 0.28) transparent;
+}
+
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
   background: transparent;
-  border-left: 2px solid #000000;
-  border-right: none;
-  border-top: none !important;
-  border-bottom: none !important;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #EBCB8B;
-  border-left: 2px solid #000000;
-  border-right: none;
-  border-top: none !important;
-  border-bottom: none !important;
+  background: rgba(76, 86, 106, 0.35);
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(216, 222, 233, 0.28);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #88C0D0;
+  background: rgba(76, 86, 106, 0.6);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(216, 222, 233, 0.55);
 }
 
 /* View Transition API Fade-In-Out Theme Animation */

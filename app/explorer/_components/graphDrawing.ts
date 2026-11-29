@@ -11,7 +11,7 @@ type PlacedNode = {
 };
 type PlacedEdge = { from: PlacedNode; to: PlacedNode; lane: number; parallelCount?: number };
 type EdgeBatch = { color: string; structural: boolean; edges: PlacedEdge[] };
-export type DrawnNode = Pick<PlacedNode, 'node' | 'position' | 'color' | 'landmark'> & Point & { radius: number };
+export type DrawnNode = Pick<PlacedNode, 'node' | 'position' | 'color' | 'landmark' | 'index'> & Point & { radius: number };
 export type GraphScene = {
   tiles: Map<string, Set<PlacedNode>>;
   placed: Map<string, PlacedNode>;
@@ -179,9 +179,9 @@ function drawEdges(ctx: CanvasRenderingContext2D, scene: GraphScene, width: numb
     ctx.strokeStyle = batch.color;
     const detail = zoom / (zoom + 0.22);
     ctx.globalAlpha = focus
-      ? (batch.structural ? 0.045 : 0.18)
-      : (batch.structural ? 0.10 + 0.13 * detail : 0.38 + 0.22 * detail);
-    ctx.lineWidth = dense || batch.structural ? 0.65 : 1.05;
+      ? (batch.structural ? 0.03 : 0.10)
+      : (batch.structural ? 0.04 + 0.10 * detail : 0.10 + 0.24 * detail);
+    ctx.lineWidth = dense || batch.structural ? 0.55 : 0.85;
     ctx.beginPath();
     let segments = 0;
     for (const edge of batch.edges) {
@@ -252,7 +252,7 @@ function drawRegions(ctx: CanvasRenderingContext2D, regions: readonly GraphLayou
     ctx.restore();
 
     const labelY = y + Math.min(26, h * 0.15);
-    if (w >= 104 && h >= 48 && centerX >= 0 && centerX <= width && labelY >= 0 && labelY <= height &&
+    if (w >= 104 && h >= 48 && centerX >= -110 && centerX <= width + 110 && labelY >= -24 && labelY <= height + 24 &&
         (!region.anchorId || zoom < 0.56)) {
       const label = region.label.length > 34 ? `…${region.label.slice(-33)}` : region.label;
       headers.push({ label, x: centerX, y: labelY, width: Math.min(w - 24, 220) });
@@ -286,35 +286,56 @@ export function drawGraph(
   const bounds = { left: (-pan.x - pad) / zoom, top: (-pan.y - pad) / zoom,
     right: (width - pan.x + pad) / zoom, bottom: (height - pan.y + pad) / zoom };
   const overview = scene.placed.size > 180 && zoom < 0.45;
-  // Only the node glyphs compete for screen space. The edge pass resolves all endpoints directly.
-  const cellSize = Math.max(overview ? 7 : 12, Math.ceil(Math.sqrt(width * height / 3200)));
-  const cells = new Map<number, { point: DrawnNode; priority: number }>();
-  const columns = Math.ceil((width + pad * 2) / cellSize) + 2;
+  // Bin nodes and labels in world coordinates (independent of pan) so panning never flickers or swaps winners.
+  const worldCellSize = Math.max(overview ? 7 : 12, Math.ceil(Math.sqrt(width * height / 3200))) / zoom;
+  const cells = new Map<string, { item: PlacedNode; point: DrawnNode; priority: number }>();
   const raised: DrawnNode[] = [];
   for (const tile of visibleTiles(scene.tiles, bounds)) for (const item of tile) {
-    const { node, position, color, landmark, degree } = item;
+    const { node, position, color, landmark, degree, index } = item;
     const x = position.x * zoom + pan.x;
     const y = position.y * zoom + pan.y;
     if (x < -pad || x > width + pad || y < -pad || y > height + pad) continue;
     const blastHop = blastHops && Object.hasOwn(blastHops, node.id) ? blastHops[node.id] : undefined;
     const pinned = node.id === selectedId || node.id === activeId || node.id === blastTargetId || blastHop !== undefined;
-    const key = Math.floor((y + pad) / cellSize) * columns + Math.floor((x + pad) / cellSize);
+    const key = `${Math.floor(position.x / worldCellSize)}:${Math.floor(position.y / worldCellSize)}`;
     const priority = degree + Number(landmark) * 12 + Number(neighbors.has(node.id)) * 24 + (blastHop !== undefined ? 40 : 0);
-    if (!pinned && (cells.get(key)?.priority ?? -1) >= priority) continue;
+    const existing = cells.get(key);
+    if (!pinned && existing && (existing.priority > priority || (existing.priority === priority && existing.item.index <= index))) continue;
     const weight = Math.min(3.2, Math.log2(degree + 1) * 0.38);
     const radius = pinned ? 10.5 : landmark ? Math.min(10, 3.6 + zoom * 3.2 + weight) :
       Math.min(7, 1.8 + zoom * 2.9 + weight * (overview ? 0.64 : 1));
-    const point = { node, position, color, landmark, x, y, radius };
+    const point: DrawnNode = { node, position, color, landmark, index, x, y, radius };
     if (pinned) raised.push(point);
-    else cells.set(key, { point, priority });
+    else cells.set(key, { item, point, priority });
   }
-  raised.sort((a, b) => Number(a.node.id === activeId) - Number(b.node.id === activeId));
-  const shown = [...Array.from(cells.values(), ({ point }) => point), ...raised];
-  const labelSlot = ({ x, y, radius }: DrawnNode) => `${Math.floor(x / 126)}:${Math.floor((y + radius + 11) / 23)}`;
+  const baseShown = Array.from(cells.values(), ({ point }) => point).sort((a, b) => a.index - b.index);
+  raised.sort((a, b) => Number(a.node.id === activeId) - Number(b.node.id === activeId) || a.index - b.index);
+  const shown = [...baseShown, ...raised];
+
+  const labelCellW = 126 / zoom;
+  const labelCellH = 23 / zoom;
+  const labelSlot = ({ position }: DrawnNode) => `${Math.floor(position.x / labelCellW)}:${Math.floor(position.y / labelCellH)}`;
+  // Decide label winners by deterministic node priority in world space so labels never pop in/out while panning.
+  const labelWinners = new Set<string>();
   const labelSlots = new Set(raised.map(labelSlot));
-  let labels = 0;
+  const labelCandidates = [...baseShown].sort((a, b) => {
+    const pa = (scene.placed.get(a.node.id)?.degree ?? 0) + Number(a.landmark) * 12 + Number(neighbors.has(a.node.id)) * 24;
+    const pb = (scene.placed.get(b.node.id)?.degree ?? 0) + Number(b.landmark) * 12 + Number(neighbors.has(b.node.id)) * 24;
+    return pb - pa || a.index - b.index;
+  });
+  for (const item of labelCandidates) {
+    const { node, landmark } = item;
+    const connected = neighbors.has(node.id);
+    const showLabel = zoom >= 0.56 || (landmark && zoom >= 0.3 && node.type !== 'Subsystem');
+    if ((!showLabel && !connected) || (focus && !connected)) continue;
+    const slot = labelSlot(item);
+    if (labelSlots.has(slot)) continue;
+    labelSlots.add(slot);
+    labelWinners.add(node.id);
+  }
+
   for (const item of shown) {
-    const { x, y, radius, node, color, landmark } = item;
+    const { x, y, radius, node, color } = item;
     const blastHop = blastHops && Object.hasOwn(blastHops, node.id) ? blastHops[node.id] : undefined;
     const inBlast = node.id === blastTargetId || blastHop !== undefined;
     const pinned = node.id === selectedId || node.id === activeId;
@@ -351,11 +372,7 @@ export function drawGraph(
       ctx.lineWidth = node.id === activeId ? 2.8 : 2;
       ctx.stroke();
     }
-    const slot = labelSlot(item);
-    const showLabel = zoom >= 0.56 || (landmark && zoom >= 0.3 && node.type !== 'Subsystem');
-    if (!pinned && !inBlast && ((!showLabel && !connected) || (focus && !connected) || labels >= 90 || labelSlots.has(slot))) continue;
-    labelSlots.add(slot);
-    labels++;
+    if (!pinned && !inBlast && !labelWinners.has(node.id)) continue;
     const label = node.name.length > 34 ? `${node.name.slice(0, 31)}…` : node.name;
     const labelY = y + radius + 9;
     ctx.strokeStyle = dark ? '#2e3440' : '#eceff4';
