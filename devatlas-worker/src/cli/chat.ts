@@ -62,21 +62,36 @@ export async function runInteractiveChat(target: string): Promise<void> {
 
   const history: ChatHistory = [];
   const rl = createInterface({ input: stdin, output: stdout, terminal: Boolean(stdin.isTTY && stdout.isTTY) });
+  const queuedLines: string[] = [];
+  let inputClosed = false;
+  let wake: (() => void) | undefined;
+  rl.on("line", line => {
+    queuedLines.push(line);
+    wake?.();
+  });
+  rl.on("close", () => {
+    inputClosed = true;
+    wake?.();
+  });
+  rl.setPrompt("you> ");
   const abortController = new AbortController();
   const onSigint = () => {
     abortController.abort();
     rl.close();
   };
+  rl.on("SIGINT", onSigint);
   process.once("SIGINT", onSigint);
 
   try {
     while (!abortController.signal.aborted) {
-      let line: string;
-      try {
-        line = await rl.question("you> ");
-      } catch {
-        break;
+      if (!inputClosed) rl.prompt();
+      if (queuedLines.length === 0 && !inputClosed) {
+        await new Promise<void>(resolve => { wake = resolve; });
+        wake = undefined;
       }
+      if (abortController.signal.aborted) break;
+      const line = queuedLines.shift();
+      if (line === undefined) break;
       const trimmed = line.trim();
       if (!trimmed) continue;
       if (/^\/?(?:exit|quit)$/i.test(trimmed)) break;

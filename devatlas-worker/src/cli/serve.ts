@@ -85,12 +85,19 @@ function launchBrowser(url: string) {
 }
 
 function signalChild(child: ChildProcess, signal: NodeJS.Signals) {
-  if (child.pid === undefined) return;
+  if (child.pid === undefined || child.exitCode !== null || child.signalCode !== null) return;
   try {
     if (process.platform === "win32") child.kill(signal);
     else process.kill(-child.pid, signal);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ESRCH") return;
+    // macOS may reject a process-group signal even when the direct child is ours.
+    if (code === "EPERM") {
+      child.kill(signal);
+      return;
+    }
+    throw error;
   }
 }
 
@@ -269,12 +276,13 @@ export async function runServe(args: string[], env: NodeJS.ProcessEnv, config: S
       child.once("error", error => fail(new Error(`Unable to start ${label}: ${error.message}`)));
       child.once("close", (code, signal) => {
         abort.signal.removeEventListener("abort", stop);
+        children.delete(child);
         if (!oneShot || code !== 0) fail(new Error(`${label} exited (${signal ?? code}).`));
-        if (oneShot && code === 0) children.delete(child);
         done();
       });
     });
     children.set(child, closed);
+    if (abort.signal.aborted) signalChild(child, "SIGTERM");
     return closed;
   }
 
@@ -322,8 +330,7 @@ export async function runServe(args: string[], env: NodeJS.ProcessEnv, config: S
     if (!abort.signal.aborted) throw error;
   } finally {
     abort.abort();
-    const closing = Promise.all(children.values());
-    for (const child of children.keys()) signalChild(child, "SIGTERM");
+    const closing = Promise.all([...children.values()]);
     const escalation = setTimeout(() => {
       for (const child of children.keys()) signalChild(child, "SIGKILL");
     }, 2_000);

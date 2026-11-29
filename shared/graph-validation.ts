@@ -92,7 +92,7 @@ function parseAnalysisEvidence(value: unknown): AnalysisEvidence | null {
   return { path: text(evidence.path, 4096), line, quote: text(evidence.quote, 2000) };
 }
 
-function parseNodeAnalysis(value: unknown): NodeAnalysis {
+export function parseNodeAnalysis(value: unknown): NodeAnalysis {
   const analysis = object(value);
   return {
     summary: text(analysis.summary, 4000),

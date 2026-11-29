@@ -41,6 +41,12 @@ test("help and doctor distinguish required setup from optional features without 
   assert.match(doctorRes.stdout, /Optional:/);
   assert.match(doctorRes.stdout, /Sarvam AI key: configured/);
   assert.doesNotMatch(doctorRes.stdout + doctorRes.stderr, /super-secret-doctor-key/);
+
+  const absent = join(home, "missing");
+  await assert.rejects(run(process.execPath, [bin, "doctor", absent], { env, timeout: 20_000 }), {
+    code: 1, stdout: /Project storage: .* does not exist/,
+  });
+  await assert.rejects(stat(absent), { code: "ENOENT" });
 });
 
 test("CLI config initializes privately, uses optional settings, and conceals the key", async t => {
@@ -108,13 +114,14 @@ test("CLI workflow in temp project: prereq guards, analyze without creds, status
   chatChild.stderr.setEncoding("utf8");
   chatChild.stdout.on("data", (d: string) => { chatOut += d; });
   chatChild.stderr.on("data", (d: string) => { chatErr += d; });
-  chatChild.stdin.write("What depends on listOrders?\n/exit\n");
+  chatChild.stdin.write("What depends on listOrders?\nWhat depends on createOrder?\n/exit\n");
   chatChild.stdin.end();
   const [chatCode] = await new Promise<[number | null, NodeJS.Signals | null]>((res) =>
     chatChild.once("close", (c, s) => res([c, s])));
   assert.equal(chatCode, 0, chatErr);
   assert.match(chatOut, /Sarvam API key not configured/);
   assert.match(chatOut, /GET \/v1\/orders/);
+  assert.match(chatOut, /POST \/v1\/orders/);
   assert.match(chatOut, /Exposed node\(s\):/);
   assert.match(chatOut, /fn-listorders-.*\| listOrders \(Function\)/);
 
@@ -249,12 +256,18 @@ globalThis.fetch = async (url, init) => {
 
   // Resume enrichment cleanly without cap
   const fullEnv = { ...baseEnv, SARVAM_API_KEY: "enrich-key", SARVAM_ENRICHMENT_MAX_REQUESTS: "" };
-  await run(process.execPath, ["--import", sarvamMock, bin, "enrich", project], { env: fullEnv, timeout: 20_000 });
+  const resumed = await run(process.execPath, ["--import", sarvamMock, bin, "enrich", project], { env: fullEnv, timeout: 20_000 });
+  assert.match(resumed.stderr, /Sarvam processed \d+\/\d+ nodes \(\d+ analyzed\)/);
+  assert.doesNotMatch(resumed.stderr, /attempted/);
   const fullStatus = await run(process.execPath, [bin, "status", project], { env: baseEnv, timeout: 20_000 });
   assert.match(fullStatus.stdout, /✓ Enriched:/);
 
   // Reanalysis after code edit invalidates stale enrichment
   await writeFile(join(project, "app.ts"), "export function alpha() { return 1; }\nexport function beta() { return alpha(); }\nexport function gamma() { return beta(); }\n");
+  const staleStatus = await run(process.execPath, [bin, "status", project], { env: baseEnv, timeout: 20_000 });
+  assert.match(staleStatus.stdout, /Analyzed: stale/);
+  assert.match(staleStatus.stdout, /Enriched: stale/);
+  assert.doesNotMatch(staleStatus.stdout, /✓ (Analyzed|Enriched):/);
   await run(process.execPath, [bin, "analyze", project], { env: baseEnv, timeout: 20_000 });
   const postEditStatus = await inspectProjectStatus(project);
   assert.equal(postEditStatus.enriched.state, "missing");
@@ -280,6 +293,28 @@ test("analyzeRepository persists 384-dim embeddings into .devatlas/embeddings.js
   assert.equal(status.analyzed.graphId, meta.graphId);
   assert.equal(status.embedded.state, "complete");
   assert.equal(status.embedded.covered, graph.nodes.length);
+
+  const storage = join(project, ".devatlas");
+  const embeddingsPath = join(storage, "embeddings.json");
+  const savedEmbeddings = JSON.parse(await readFile(embeddingsPath, "utf8"));
+  const firstNode = graph.nodes[0]!;
+  const firstVector = savedEmbeddings.vectors[firstNode.id];
+  delete savedEmbeddings.vectors[firstNode.id];
+  savedEmbeddings.vectors["foreign-node"] = firstVector;
+  await writeFile(embeddingsPath, JSON.stringify(savedEmbeddings));
+  const partial = await loadSavedProject(project);
+  assert.equal(partial?.status.embedded.state, "partial");
+  assert.equal(partial.status.embedded.covered, graph.nodes.length - 1);
+  assert.equal(partial.graph.embeddings?.vectors["foreign-node"], undefined);
+
+  const graphPath = join(storage, "graph.json");
+  const savedGraph = JSON.parse(await readFile(graphPath, "utf8"));
+  // A same-size legacy snapshot must still match its metadata's structural hash.
+  delete savedGraph.graphId;
+  savedGraph.nodes[0].name += " from a different snapshot";
+  await writeFile(graphPath, JSON.stringify(savedGraph));
+  assert.equal((await inspectProjectStatus(project)).analyzed.state, "missing");
+  assert.equal(await loadSavedProject(project), null);
 });
 
 test("CLI analysis handles SIGTERM as an abort", async t => {

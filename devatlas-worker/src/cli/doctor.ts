@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { constants } from "node:fs";
-import { access, mkdir, open, rm } from "node:fs/promises";
+import { access, mkdir, open, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { EMBEDDING_MODEL } from "../../../shared/graph-search";
@@ -48,12 +48,26 @@ export async function runDoctor(target: string, configHome: string, sarvamConfig
     checks.push({ label: "Git CLI", required: true, ok: false, detail: "not found on PATH" });
   }
 
-  const storageOk = await checkDirWritable(storageDirFor(projectDir));
+  let storageDetail: string;
+  let storageOk = false;
+  try {
+    const projectStat = await stat(projectDir);
+    if (!projectStat.isDirectory()) {
+      storageDetail = `${projectDir} is not a directory`;
+    } else {
+      storageOk = await checkDirWritable(storageDirFor(projectDir));
+      storageDetail = storageOk ? `${storageDirFor(projectDir)} writable` : `${storageDirFor(projectDir)} is not writable`;
+    }
+  } catch (error) {
+    storageDetail = (error as NodeJS.ErrnoException).code === "ENOENT"
+      ? `${projectDir} does not exist`
+      : `Unable to inspect project directory ${projectDir}`;
+  }
   checks.push({
     label: "Project storage",
     required: true,
     ok: storageOk,
-    detail: storageOk ? `${storageDirFor(projectDir)} writable` : `${storageDirFor(projectDir)} is not writable`,
+    detail: storageDetail,
   });
 
   const configOk = await checkDirWritable(configHome);

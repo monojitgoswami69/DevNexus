@@ -41,6 +41,8 @@ function formatStatus(status: Awaited<ReturnType<typeof inspectProjectStatus>>):
     lines.push(
       `  ✓ Analyzed: ${formatNumber(status.analyzed.nodeCount ?? 0)} nodes, ${formatNumber(status.analyzed.edgeCount ?? 0)} edges (graph ${status.analyzed.graphId})`,
     );
+  } else if (status.analyzed.state === "stale") {
+    lines.push("  Analyzed: stale (current sources do not match the saved analysis; run `devatlas analyze`)");
   } else {
     lines.push("  Analyzed: missing (run `devatlas analyze`)");
   }
@@ -50,7 +52,7 @@ function formatStatus(status: Awaited<ReturnType<typeof inspectProjectStatus>>):
   } else if (status.embedded.state === "partial") {
     lines.push(`  Embedded: partial (${formatNumber(status.embedded.covered)}/${formatNumber(status.embedded.total)} nodes)`);
   } else if (status.embedded.state === "stale") {
-    lines.push("  Embedded: stale (belongs to an older graph; run `devatlas analyze`)");
+    lines.push("  Embedded: stale (run `devatlas analyze`)");
   } else {
     lines.push("  Embedded: missing");
   }
@@ -61,7 +63,9 @@ function formatStatus(status: Awaited<ReturnType<typeof inspectProjectStatus>>):
     const reason = status.enriched.reason ? ` — ${status.enriched.reason}` : "";
     lines.push(`  Enriched: partial (${formatNumber(status.enriched.analyzed)}/${formatNumber(status.enriched.total)} nodes${reason})`);
   } else if (status.enriched.state === "stale") {
-    lines.push("  Enriched: stale (belongs to an older graph; run `devatlas enrich`)");
+    lines.push(status.analyzed.state === "stale"
+      ? "  Enriched: stale (run `devatlas analyze --enrich`)"
+      : "  Enriched: stale (run `devatlas enrich`)");
   } else {
     lines.push("  Enriched: missing");
   }
@@ -102,7 +106,7 @@ async function main() {
   if (command === "status") {
     if (args.length > 1) throw new Error("Usage: devatlas status [path]");
     const projectDir = await canonicalProjectDir(args[0] ?? ".");
-    const status = await inspectProjectStatus(projectDir);
+    const status = await inspectProjectStatus(projectDir, config.home);
     console.log(terminalText(formatStatus(status)));
     return;
   }
@@ -145,7 +149,7 @@ async function main() {
         signal: controller.signal,
         onProgress(done, total, analyzed) {
           if (done === total || done % 25 === 0) {
-            console.error(`Sarvam analyzed ${analyzed}/${total} nodes (${done} attempted).`);
+            console.error(`Sarvam processed ${done}/${total} nodes (${analyzed} analyzed).`);
           }
         },
       });
@@ -161,7 +165,7 @@ async function main() {
       signal: controller.signal,
       onEnrichmentProgress(done, total, analyzed) {
         if (done === total || done % 25 === 0) {
-          console.error(`Sarvam analyzed ${analyzed}/${total} nodes (${done} attempted).`);
+          console.error(`Sarvam processed ${done}/${total} nodes (${analyzed} analyzed).`);
         }
       },
     });

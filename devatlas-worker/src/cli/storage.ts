@@ -4,7 +4,9 @@ import { homedir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { compactGraph } from "../../../shared/compact-graph";
 import type { GraphData, GraphEmbeddings, GraphNode } from "../../../shared/graph-types";
-import { parseGraphData } from "../../../shared/graph-validation";
+import { parseEnrichmentCoverage, parseGraphData, parseNodeAnalysis } from "../../../shared/graph-validation";
+import { isRecord } from "../../../shared/wire";
+import { collectRepository } from "../repository";
 
 export const PROJECT_STORAGE_DIR = ".devatlas";
 
@@ -48,7 +50,7 @@ export type StepState = "complete" | "partial" | "stale" | "missing";
 export interface ProjectStatus {
   projectDir: string;
   analyzed: {
-    state: "complete" | "missing";
+    state: "complete" | "missing" | "stale";
     graphId?: string;
     projectName?: string;
     analyzedAt?: string;
@@ -157,16 +159,18 @@ function isSavedEmbeddings(v: unknown): v is SavedEmbeddings {
     && (v as SavedEmbeddings).version === 1
     && typeof (v as SavedEmbeddings).graphId === "string"
     && typeof (v as SavedEmbeddings).model === "string"
-    && typeof (v as SavedEmbeddings).dims === "number"
-    && typeof (v as SavedEmbeddings).vectors === "object" && (v as SavedEmbeddings).vectors !== null;
+    && (v as SavedEmbeddings).model.length > 0 && (v as SavedEmbeddings).model.length <= 200
+    && Number.isInteger((v as SavedEmbeddings).dims)
+    && (v as SavedEmbeddings).dims >= 1 && (v as SavedEmbeddings).dims <= 2048
+    && isRecord((v as SavedEmbeddings).vectors);
 }
 
 function isSavedEnrichment(v: unknown): v is SavedEnrichment {
   return typeof v === "object" && v !== null && !Array.isArray(v)
     && (v as SavedEnrichment).version === 1
     && typeof (v as SavedEnrichment).graphId === "string"
-    && typeof (v as SavedEnrichment).enrichment === "object" && (v as SavedEnrichment).enrichment !== null
-    && typeof (v as SavedEnrichment).entries === "object" && (v as SavedEnrichment).entries !== null;
+    && isRecord((v as SavedEnrichment).enrichment)
+    && isRecord((v as SavedEnrichment).entries);
 }
 
 export async function saveStaticGraph(
@@ -187,7 +191,7 @@ export async function saveStaticGraph(
     enrichment: undefined,
     embeddings: undefined,
   });
-  await writeJsonAtomic(join(storage, "graph.json"), compacted);
+  await writeJsonAtomic(join(storage, "graph.json"), { ...compacted, graphId });
 
   const meta: ProjectMeta = {
     version: 1,
@@ -255,26 +259,9 @@ export async function saveEnrichmentSnapshot(
   await writeJsonAtomic(join(storageDirFor(projectDir), "enrichment.json"), payload);
 }
 
-export async function inspectProjectStatus(projectDir: string): Promise<ProjectStatus> {
-  const storage = storageDirFor(projectDir);
-  const [metaRaw, graphRaw, embRaw, enrRaw] = await Promise.all([
-    readJsonSafe(join(storage, "meta.json")),
-    readJsonSafe(join(storage, "graph.json")),
-    readJsonSafe(join(storage, "embeddings.json")),
-    readJsonSafe(join(storage, "enrichment.json")),
-  ]);
-
-  let validGraph = false;
-  if (graphRaw) {
-    try {
-      parseGraphData(graphRaw);
-      validGraph = true;
-    } catch {
-      validGraph = false;
-    }
-  }
-
-  if (!isMeta(metaRaw) || !validGraph) {
+export async function inspectProjectStatus(projectDir: string, configHome?: string): Promise<ProjectStatus> {
+  const saved = await loadSavedProject(projectDir);
+  if (!saved) {
     return {
       projectDir,
       analyzed: { state: "missing" },
@@ -283,44 +270,18 @@ export async function inspectProjectStatus(projectDir: string): Promise<ProjectS
     };
   }
 
-  const total = metaRaw.nodeCount;
-  let embedded: ProjectStatus["embedded"] = { state: "missing", covered: 0, total };
-  if (isSavedEmbeddings(embRaw)) {
-    const covered = Object.keys(embRaw.vectors).length;
-    if (embRaw.graphId !== metaRaw.graphId) {
-      embedded = { state: "stale", covered, total, model: embRaw.model, dims: embRaw.dims };
-    } else if (total > 0 && covered >= total) {
-      embedded = { state: "complete", covered, total, model: embRaw.model, dims: embRaw.dims };
-    } else if (covered > 0) {
-      embedded = { state: "partial", covered, total, model: embRaw.model, dims: embRaw.dims };
-    }
-  }
+  const excludedDirectory = configHome && await realpath(configHome).catch(() => configHome);
+  const source = saved.meta.sourceId
+    ? await collectRepository(projectDir, new AbortController().signal, excludedDirectory).catch(() => null)
+    : null;
+  if (source && saved.meta.sourceId === computeSourceId(source.files)) return saved.status;
 
-  let enriched: ProjectStatus["enriched"] = { state: "missing", analyzed: 0, total, failed: 0 };
-  if (isSavedEnrichment(enrRaw)) {
-    const { analyzed, failed, reason } = enrRaw.enrichment;
-    const enrTotal = enrRaw.enrichment.total || total;
-    if (enrRaw.graphId !== metaRaw.graphId) {
-      enriched = { state: "stale", analyzed, total: enrTotal, failed, ...(reason ? { reason } : {}) };
-    } else if (enrTotal > 0 && analyzed >= enrTotal && failed === 0) {
-      enriched = { state: "complete", analyzed, total: enrTotal, failed };
-    } else if (analyzed > 0 || failed > 0 || reason) {
-      enriched = { state: "partial", analyzed, total: enrTotal, failed, ...(reason ? { reason } : {}) };
-    }
-  }
-
+  const { analyzed, embedded, enriched } = saved.status;
   return {
     projectDir,
-    analyzed: {
-      state: "complete",
-      graphId: metaRaw.graphId,
-      projectName: metaRaw.projectName,
-      analyzedAt: metaRaw.analyzedAt,
-      nodeCount: metaRaw.nodeCount,
-      edgeCount: metaRaw.edgeCount,
-    },
-    embedded,
-    enriched,
+    analyzed: { ...analyzed, state: "stale" },
+    embedded: embedded.state === "missing" ? embedded : { ...embedded, state: "stale" },
+    enriched: enriched.state === "missing" ? enriched : { ...enriched, state: "stale" },
   };
 }
 
@@ -331,13 +292,13 @@ export async function loadSavedProject(projectDir: string): Promise<{
   status: ProjectStatus;
 } | null> {
   const storage = storageDirFor(projectDir);
-  const [metaRaw, graphRaw, embRaw, enrRaw] = await Promise.all([
+  const [meta, graphRaw, embRaw, enrRaw] = await Promise.all([
     readJsonSafe(join(storage, "meta.json")),
     readJsonSafe(join(storage, "graph.json")),
     readJsonSafe(join(storage, "embeddings.json")),
     readJsonSafe(join(storage, "enrichment.json")),
   ]);
-  if (!isMeta(metaRaw) || !graphRaw) return null;
+  if (!isMeta(meta) || !isRecord(graphRaw)) return null;
 
   let graph: GraphData;
   try {
@@ -345,32 +306,87 @@ export async function loadSavedProject(projectDir: string): Promise<{
   } catch {
     return null;
   }
+  const total = graph.nodes.length;
+  if (total !== meta.nodeCount || graph.edges.length !== meta.edgeCount
+    || (graphRaw.graphId !== undefined && graphRaw.graphId !== meta.graphId)
+    || (meta.sourceId && computeGraphId(graph, meta.sourceId) !== meta.graphId)) return null;
 
-  if (isSavedEmbeddings(embRaw) && embRaw.graphId === metaRaw.graphId) {
-    graph = {
-      ...graph,
-      embeddings: { model: embRaw.model, dims: embRaw.dims, vectors: embRaw.vectors },
-    };
+  let embedded: ProjectStatus["embedded"] = { state: "missing", covered: 0, total };
+  if (isSavedEmbeddings(embRaw)) {
+    const { model, dims } = embRaw;
+    if (embRaw.graphId !== meta.graphId) {
+      embedded = { state: "stale", covered: 0, total, model, dims };
+    } else {
+      const vectors: GraphEmbeddings["vectors"] = Object.create(null);
+      for (const { id } of graph.nodes) {
+        const vector = embRaw.vectors[id];
+        if (Array.isArray(vector) && vector.length === dims && vector.every(Number.isFinite)) {
+          vectors[id] = vector;
+        }
+      }
+      const covered = Object.keys(vectors).length;
+      if (covered > 0) {
+        embedded = { state: covered === total ? "complete" : "partial", covered, total, model, dims };
+        graph.embeddings = { model, dims, vectors };
+      }
+    }
   }
 
-  if (isSavedEnrichment(enrRaw) && enrRaw.graphId === metaRaw.graphId) {
-    graph = {
-      ...graph,
-      enrichment: enrRaw.enrichment,
-      nodes: graph.nodes.map((node) => {
+  let enriched: ProjectStatus["enriched"] = { state: "missing", analyzed: 0, total, failed: 0 };
+  if (isSavedEnrichment(enrRaw)) {
+    if (enrRaw.graphId !== meta.graphId) {
+      enriched = { ...enriched, state: "stale" };
+    } else {
+      let analyzed = 0;
+      graph.nodes = graph.nodes.map((node) => {
         const entry = enrRaw.entries[node.id];
-        if (!entry) return node;
-        return {
-          ...node,
-          ai_analysis: entry.ai_analysis,
-          ...(entry.metadata_ai_analysis !== undefined
-            ? { metadata: { ...node.metadata, ai_analysis: entry.metadata_ai_analysis } }
-            : {}),
-        };
-      }),
-    };
+        if (!entry || typeof entry.ai_analysis !== "string" || !entry.ai_analysis.trim() || entry.ai_analysis.length > 20_000) {
+          return node;
+        }
+        try {
+          const analysis = entry.metadata_ai_analysis === undefined ? undefined : parseNodeAnalysis(entry.metadata_ai_analysis);
+          analyzed++;
+          return {
+            ...node,
+            ai_analysis: entry.ai_analysis,
+            ...(analysis && { metadata: { ...node.metadata, ai_analysis: analysis } }),
+          };
+        } catch {
+          return node;
+        }
+      });
+      let savedCoverage;
+      try {
+        savedCoverage = parseEnrichmentCoverage(enrRaw.enrichment);
+      } catch {
+        // Valid per-node summaries can still be used if the counters are damaged.
+      }
+      const failed = Math.min(savedCoverage?.failed ?? 0, total - analyzed);
+      const reason = savedCoverage?.reason;
+      const coverage = { analyzed, total, failed, ...(reason && { reason }) };
+      if (analyzed > 0 || failed > 0 || reason) {
+        enriched = { ...coverage, state: total > 0 && analyzed === total ? "complete" : "partial" };
+        graph.enrichment = coverage;
+      }
+    }
   }
 
-  const status = await inspectProjectStatus(projectDir);
-  return { projectDir, meta: metaRaw, graph, status };
+  return {
+    projectDir,
+    meta,
+    graph,
+    status: {
+      projectDir,
+      analyzed: {
+        state: "complete",
+        graphId: meta.graphId,
+        projectName: meta.projectName,
+        analyzedAt: meta.analyzedAt,
+        nodeCount: total,
+        edgeCount: graph.edges.length,
+      },
+      embedded,
+      enriched,
+    },
+  };
 }
